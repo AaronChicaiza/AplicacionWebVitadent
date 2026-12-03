@@ -18,6 +18,11 @@ nlu:
       - gracias, hasta luego
       - eso es todo
       - chao
+      - adiós
+      - muchas gracias, nos vemos
+      - hasta pronto
+      - me despido, gracias
+      - gracias por la información, que tenga buen día
   - intent: consultar_horarios_clinica
     examples: |
       - cuál es el horario de atención
@@ -30,6 +35,10 @@ nlu:
       - a qué hora cierran hoy
       - en qué horario trabajan
       - me dices sus horarios de atención
+      - cuándo abre la clínica
+      - a qué hora empiezan a atender
+      - están abiertos mañana
+      - cuál es el horario de VitaDent los sábados
   - intent: consultar_precios
     examples: |
       - cuánto cuesta una limpieza
@@ -97,6 +106,13 @@ nlu:
       - ya no puedo asistir a mi reserva
       - cancela el turno, ya no alcanzo a ir
       - anula la cita que tengo agendada
+      - necesito cancelar mi turno
+      - quiero quitar mi reserva
+      - necesito dar de baja la cita que reservé
+      - ya no asistiré, eliminen mi cita
+      - deseo cancelar la reserva que hice
+      - por favor cancelen mi cita de mañana
+      - quiero deshacer el turno que tenía
   - intent: reprogramar_cita
     examples: |
       - necesito cambiar la fecha de mi cita
@@ -121,6 +137,21 @@ nlu:
       - qué tratamientos ofrecen
       - cuáles son los servicios de la clínica
       - quiero consultar el catálogo
+      - qué tratamientos hay
+      - que tratamientos hay?
+      - no sé qué tratamiento elegir, ¿cuáles tienen?
+      - me puedes mostrar la lista de tratamientos
+      - qué procedimientos odontológicos realizan
+      - cuáles son los tratamientos disponibles
+      - tienen rayos X y limpieza dental
+      - explícame qué servicios dentales ofrecen
+      - qué opciones de tratamiento hay en VitaDent
+      - antes de agendar quiero saber qué tratamientos hacen
+      - quiero ver los tratamientos para escoger uno
+      - muéstrame el catálogo de procedimientos
+      - dime todos los tratamientos que tienen
+      - quiero conocer todos los tratamientos disponibles
+      - muéstrame los procedimientos del catálogo
   - intent: consultar_especialistas
     examples: |
       - qué especialistas trabajan ahí
@@ -136,6 +167,9 @@ nlu:
       - quiénes conforman el equipo de VitaDent
       - quiero saber qué dentistas tienen
       - con qué especialistas cuentan
+      - quiénes atienden en la clínica
+      - qué profesionales me pueden atender
+      - dime quiénes son los doctores disponibles
   - intent: consultar_estado_cita
     examples: |
       - quiero saber el estado de mi cita
@@ -204,7 +238,707 @@ nlu:
       - ya no quiero seguir
       - dejemos esto
       - cancelar este proceso
+      - mejor dejemos el trámite
+      - no quiero continuar con esto
+      - detén esta conversación
+      - no quiero seguir llenando los datos
+      - olvidemos la solicitud
+      - para este proceso, no deseo avanzar
+      - sal del formulario de cita
   - intent: nlu_fallback
     examples: |
       - asdf qwer
       - no sé cómo explicarlo
+  - intent: agradecer
+    examples: |
+      - gracias
+      - muchas gracias
+      - mil gracias
+      - te agradezco
+      - ok gracias
+      - genial, gracias
+      - gracias por la ayuda
+      - perfecto gracias
+      - súper, gracias
+      - gracias por la información
+  - intent: consultar_areas
+    examples: |
+      - qué áreas odontológicas manejan
+      - cuáles son las áreas de atención odontológica
+      - en qué ramas de odontología atienden
+      - qué áreas hay en la clínica
+      - qué especialidades manejan
+      - lista de áreas de la clínica
+      - nómbrame las áreas odontológicas
+      - qué departamentos odontológicos tienen
+  - intent: consultar_area
+    examples: |
+      - qué opciones tienen en [rayos x](area)
+      - qué servicios de [ortodoncia](area) hacen
+      - cuáles son los procedimientos de [implantología](area)
+      - qué incluyen los [rayos x](area)
+      - qué tratamientos ofrecen en [radiografías](area)
+      - qué hacen en el área de [rayos equis](area)
+      - qué tratamientos ofrecen en [odontología](area)
+      - qué hacen en el área de [odontología](area)
+      - qué tratamientos ofrecen en [ortodoncia](area)
+      - qué hacen en el área de [braquets](area)
+      - qué procedimientos hacen en [brackets](area)
+      - qué hacen en el área de [cirugía oral](area)
+      - qué procedimientos hacen en [cirugía oral](area)
+      - qué hacen en el área de [rehabilitación oral](area)
+      - qué procedimientos hacen en [rehabilitación oral](area)
+      - quiero ver los servicios de [rehabilitación oral](area)
+      - qué procedimientos hacen en [odontología infantil](area)
+      - quiero ver los servicios de [dentista de niños](area)
+      - qué procedimientos hacen en [endodoncia](area)
+      - quiero ver los servicios de [tratamiento de conducto](area)
+      - qué incluyen las [endodoncias](area)
+      - quiero ver los servicios de [implantes](area)
+      - qué incluye la [implantología](area)
+  - intent: explicar_tratamiento
+    examples: |
+      - qué es la [panorámica](tratamiento)
+      - explícame sobre la [panorámica](tratamiento)
+      - explícame sobre la [panoramica](tratamiento)
+      - explícame sobre la [periapical](tratamiento)
+      - háblame de la [radiografía periapical](tratamiento)
+      - quiero información de [radiografía lateral](tratamiento)
+      - qué es la [radiografía lateral](tratamiento)
+      - quiero información de [radiografía carpal](tratamiento)
+      - qué es la [carpal](tratamiento)
+      - me puedes contar de [diagnóstico dental](tratamiento)
+      - para qué sirve el [diagnóstico general](tratamiento)
+      - me puedes contar de [limpieza dental](tratamiento)
+      - para qué sirve la [limpieza de dientes](tratamiento)
+      - háblame de las [extracciones](tratamiento)
+      - en qué consiste la [extracción de muela](tratamiento)
+      - qué son los [sellantes](tratamiento)
+      - explícame sobre los [sellantes](tratamiento)
+      - para qué sirve la [cirugía ortognática](tratamiento)
+      - quiero información de [diagnóstico y plan de tratamiento de cirugía ortognática](tratamiento)
+      - quiero información de [cirugia ortognatica](tratamiento)
+      - quiero información de [brackets tradicionales](tratamiento)
+      - qué son los [brackets tradicionales](tratamiento)
+      - me puedes contar de [brackets autoligables](tratamiento)
+      - para qué sirven los [brackets autoligables](tratamiento)
+      - háblame de los [brackets linguales](tratamiento)
+      - en qué consisten los [braquets linguales](tratamiento)
+      - qué son los [alineadores invisibles](tratamiento)
+      - explícame sobre los [alineadores transparentes](tratamiento)
+      - para qué sirve la [ortopedia](tratamiento)
+      - quiero información de [ortopedia maxilar](tratamiento)
+      - en qué consiste el [4x2](tratamiento)
+      - me puedes contar de [4x2](tratamiento)
+      - en qué consiste la [muela del juicio](tratamiento)
+      - me puedes contar de [muelas del juicio](tratamiento)
+      - explícame sobre la [frenectomía](tratamiento)
+      - háblame de las [frenectomías](tratamiento)
+      - explícame sobre las [bichectomías](tratamiento)
+      - háblame de las [bichectomías](tratamiento)
+      - háblame de las [bichectomias](tratamiento)
+      - háblame de la [eliminación de papada](tratamiento)
+      - en qué consiste la [eliminación de papada](tratamiento)
+      - qué es la [cirugía oral compleja](tratamiento)
+      - explícame sobre la [cirugía oral compleja](tratamiento)
+      - qué es el [blanqueamiento](tratamiento)
+      - explícame sobre el [blanqueamiento](tratamiento)
+      - para qué sirve el [diseño de la sonrisa](tratamiento)
+      - quiero información de [diseño de sonrisa](tratamiento)
+      - para qué sirve la [prótesis total](tratamiento)
+      - quiero información de [prótesis total](tratamiento)
+      - quiero información de [protesis total](tratamiento)
+      - quiero información de [prótesis removible](tratamiento)
+      - qué es la [prótesis dental removible](tratamiento)
+      - quiero información de [prótesis fija](tratamiento)
+      - qué son las [prótesis fijas](tratamiento)
+      - quiero información de [aparatos ortopédicos](tratamiento)
+      - qué son los [aparatos ortopédicos](tratamiento)
+      - qué son los [aparatos ortopedicos](tratamiento)
+      - qué es la [endodoncia para niños](tratamiento)
+      - explícame sobre la [endodoncia en niños](tratamiento)
+      - para qué sirven los [braquets para niños](tratamiento)
+      - quiero información de [braquets para niños](tratamiento)
+      - para qué sirve la [limpieza para niños](tratamiento)
+      - quiero información de [limpieza infantil](tratamiento)
+      - en qué consiste la [calza](tratamiento)
+      - me puedes contar de [empaste](tratamiento)
+      - explícame sobre el [alivio del dolor dental](tratamiento)
+      - háblame de el [alivio del dolor](tratamiento)
+      - quiero información de [apicectomía](tratamiento)
+      - qué son las [apicectomías](tratamiento)
+      - quiero información de [pernos](tratamiento)
+      - qué son los [pernos](tratamiento)
+      - me puedes contar de [implantes unitarios](tratamiento)
+      - para qué sirve el [implante dental unitario](tratamiento)
+      - háblame de las [prótesis sobre implantes](tratamiento)
+      - en qué consisten las [prótesis sobre implantes](tratamiento)
+      - en qué consisten las [protesis sobre implantes](tratamiento)
+      - en qué consiste la [regeneración de hueso](tratamiento)
+      - me puedes contar de [regeneración de hueso](tratamiento)
+      - en qué consiste el [injerto](tratamiento)
+      - me puedes contar de [injerto](tratamiento)
+      - y para qué sirve
+      - me explicas cómo funciona
+      - quiero saber para qué es
+      - puedes contarme más sobre ese procedimiento
+  - synonym: "Panorámica"
+    examples: |
+      - panorámica
+      - panoramica
+      - radiografía panorámica
+      - radiografia panoramica
+      - panorámica dental
+      - panoramica dental
+  - synonym: "Periapical"
+    examples: |
+      - periapical
+      - radiografía periapical
+      - radiografia periapical
+  - synonym: "Lateral de cráneo"
+    examples: |
+      - lateral de cráneo
+      - lateral de craneo
+      - radiografía lateral de cráneo
+      - radiografia lateral de craneo
+      - radiografía lateral
+      - radiografia lateral
+  - synonym: "Carpal"
+    examples: |
+      - carpal
+      - radiografía carpal
+      - radiografia carpal
+  - synonym: "Diagnóstico general"
+    examples: |
+      - diagnóstico general
+      - diagnostico general
+      - diagnóstico dental
+      - diagnostico dental
+      - revisión dental
+      - revision dental
+      - chequeo dental
+  - synonym: "Limpieza dental"
+    examples: |
+      - limpieza dental
+      - limpieza
+      - profilaxis
+      - limpieza de dientes
+  - synonym: "Extracciones"
+    examples: |
+      - extracciones
+      - extracción
+      - extraccion
+      - extracción dental
+      - extraccion dental
+      - extracción de muela
+      - extraccion de muela
+      - extracción de diente
+      - extraccion de diente
+  - synonym: "Sellantes"
+    examples: |
+      - sellantes
+      - sellantes dentales
+      - selladores
+  - synonym: "Diagnóstico y plan de tratamiento de cirugía ortognática"
+    examples: |
+      - cirugía ortognática
+      - cirugia ortognatica
+      - diagnóstico de cirugía ortognática
+      - diagnostico de cirugia ortognatica
+      - plan de tratamiento de cirugía ortognática
+      - plan de tratamiento de cirugia ortognatica
+      - diagnóstico y plan de tratamiento de cirugía ortognática
+      - diagnostico y plan de tratamiento de cirugia ortognatica
+  - synonym: "Brackets convencionales"
+    examples: |
+      - brackets convencionales
+      - braquets convencionales
+      - brackets tradicionales
+  - synonym: "Brackets de autoligado"
+    examples: |
+      - brackets de autoligado
+      - braquets de autoligado
+      - brackets autoligables
+  - synonym: "Brackets linguales"
+    examples: |
+      - brackets linguales
+      - braquets linguales
+  - synonym: "Invisalign"
+    examples: |
+      - invisalign
+      - alineadores transparentes
+      - alineadores invisibles
+      - invisaling
+  - synonym: "Ortopedia"
+    examples: |
+      - ortopedia
+      - ortopedia maxilar
+  - synonym: "Técnica 4x2"
+    examples: |
+      - técnica 4x2
+      - tecnica 4x2
+      - técnica 4 por 2
+      - tecnica 4 por 2
+      - 4x2
+  - synonym: "Muelas del juicio"
+    examples: |
+      - muelas del juicio
+      - muela del juicio
+      - cordales
+      - terceros molares
+  - synonym: "Frenectomías"
+    examples: |
+      - frenectomías
+      - frenectomias
+      - frenectomía
+      - frenectomia
+      - cirugía del frenillo
+      - cirugia del frenillo
+      - operación del frenillo
+      - operacion del frenillo
+  - synonym: "Bichectomías"
+    examples: |
+      - bichectomías
+      - bichectomias
+      - bichectomía
+      - bichectomia
+      - reducción de mejillas
+      - reduccion de mejillas
+  - synonym: "Lipopapada"
+    examples: |
+      - lipopapada
+      - lipo de papada
+      - eliminación de papada
+      - eliminacion de papada
+  - synonym: "Cirugías orales de alta complejidad"
+    examples: |
+      - cirugías orales de alta complejidad
+      - cirugias orales de alta complejidad
+      - cirugías orales complejas
+      - cirugias orales complejas
+      - cirugía oral compleja
+      - cirugia oral compleja
+  - synonym: "Blanqueamiento dental"
+    examples: |
+      - blanqueamiento dental
+      - blanqueamiento
+      - blanqueamiento de dientes
+  - synonym: "Diseño de sonrisa"
+    examples: |
+      - diseño de sonrisa
+      - diseno de sonrisa
+      - diseño de la sonrisa
+      - diseno de la sonrisa
+  - synonym: "Prótesis total"
+    examples: |
+      - prótesis total
+      - protesis total
+      - prótesis completa
+      - protesis completa
+      - dentadura completa
+  - synonym: "Prótesis removible"
+    examples: |
+      - prótesis removible
+      - protesis removible
+      - prótesis dental removible
+      - protesis dental removible
+  - synonym: "Prótesis fijas"
+    examples: |
+      - prótesis fijas
+      - protesis fijas
+      - prótesis fija
+      - protesis fija
+  - synonym: "Aparatos ortopédicos"
+    examples: |
+      - aparatos ortopédicos
+      - aparatos ortopedicos
+      - aparato ortopédico
+      - aparato ortopedico
+      - aparatos ortopédicos para niños
+      - aparatos ortopedicos para ninos
+  - synonym: "Endodoncias"
+    examples: |
+      - endodoncia infantil
+      - endodoncia en niños
+      - endodoncia en ninos
+      - endodoncia para niños
+      - endodoncia para ninos
+      - endodoncias infantiles
+  - synonym: "Brackets para niños"
+    examples: |
+      - brackets para niños
+      - brackets para ninos
+      - brackets infantiles
+      - braquets para niños
+      - braquets para ninos
+  - synonym: "Limpiezas"
+    examples: |
+      - limpieza infantil
+      - limpieza para niños
+      - limpieza para ninos
+      - limpieza dental para niños
+      - limpieza dental para ninos
+      - limpiezas infantiles
+  - synonym: "Calzas"
+    examples: |
+      - calzas
+      - calza
+      - calzas dentales
+      - empastes
+      - empaste
+  - synonym: "Alivio del dolor"
+    examples: |
+      - alivio del dolor
+      - alivio del dolor dental
+  - synonym: "Apicectomías"
+    examples: |
+      - apicectomías
+      - apicectomias
+      - apicectomía
+      - apicectomia
+  - synonym: "Pernos"
+    examples: |
+      - pernos
+      - perno
+      - pernos dentales
+  - synonym: "Implantes unitarios"
+    examples: |
+      - implantes unitarios
+      - implante unitario
+      - implante de un diente
+      - implante dental unitario
+  - synonym: "Prótesis sobre implantes"
+    examples: |
+      - prótesis sobre implantes
+      - protesis sobre implantes
+      - prótesis sobre implante
+      - protesis sobre implante
+      - prótesis sobre implantes dentales
+      - protesis sobre implantes dentales
+  - synonym: "Regeneraciones óseas"
+    examples: |
+      - regeneraciones óseas
+      - regeneraciones oseas
+      - regeneración ósea
+      - regeneracion osea
+      - regeneración de hueso
+      - regeneracion de hueso
+  - synonym: "Injertos"
+    examples: |
+      - injertos
+      - injerto
+      - injerto dental
+  - synonym: "Rayos-X"
+    examples: |
+      - rayos x
+      - rayos-x
+      - radiografías
+      - radiografias
+      - radiografía
+      - radiografia
+      - rayos equis
+  - synonym: "Odontología general"
+    examples: |
+      - odontología general
+      - odontologia general
+      - odontología
+      - odontologia
+  - synonym: "Ortodoncia"
+    examples: |
+      - ortodoncia
+      - brackets
+      - braquets
+  - synonym: "Cirugía maxilofacial"
+    examples: |
+      - cirugía maxilofacial
+      - cirugia maxilofacial
+      - cirugía oral
+      - cirugia oral
+  - synonym: "Rehabilitación oral"
+    examples: |
+      - rehabilitación oral
+      - rehabilitacion oral
+      - rehabilitación
+      - rehabilitacion
+  - synonym: "Odontopediatría"
+    examples: |
+      - odontopediatría
+      - odontopediatria
+      - odontología infantil
+      - odontologia infantil
+      - odontología para niños
+      - odontologia para ninos
+      - dentista de niños
+      - dentista de ninos
+  - synonym: "Endodoncia"
+    examples: |
+      - endodoncia
+      - endodoncias
+      - tratamiento de conducto
+  - synonym: "Implantología"
+    examples: |
+      - implantología
+      - implantologia
+      - implantes
+      - implantes dentales
+  - lookup: "tratamiento"
+    examples: |
+      - panorámica
+      - panoramica
+      - radiografía panorámica
+      - radiografia panoramica
+      - panorámica dental
+      - panoramica dental
+      - periapical
+      - radiografía periapical
+      - radiografia periapical
+      - lateral de cráneo
+      - lateral de craneo
+      - radiografía lateral de cráneo
+      - radiografia lateral de craneo
+      - radiografía lateral
+      - radiografia lateral
+      - carpal
+      - radiografía carpal
+      - radiografia carpal
+      - diagnóstico general
+      - diagnostico general
+      - diagnóstico dental
+      - diagnostico dental
+      - revisión dental
+      - revision dental
+      - chequeo dental
+      - limpieza dental
+      - limpieza
+      - profilaxis
+      - limpieza de dientes
+      - extracciones
+      - extracción
+      - extraccion
+      - extracción dental
+      - extraccion dental
+      - extracción de muela
+      - extraccion de muela
+      - extracción de diente
+      - extraccion de diente
+      - sellantes
+      - sellantes dentales
+      - selladores
+      - cirugía ortognática
+      - cirugia ortognatica
+      - diagnóstico de cirugía ortognática
+      - diagnostico de cirugia ortognatica
+      - plan de tratamiento de cirugía ortognática
+      - plan de tratamiento de cirugia ortognatica
+      - diagnóstico y plan de tratamiento de cirugía ortognática
+      - diagnostico y plan de tratamiento de cirugia ortognatica
+      - brackets convencionales
+      - braquets convencionales
+      - brackets tradicionales
+      - brackets de autoligado
+      - braquets de autoligado
+      - brackets autoligables
+      - brackets linguales
+      - braquets linguales
+      - invisalign
+      - alineadores transparentes
+      - alineadores invisibles
+      - invisaling
+      - ortopedia
+      - ortopedia maxilar
+      - técnica 4x2
+      - tecnica 4x2
+      - técnica 4 por 2
+      - tecnica 4 por 2
+      - 4x2
+      - muelas del juicio
+      - muela del juicio
+      - cordales
+      - terceros molares
+      - frenectomías
+      - frenectomias
+      - frenectomía
+      - frenectomia
+      - cirugía del frenillo
+      - cirugia del frenillo
+      - operación del frenillo
+      - operacion del frenillo
+      - bichectomías
+      - bichectomias
+      - bichectomía
+      - bichectomia
+      - reducción de mejillas
+      - reduccion de mejillas
+      - lipopapada
+      - lipo de papada
+      - eliminación de papada
+      - eliminacion de papada
+      - cirugías orales de alta complejidad
+      - cirugias orales de alta complejidad
+      - cirugías orales complejas
+      - cirugias orales complejas
+      - cirugía oral compleja
+      - cirugia oral compleja
+      - blanqueamiento dental
+      - blanqueamiento
+      - blanqueamiento de dientes
+      - diseño de sonrisa
+      - diseno de sonrisa
+      - diseño de la sonrisa
+      - diseno de la sonrisa
+      - prótesis total
+      - protesis total
+      - prótesis completa
+      - protesis completa
+      - dentadura completa
+      - prótesis removible
+      - protesis removible
+      - prótesis dental removible
+      - protesis dental removible
+      - prótesis fijas
+      - protesis fijas
+      - prótesis fija
+      - protesis fija
+      - aparatos ortopédicos
+      - aparatos ortopedicos
+      - aparato ortopédico
+      - aparato ortopedico
+      - aparatos ortopédicos para niños
+      - aparatos ortopedicos para ninos
+      - endodoncia infantil
+      - endodoncia en niños
+      - endodoncia en ninos
+      - endodoncia para niños
+      - endodoncia para ninos
+      - endodoncias infantiles
+      - brackets para niños
+      - brackets para ninos
+      - brackets infantiles
+      - braquets para niños
+      - braquets para ninos
+      - limpieza infantil
+      - limpieza para niños
+      - limpieza para ninos
+      - limpieza dental para niños
+      - limpieza dental para ninos
+      - limpiezas infantiles
+      - calzas
+      - calza
+      - calzas dentales
+      - empastes
+      - empaste
+      - alivio del dolor
+      - alivio del dolor dental
+      - apicectomías
+      - apicectomias
+      - apicectomía
+      - apicectomia
+      - pernos
+      - perno
+      - pernos dentales
+      - implantes unitarios
+      - implante unitario
+      - implante de un diente
+      - implante dental unitario
+      - prótesis sobre implantes
+      - protesis sobre implantes
+      - prótesis sobre implante
+      - protesis sobre implante
+      - prótesis sobre implantes dentales
+      - protesis sobre implantes dentales
+      - regeneraciones óseas
+      - regeneraciones oseas
+      - regeneración ósea
+      - regeneracion osea
+      - regeneración de hueso
+      - regeneracion de hueso
+      - injertos
+      - injerto
+      - injerto dental
+  - lookup: "area"
+    examples: |
+      - rayos x
+      - rayos-x
+      - radiografías
+      - radiografias
+      - radiografía
+      - radiografia
+      - rayos equis
+      - odontología general
+      - odontologia general
+      - odontología
+      - odontologia
+      - ortodoncia
+      - brackets
+      - braquets
+      - cirugía maxilofacial
+      - cirugia maxilofacial
+      - cirugía oral
+      - cirugia oral
+      - rehabilitación oral
+      - rehabilitacion oral
+      - rehabilitación
+      - rehabilitacion
+      - odontopediatría
+      - odontopediatria
+      - odontología infantil
+      - odontologia infantil
+      - odontología para niños
+      - odontologia para ninos
+      - dentista de niños
+      - dentista de ninos
+      - endodoncia
+      - endodoncias
+      - tratamiento de conducto
+      - implantología
+      - implantologia
+      - implantes
+      - implantes dentales
+  - intent: informar_tratamiento
+    examples: |
+      - [Panorámica](tratamiento)
+      - [Periapical](tratamiento)
+      - [Lateral de cráneo](tratamiento)
+      - [Carpal](tratamiento)
+      - [Diagnóstico general](tratamiento)
+      - [Limpieza dental](tratamiento)
+      - [Extracciones](tratamiento)
+      - [Sellantes](tratamiento)
+      - [Diagnóstico y plan de tratamiento de cirugía ortognática](tratamiento)
+      - [Brackets convencionales](tratamiento)
+      - [Brackets de autoligado](tratamiento)
+      - [Brackets linguales](tratamiento)
+      - [Invisalign](tratamiento)
+      - [Ortopedia](tratamiento)
+      - [Técnica 4x2](tratamiento)
+      - [Muelas del juicio](tratamiento)
+      - [Frenectomías](tratamiento)
+      - [Bichectomías](tratamiento)
+      - [Lipopapada](tratamiento)
+      - [Cirugías orales de alta complejidad](tratamiento)
+      - [Blanqueamiento dental](tratamiento)
+      - [Diseño de sonrisa](tratamiento)
+      - [Prótesis total](tratamiento)
+      - [Prótesis removible](tratamiento)
+      - [Prótesis fijas](tratamiento)
+      - [Aparatos ortopédicos](tratamiento)
+      - [Endodoncias](tratamiento)
+      - [Brackets para niños](tratamiento)
+      - [Limpiezas](tratamiento)
+      - [Calzas](tratamiento)
+      - [Alivio del dolor](tratamiento)
+      - [Apicectomías](tratamiento)
+      - [Pernos](tratamiento)
+      - [Implantes unitarios](tratamiento)
+      - [Prótesis sobre implantes](tratamiento)
+      - [Regeneraciones óseas](tratamiento)
+      - [Injertos](tratamiento)
+      - [radiografía panorámica](tratamiento)
+      - [radiografía periapical](tratamiento)
+      - [profilaxis](tratamiento)
+      - [extracción de muela](tratamiento)
+      - [radiografía lateral](tratamiento)
+      - [alineadores transparentes](tratamiento)
+      - [muela del juicio](tratamiento)
+      - [calza dental](tratamiento)
+      - [implante unitario](tratamiento)

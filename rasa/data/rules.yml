@@ -10,6 +10,11 @@ rules:
       - intent: despedida
       - action: utter_despedida
 
+  - rule: Agradecer
+    steps:
+      - intent: agradecer
+      - action: utter_agradecer
+
   - rule: Informar horario general de la clínica
     steps:
       - intent: consultar_horarios_clinica
@@ -134,10 +139,85 @@ rules:
       - intent: consultar_tratamientos
       - action: action_consultar_catalogo
 
+  - rule: Consultar áreas
+    steps:
+      - intent: consultar_areas
+      - action: action_listar_areas
+
+  - rule: Consultar un área
+    steps:
+      - intent: consultar_area
+      - action: action_listar_area
+
+  - rule: Explicar un procedimiento
+    steps:
+      - intent: explicar_tratamiento
+      - action: action_explicar_tratamiento
+
+  - rule: Explicar un procedimiento mencionado fuera de una reserva
+    steps:
+      - intent: informar_tratamiento
+      - action: action_explicar_tratamiento
+
+  - rule: Consultar tratamientos durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: consultar_tratamientos
+      - action: action_consultar_catalogo
+      - action: reserva_form
+
+  - rule: Consultar áreas durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: consultar_areas
+      - action: action_listar_areas
+      - action: reserva_form
+
+  - rule: Consultar un área durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: consultar_area
+      - action: action_listar_area
+      - action: reserva_form
+
+  - rule: Explicar un procedimiento durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: explicar_tratamiento
+      - action: action_explicar_tratamiento
+      - action: reserva_form
+
+  - rule: Recibir el procedimiento solicitado durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: informar_tratamiento
+      - action: reserva_form
+
   - rule: Consultar especialistas
     steps:
       - intent: consultar_especialistas
       - action: action_consultar_catalogo
+
+  - rule: Consultar especialistas durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: consultar_especialistas
+      - action: action_consultar_catalogo
+      - action: reserva_form
+
+  - rule: Consultar horario durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: consultar_horarios_clinica
+      - action: utter_horarios_clinica
+      - action: reserva_form
 
   - rule: Derivar a recepción
     condition:

@@ -3,11 +3,16 @@ version: "3.1"
 intents:
   - saludo
   - despedida
+  - agradecer
   - reservar_cita
   - consultar_disponibilidad
   - cancelar_cita
   - reprogramar_cita
   - consultar_tratamientos
+  - consultar_areas
+  - consultar_area
+  - explicar_tratamiento
+  - informar_tratamiento
   - consultar_especialistas
   - consultar_horarios_clinica
   - consultar_precios
@@ -22,6 +27,7 @@ intents:
   - nlu_fallback
 
 entities:
+  - area
   - nombre
   - identificacion
   - telefono
@@ -34,6 +40,14 @@ entities:
   - nueva_fecha_hora
 
 slots:
+  area:
+    type: text
+    influence_conversation: false
+    mappings: [{type: from_entity, entity: area}]
+  ultimo_tratamiento:
+    type: text
+    influence_conversation: false
+    mappings: [{type: custom}]
   nombre:
     type: text
     influence_conversation: false
@@ -42,6 +56,7 @@ slots:
         entity: nombre
         intent: corregir_datos
       - type: from_text
+        not_intent: [consultar_tratamientos, consultar_areas, consultar_area, explicar_tratamiento, consultar_especialistas, consultar_horarios_clinica, consultar_precios, consultar_clinica, solicitar_asesor_humano, abandonar_flujo, mensaje_fuera_de_alcance]
         conditions: [{active_loop: reserva_form, requested_slot: nombre}]
   identificacion:
     type: text
@@ -51,6 +66,7 @@ slots:
         entity: identificacion
         intent: corregir_datos
       - type: from_text
+        not_intent: [consultar_tratamientos, consultar_areas, consultar_area, explicar_tratamiento, consultar_especialistas, consultar_horarios_clinica, consultar_precios, consultar_clinica, solicitar_asesor_humano, abandonar_flujo, mensaje_fuera_de_alcance]
         conditions: [{active_loop: reserva_form, requested_slot: identificacion}]
       - type: from_text
         conditions: [{active_loop: cancelar_form, requested_slot: identificacion}]
@@ -66,6 +82,7 @@ slots:
         entity: tratamiento
         intent: corregir_datos
       - type: from_text
+        not_intent: [consultar_tratamientos, consultar_areas, consultar_area, explicar_tratamiento, consultar_especialistas, consultar_horarios_clinica, consultar_precios, consultar_clinica, solicitar_asesor_humano, abandonar_flujo, mensaje_fuera_de_alcance]
         conditions: [{active_loop: reserva_form, requested_slot: tratamiento}]
       - type: from_text
         conditions: [{active_loop: disponibilidad_form, requested_slot: tratamiento}]
@@ -77,6 +94,7 @@ slots:
         entity: especialista
         intent: corregir_datos
       - type: from_text
+        not_intent: [consultar_tratamientos, consultar_areas, consultar_area, explicar_tratamiento, consultar_especialistas, consultar_horarios_clinica, consultar_precios, consultar_clinica, solicitar_asesor_humano, abandonar_flujo, mensaje_fuera_de_alcance]
         conditions: [{active_loop: reserva_form, requested_slot: especialista}]
       - type: from_text
         conditions: [{active_loop: disponibilidad_form, requested_slot: especialista}]
@@ -88,6 +106,7 @@ slots:
         entity: fecha_hora
         intent: corregir_datos
       - type: from_text
+        not_intent: [consultar_tratamientos, consultar_areas, consultar_area, explicar_tratamiento, consultar_especialistas, consultar_horarios_clinica, consultar_precios, consultar_clinica, solicitar_asesor_humano, abandonar_flujo, mensaje_fuera_de_alcance]
         conditions: [{active_loop: reserva_form, requested_slot: fecha_hora}]
       - type: from_text
         conditions: [{active_loop: disponibilidad_form, requested_slot: fecha_hora}]
@@ -156,6 +175,8 @@ forms:
       - identificacion
 
 responses:
+  utter_agradecer:
+    - text: "Con gusto. ¿Necesitas otra información de VitaDent?"
   utter_saludo:
     - text: "Hola. Puedo orientarte con información administrativa y solicitudes de cita; no realizo diagnósticos. ¿Qué necesitas?"
   utter_despedida:
@@ -214,6 +235,10 @@ responses:
     - text: "Puedo corregir los datos durante una solicitud activa. Escribe «reservar cita» para continuar."
 
 actions:
+  - action_listar_areas
+  - action_listar_area
+  - action_explicar_tratamiento
+  - validate_reserva_form
   - action_revisar_reserva
   - action_cancelar_solicitud
   - action_revisar_cancelacion

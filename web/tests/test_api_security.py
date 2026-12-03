@@ -10,7 +10,7 @@ from django.test import Client, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from web.models import Cita, Conversacion, Especialista, HorarioAtencion, MensajeConversacion, Paciente, Tratamiento
+from web.models import Cita, Conversacion, Especialista, MensajeConversacion, Paciente, Tratamiento
 from web.servicios_whatsapp import procesar_evento_whatsapp
 
 
@@ -33,7 +33,8 @@ def test_rasa_catalog_and_availability_endpoints_require_internal_token():
     specialist = Especialista.objects.create(nombre_completo="Dra. Prueba", especialidad="Odontología")
     treatment = Tratamiento.objects.create(nombre="Tratamiento de prueba", area="Odontología", duracion_minutos=30)
     dia = timezone.localdate() + timedelta(days=7)
-    HorarioAtencion.objects.create(especialista=specialist, dia_semana=dia.weekday(), hora_inicio="09:00", hora_fin="10:00")
+    if dia.weekday() == 6:
+        dia += timedelta(days=1)
     client = Client()
 
     catalogo_sin_token = client.get(reverse("api_interna_catalogo_rasa", args=["tratamientos"]))

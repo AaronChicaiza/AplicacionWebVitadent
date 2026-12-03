@@ -4,7 +4,7 @@ from datetime import datetime, time, timedelta
 
 from django.utils import timezone
 
-from .models import Cita, HorarioAtencion
+from .models import Cita
 
 
 ESTADOS_QUE_OCUPAN_BLOQUE = (
@@ -13,13 +13,18 @@ ESTADOS_QUE_OCUPAN_BLOQUE = (
     Cita.Estado.REPROGRAMADA,
 )
 
+HORARIOS_CLINICA = {
+    **{dia: (time(9, 0), time(19, 30)) for dia in range(5)},
+    5: (time(8, 0), time(15, 30)),
+}
+
 
 def bloques_disponibles(especialista, fecha, duracion_minutos=30, excluir_cita=None):
-    """Devuelve inicios cada 15 minutos dentro del horario y sin cruces."""
+    """Devuelve turnos según el horario de la clínica y citas ya asignadas."""
     tz = timezone.get_current_timezone()
-    horarios = HorarioAtencion.objects.filter(
-        especialista=especialista, dia_semana=fecha.weekday(), activo=True
-    ).order_by("hora_inicio")
+    horario = HORARIOS_CLINICA.get(fecha.weekday())
+    if not horario:
+        return []
     inicio_dia = timezone.make_aware(datetime.combine(fecha, time.min), tz)
     fin_dia = inicio_dia + timedelta(days=1)
     ocupadas = list(Cita.objects.filter(
@@ -29,18 +34,17 @@ def bloques_disponibles(especialista, fecha, duracion_minutos=30, excluir_cita=N
         fecha_hora_solicitada__lt=fin_dia,
     ).exclude(pk=excluir_cita).select_related("tratamiento"))
     libres = []
-    for horario in horarios:
-        cursor = timezone.make_aware(datetime.combine(fecha, horario.hora_inicio), tz)
-        cierre = timezone.make_aware(datetime.combine(fecha, horario.hora_fin), tz)
-        while cursor + timedelta(minutes=duracion_minutos) <= cierre:
-            fin = cursor + timedelta(minutes=duracion_minutos)
-            if not any(
-                cita.fecha_hora_solicitada < fin
-                and cita.fecha_hora_solicitada + timedelta(minutes=cita.tratamiento.duracion_minutos or 30) > cursor
-                for cita in ocupadas
-            ):
-                libres.append({"inicio": cursor, "fin": fin})
-            cursor += timedelta(minutes=15)
+    cursor = timezone.make_aware(datetime.combine(fecha, horario[0]), tz)
+    cierre = timezone.make_aware(datetime.combine(fecha, horario[1]), tz)
+    while cursor + timedelta(minutes=duracion_minutos) <= cierre:
+        fin = cursor + timedelta(minutes=duracion_minutos)
+        if cursor > timezone.now() and not any(
+            cita.fecha_hora_solicitada < fin
+            and cita.fecha_hora_solicitada + timedelta(minutes=cita.tratamiento.duracion_minutos or 30) > cursor
+            for cita in ocupadas
+        ):
+            libres.append({"inicio": cursor, "fin": fin})
+        cursor += timedelta(minutes=15)
     return libres
 
 

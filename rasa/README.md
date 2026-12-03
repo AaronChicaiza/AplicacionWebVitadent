@@ -6,9 +6,9 @@ Esta carpeta contiene la configuración inicial de Rasa Open Source con DIETClas
 
 Django recibe el webhook de Meta, verifica `X-Hub-Signature-256`, deduplica mensajes por ID del proveedor, aplica límites de solicitudes y envía texto a Rasa REST. Rasa mantiene el diálogo en Redis y llama al servidor de acciones. Django protege las operaciones de cita con `VITADENT_RASA_TOKEN`, valida la identidad y los catálogos, serializa reservas concurrentes y deja las solicitudes en estado pendiente hasta que recepción las confirme.
 
-Se mantuvo DIETClassifier. Las acciones de catálogo y disponibilidad ahora también consultan endpoints internos autenticados; el API público de lectura sigue disponible para las páginas públicas. La consulta de estado tiene una intención propia y una corrección durante la reserva conserva los demás campos.
+Se mantuvo DIETClassifier. Las acciones de catálogo y disponibilidad consultan endpoints internos autenticados; el API público de lectura sigue disponible para las páginas públicas. El bot distingue preguntas por áreas, procedimientos y especialistas, y responde preguntas sobre un procedimiento con las descripciones de `actions/datos_clinica.py`, entregadas por la clínica. La respuesta se muestra solo si el procedimiento sigue activo en Django. Una pregunta informativa durante la reserva no rellena el campo solicitado: responde y luego retoma el formulario. La consulta de estado tiene una intención propia y una corrección durante la reserva conserva los demás campos.
 
-El corpus de `data/nlu.yml` es inicial. No hay 300 mensajes anotados en `evaluacion/corpus.csv`, así que no se publican métricas de calidad ni de latencia. `Tesis_VITADENT_mejorada.docx` se revisó como copia relacionada; no se encontró la versión exacta `Tesis_VITADENT_revisada_FINAL_v3.2` ni la guía PDF indicada.
+El corpus de `data/nlu.yml` contiene ejemplos iniciales del proyecto y ejemplos seleccionados del conjunto compartido por la clínica. No hay 300 mensajes reales anotados en `evaluacion/corpus.csv`, así que no se publican métricas de calidad ni se puede garantizar acierto en todas las expresiones. Los ejemplos del archivo externo que mencionan profesionales ficticios no se incorporaron. `Tesis_VITADENT_mejorada.docx` se revisó como copia relacionada; no se encontró la versión exacta `Tesis_VITADENT_revisada_FINAL_v3.2` ni la guía PDF indicada.
 
 ## Componentes
 
@@ -30,6 +30,21 @@ WhatsApp Cloud API → webhook Django firmado → Rasa REST → action server
 Django sigue siendo la autoridad para identidad, horarios, catálogo, disponibilidad, transacciones y estado de cita. Ninguna respuesta del bot debe llamar confirmada a una reserva hasta que el personal la confirme.
 
 ## Configuración y ejecución local
+
+### Prueba completa con Docker en la terminal de VS Code
+
+Desde la raíz del proyecto ejecuta `docker compose up -d --build` y espera en
+`docker compose logs -f rasa` hasta ver `Rasa server is up and running`.
+Después conversa con:
+
+```powershell
+docker compose exec rasa rasa shell --model models/vitadent.tar.gz --endpoints endpoints.yml
+```
+
+Este comando usa el servidor de acciones `actions:5055` y los datos de Django.
+Si se ejecuta `docker run` de forma aislada con `endpoints.vscode.yml`, la URL
+`127.0.0.1:5055` apunta al propio contenedor y las acciones fallan por conexión.
+Para salir del chat escribe `/stop`.
 
 1. Configura en el `.env` del proyecto `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `VITADENT_RASA_TOKEN`, `REDIS_URL` y credenciales oficiales de WhatsApp. Para pruebas, usa valores exclusivos de desarrollo. No guardes `.env` en Git.
 2. Con Docker disponible, inicia los componentes:

@@ -3,12 +3,17 @@
 import hashlib
 import json
 import os
-from datetime import datetime
+import re
+import unicodedata
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import requests
-from rasa_sdk import Action, Tracker
+from rasa_sdk import Action, FormValidationAction, Tracker
 from rasa_sdk.events import ActiveLoop, EventType, SlotSet
 from rasa_sdk.executor import CollectingDispatcher
+
+from actions.datos_clinica import AREAS, PROPOSITOS_PROCEDIMIENTOS
 
 
 def _base() -> str:
@@ -76,6 +81,119 @@ def _respuesta_error(dispatcher: CollectingDispatcher, respuesta: requests.Respo
     except (ValueError, AttributeError):
         error = "No se pudo completar la operación. Inténtalo de nuevo o pide hablar con recepción."
     dispatcher.utter_message(text=str(error)[:500])
+
+
+def _normalizar(texto: str) -> str:
+    sin_tildes = unicodedata.normalize("NFKD", str(texto or ""))
+    return " ".join("".join(c for c in sin_tildes if not unicodedata.combining(c)).casefold().split())
+
+
+def _catalogo_activo(tipo: str) -> list[dict]:
+    if not os.environ.get("VITADENT_RASA_TOKEN"):
+        raise RuntimeError("Token interno ausente")
+    respuesta = requests.get(
+        f"{_base()}/api/interna/catalogos/{tipo}/",
+        headers=_headers(), timeout=(3, 8), allow_redirects=False,
+    )
+    respuesta.raise_for_status()
+    return respuesta.json().get("results", [])
+
+
+def _entidad_actual(tracker: Tracker, tipo: str) -> str:
+    for entidad in tracker.latest_message.get("entities", []) or []:
+        if entidad.get("entity") == tipo and entidad.get("value"):
+            return str(entidad["value"])
+    return ""
+
+
+def _identificacion_ecuador_valida(valor: str) -> bool:
+    if not re.fullmatch(r"[0-9]{10}(?:[0-9]{3})?", valor):
+        return False
+    provincia = int(valor[:2])
+    if not 1 <= provincia <= 24 or int(valor[2]) >= 6:
+        return False
+    total = 0
+    for indice, digito in enumerate(valor[:9]):
+        producto = int(digito) * (2 if indice % 2 == 0 else 1)
+        total += producto - 9 if producto >= 10 else producto
+    if (10 - total % 10) % 10 != int(valor[9]):
+        return False
+    return len(valor) == 10 or valor[10:] != "000"
+
+
+class ValidateReservaForm(FormValidationAction):
+    def name(self) -> str:
+        return "validate_reserva_form"
+
+    def validate_nombre(self, slot_value, dispatcher, tracker, domain):
+        nombre = " ".join(str(slot_value or "").strip().split())
+        if len(nombre.split()) < 2 or len(nombre) > 80 or not re.fullmatch(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ .'-]{1,78}", nombre) or _normalizar(nombre) in {"no se", "no tengo", "ninguno"}:
+            dispatcher.utter_message(text="Escribe tu nombre y apellido, por ejemplo: Ana Pérez.")
+            return {"nombre": None}
+        return {"nombre": nombre}
+
+    def validate_identificacion(self, slot_value, dispatcher, tracker, domain):
+        identificacion = str(slot_value or "").strip()
+        if not _identificacion_ecuador_valida(identificacion):
+            dispatcher.utter_message(text="Escribe una cédula ecuatoriana válida de 10 dígitos o un RUC personal válido de 13 dígitos, sin espacios.")
+            return {"identificacion": None}
+        return {"identificacion": identificacion}
+
+    def validate_tratamiento(self, slot_value, dispatcher, tracker, domain):
+        valor = (_entidad_actual(tracker, "tratamiento") or str(slot_value or "")).strip()
+        if not valor or valor.casefold() in {"no sé", "no se", "cualquiera"} or "?" in valor:
+            dispatcher.utter_message(text="Elige un tratamiento del catálogo. Puedes preguntar «¿qué tratamientos hay?» para verlo.")
+            return {"tratamiento": None}
+        try:
+            if not os.environ.get("VITADENT_RASA_TOKEN"):
+                raise RuntimeError("Token interno ausente")
+            respuesta = requests.get(f"{_base()}/api/interna/catalogos/tratamientos/", headers=_headers(), timeout=(3, 8), allow_redirects=False)
+            respuesta.raise_for_status()
+            opciones = respuesta.json().get("results", [])
+        except (requests.RequestException, RuntimeError, ValueError, TypeError):
+            dispatcher.utter_message(text="Ahora no puedo verificar los tratamientos. Inténtalo más tarde o pide atención de recepción.")
+            return {"tratamiento": None}
+        encontrado = next((item["nombre"] for item in opciones if _normalizar(item["nombre"]) == _normalizar(valor)), None)
+        if not encontrado:
+            dispatcher.utter_message(text="No encontré ese tratamiento activo. Pregúntame «¿qué tratamientos hay?» y elige uno de la lista.")
+            return {"tratamiento": None}
+        return {"tratamiento": encontrado}
+
+    def validate_especialista(self, slot_value, dispatcher, tracker, domain):
+        valor = str(slot_value or "").strip()
+        if valor.casefold() in {"cualquiera", "cualquier especialista", "no sé", "no se", "sin preferencia", "me da igual"}:
+            return {"especialista": "cualquiera"}
+        if not valor or "?" in valor:
+            dispatcher.utter_message(text="Escribe el nombre del especialista o «cualquiera». Puedes preguntar quiénes atienden.")
+            return {"especialista": None}
+        try:
+            if not os.environ.get("VITADENT_RASA_TOKEN"):
+                raise RuntimeError("Token interno ausente")
+            respuesta = requests.get(f"{_base()}/api/interna/catalogos/especialistas/", headers=_headers(), timeout=(3, 8), allow_redirects=False)
+            respuesta.raise_for_status()
+            opciones = respuesta.json().get("results", [])
+        except (requests.RequestException, RuntimeError, ValueError, TypeError):
+            dispatcher.utter_message(text="Ahora no puedo verificar los especialistas. Inténtalo más tarde o pide atención de recepción.")
+            return {"especialista": None}
+        encontrado = next((item["nombre_completo"] for item in opciones if _normalizar(item["nombre_completo"]) == _normalizar(valor)), None)
+        if not encontrado:
+            dispatcher.utter_message(text="No encontré ese especialista activo. Escribe su nombre completo o «cualquiera».")
+            return {"especialista": None}
+        return {"especialista": encontrado}
+
+    def validate_fecha_hora(self, slot_value, dispatcher, tracker, domain):
+        valor = str(slot_value or "").strip()
+        try:
+            fecha = datetime.strptime(valor, "%d/%m/%Y %H:%M")
+        except ValueError:
+            if tracker.get_slot("requested_slot") == "fecha_hora":
+                dispatcher.utter_message(text="Indica una fecha y hora concretas en formato DD/MM/AAAA HH:MM; por ejemplo 15/12/2026 10:30.")
+            return {"fecha_hora": None}
+        ahora = datetime.now(ZoneInfo("America/Guayaquil")).replace(tzinfo=None)
+        if fecha <= ahora or fecha > ahora + timedelta(days=365):
+            dispatcher.utter_message(text="Elige una fecha futura dentro de los próximos 12 meses.")
+            return {"fecha_hora": None}
+        return {"fecha_hora": valor}
 
 
 class ActionRevisarReserva(Action):
@@ -255,6 +373,73 @@ class ActionConsultarCita(Action):
         return []
 
 
+class ActionListarAreas(Action):
+    def name(self) -> str:
+        return "action_listar_areas"
+
+    def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: dict) -> list[EventType]:
+        try:
+            activos = {_normalizar(item["area"]) for item in _catalogo_activo("tratamientos")}
+            nombres = [area["nombre"] for area in AREAS if _normalizar(area["nombre"]) in activos]
+            dispatcher.utter_message(text=f"Áreas de VitaDent: {', '.join(nombres)}. ¿Cuál deseas consultar?" if nombres else "No hay áreas activas en este momento.")
+        except (requests.RequestException, RuntimeError, ValueError, TypeError, KeyError):
+            dispatcher.utter_message(text="No pude consultar las áreas de la clínica. Inténtalo más tarde.")
+        return []
+
+
+class ActionListarArea(Action):
+    def name(self) -> str:
+        return "action_listar_area"
+
+    def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: dict) -> list[EventType]:
+        nombre = _entidad_actual(tracker, "area") or str(tracker.get_slot("area") or "")
+        area = next((item for item in AREAS if _normalizar(item["nombre"]) == _normalizar(nombre)), None)
+        if not area:
+            dispatcher.utter_message(text="Indica el área que deseas consultar, por ejemplo, Rayos-X u odontopediatría.")
+            return []
+        try:
+            activos = [item["nombre"] for item in _catalogo_activo("tratamientos") if _normalizar(item["area"]) == _normalizar(area["nombre"])]
+            dispatcher.utter_message(text=f"En {area['nombre']} ofrecemos: {', '.join(activos)}. Puedes preguntarme para qué sirve un procedimiento." if activos else f"No hay procedimientos activos en {area['nombre']}.")
+        except (requests.RequestException, RuntimeError, ValueError, TypeError, KeyError):
+            dispatcher.utter_message(text="No pude consultar esa área. Inténtalo más tarde.")
+        return []
+
+
+class ActionExplicarTratamiento(Action):
+    def name(self) -> str:
+        return "action_explicar_tratamiento"
+
+    def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: dict) -> list[EventType]:
+        mensaje = str(tracker.latest_message.get("text") or "").strip()
+        nombre = _entidad_actual(tracker, "tratamiento")
+        if not nombre:
+            nombre = next((item for item in PROPOSITOS_PROCEDIMIENTOS if _normalizar(item) == _normalizar(mensaje)), "")
+        nombre = nombre or str(tracker.get_slot("ultimo_tratamiento") or "")
+        if not nombre:
+            dispatcher.utter_message(text="Dime qué procedimiento quieres conocer; por ejemplo, panorámica, limpieza dental o implantes unitarios.")
+            return []
+        try:
+            activos = _catalogo_activo("tratamientos")
+        except (requests.RequestException, RuntimeError, ValueError, TypeError, KeyError):
+            dispatcher.utter_message(text="No pude verificar el catálogo actual. Inténtalo más tarde.")
+            return []
+        procedimiento = next((item for item in activos if _normalizar(item["nombre"]) == _normalizar(nombre)), None)
+        if not procedimiento:
+            dispatcher.utter_message(text="No encontré ese procedimiento en el catálogo activo. Puedes pedirme la lista de tratamientos.")
+            return []
+        entidad_completa = any(
+            entidad.get("entity") == "tratamiento" and entidad.get("start") == 0 and entidad.get("end") == len(mensaje)
+            for entidad in tracker.latest_message.get("entities", []) or []
+        )
+        respuesta_breve = entidad_completa or _normalizar(mensaje) == _normalizar(procedimiento["nombre"])
+        if (tracker.active_loop or {}).get("name") == "reserva_form" and tracker.get_slot("requested_slot") == "tratamiento" and respuesta_breve:
+            return [SlotSet("tratamiento", procedimiento["nombre"]), SlotSet("ultimo_tratamiento", procedimiento["nombre"])]
+        proposito = PROPOSITOS_PROCEDIMIENTOS.get(procedimiento["nombre"])
+        texto = f"{procedimiento['nombre']}: {proposito} La indicación para tu caso requiere valoración profesional." if proposito else f"{procedimiento['nombre']} está disponible en VitaDent. Para explicarte su indicación en tu caso, solicita una valoración profesional."
+        dispatcher.utter_message(text=texto)
+        return [SlotSet("ultimo_tratamiento", procedimiento["nombre"])]
+
+
 class ActionConsultarCatalogo(Action):
     def name(self) -> str:
         return "action_consultar_catalogo"
@@ -273,9 +458,9 @@ class ActionConsultarCatalogo(Action):
             data = response.json()
             elementos = data.get("results", []) if isinstance(data, dict) else data
             if endpoint == "especialistas":
-                texto = "; ".join(f"{item[campo]} ({item['especialidad']})" for item in elementos[:30])
+                texto = "; ".join(f"{item[campo]} ({item['especialidad']})" for item in elementos)
             else:
-                texto = "; ".join(f"{item[campo]} — {item['area']}" for item in elementos[:30])
+                texto = "; ".join(f"{item[campo]} — {item['area']}" for item in elementos)
             dispatcher.utter_message(text=f"Catálogo VitaDent: {texto or 'No hay registros activos en el catálogo.'}")
         except (requests.RequestException, RuntimeError, ValueError, KeyError, TypeError):
             dispatcher.utter_message(text=f"No pude consultar el catálogo de {etiqueta}. Inténtalo de nuevo más tarde.")
