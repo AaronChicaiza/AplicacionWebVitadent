@@ -10,6 +10,7 @@ import requests
 from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from entrada_contextual import comando_nombre
 
 from .models import Conversacion, EventoAuditoria, MensajeConversacion
 
@@ -147,6 +148,20 @@ def enviar_a_rasa(wa_id: str, texto: str, nombre_contacto: str = "") -> list[str
         return ["El agendamiento automatizado aún no está habilitado. Puedes escribir a recepción para coordinar tu cita."]
     prioridad = _intencion_prioritaria(texto)
     mensaje_rasa = f"/{prioridad}" if prioridad else texto
+    if not prioridad:
+        candidato = comando_nombre(texto)
+        if candidato and re.fullmatch(r"[0-9]{7,20}", wa_id):
+            try:
+                estado = requests.get(
+                    f"{base}/conversations/{wa_id}/tracker",
+                    timeout=(3, 5), allow_redirects=False,
+                )
+                estado.raise_for_status()
+                tracker = estado.json()
+                if tracker.get("active_loop", {}).get("name") == "reserva_form" and tracker.get("slots", {}).get("requested_slot") == "nombre":
+                    mensaje_rasa = candidato
+            except (requests.RequestException, ValueError, AttributeError):
+                logger.warning("rasa_tracker_unavailable channel=whatsapp")
     try:
         respuesta = requests.post(
             f"{base}/webhooks/rest/webhook",

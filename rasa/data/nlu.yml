@@ -1,5 +1,17 @@
 version: "3.1"
 nlu:
+  - intent: informar_nombre
+    examples: |
+      - [Ana Pérez](nombre)
+      - [Luis González](nombre)
+      - [María Fernanda López](nombre)
+      - [Carlos Rivera](nombre)
+      - [Andrea Chicaiza](nombre)
+      - [José Ramírez](nombre)
+      - me llamo [Daniela Torres](nombre)
+      - soy [Juan Pablo Gómez](nombre)
+      - mi nombre es [Sofía Zambrano](nombre)
+      - [Patricia Elena Vargas](nombre)
   - intent: saludo
     examples: |
       - hola

@@ -1,6 +1,6 @@
 {
   "total": 63,
-  "aciertos": 57,
+  "aciertos": 58,
   "umbral_minimo": 0.9,
   "por_intencion": {
     "agradecer": {
@@ -12,11 +12,11 @@
       "total": 3
     },
     "consultar_clinica": {
-      "aciertos": 3,
+      "aciertos": 2,
       "total": 3
     },
     "consultar_disponibilidad": {
-      "aciertos": 2,
+      "aciertos": 3,
       "total": 3
     },
     "consultar_especialistas": {
@@ -32,7 +32,7 @@
       "total": 3
     },
     "consultar_politica_citas": {
-      "aciertos": 2,
+      "aciertos": 3,
       "total": 3
     },
     "consultar_precios": {
@@ -44,7 +44,7 @@
       "total": 3
     },
     "consultar_tratamientos": {
-      "aciertos": 2,
+      "aciertos": 3,
       "total": 3
     },
     "despedida": {
@@ -56,7 +56,7 @@
       "total": 3
     },
     "mensaje_fuera_de_alcance": {
-      "aciertos": 2,
+      "aciertos": 3,
       "total": 3
     },
     "privacidad": {
@@ -72,7 +72,7 @@
       "total": 3
     },
     "reprogramar_cita": {
-      "aciertos": 3,
+      "aciertos": 1,
       "total": 3
     },
     "reservar_cita": {
@@ -90,34 +90,29 @@
   },
   "errores": [
     {
-      "mensaje": "para cuándo me pueden atender",
-      "esperado": "consultar_disponibilidad",
-      "predicho": "consultar_horarios_clinica"
+      "mensaje": "mi cita es mañana pero me salió un compromiso",
+      "esperado": "reprogramar_cita",
+      "predicho": "nlu_fallback"
+    },
+    {
+      "mensaje": "necesito otra hora para mi cita confirmada",
+      "esperado": "reprogramar_cita",
+      "predicho": "consultar_estado_cita"
     },
     {
       "mensaje": "qué día tengo cita",
       "esperado": "consultar_estado_cita",
+      "predicho": "reprogramar_cita"
+    },
+    {
+      "mensaje": "hace cuánto existe la clínica",
+      "esperado": "consultar_clinica",
       "predicho": "nlu_fallback"
-    },
-    {
-      "mensaje": "hacen rayos x dentales",
-      "esperado": "consultar_tratamientos",
-      "predicho": "consultar_area"
-    },
-    {
-      "mensaje": "qué pasa si no voy sin avisar",
-      "esperado": "consultar_politica_citas",
-      "predicho": "cancelar_cita"
     },
     {
       "mensaje": "puedo escribirle a una persona",
       "esperado": "solicitar_asesor_humano",
       "predicho": "privacidad"
-    },
-    {
-      "mensaje": "dame un descuento especial secreto",
-      "esperado": "mensaje_fuera_de_alcance",
-      "predicho": "nlu_fallback"
     }
   ],
   "respuestas": [

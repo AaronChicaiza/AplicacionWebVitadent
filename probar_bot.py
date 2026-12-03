@@ -6,6 +6,8 @@ import json
 import subprocess
 import secrets
 
+from entrada_contextual import comando_nombre
+
 SENDER = f"593000{secrets.randbelow(1_000_000):06d}"
 
 
@@ -28,11 +30,23 @@ def main() -> None:
         if not mensaje:
             continue
         try:
+            mensaje_rasa = mensaje
+            candidato = comando_nombre(mensaje)
+            if candidato:
+                estado = subprocess.run(
+                    ["docker", "compose", "exec", "-T", "rasa", "python", "-c",
+                     "import json,requests,sys; r=requests.get('http://127.0.0.1:5005/conversations/'+sys.argv[1]+'/tracker',timeout=10); r.raise_for_status(); t=r.json(); print(json.dumps({'formulario':(t.get('active_loop') or {}).get('name'),'campo':t.get('slots',{}).get('requested_slot')}))",
+                     SENDER],
+                    text=True, capture_output=True, timeout=18, check=True,
+                )
+                contexto = json.loads(estado.stdout)
+                if contexto.get("formulario") == "reserva_form" and contexto.get("campo") == "nombre":
+                    mensaje_rasa = candidato
             # Ejecuta el cliente contra el servidor existente dentro del contenedor.
             resultado = subprocess.run(
                 ["docker", "compose", "exec", "-T", "rasa", "python", "-c",
                  "import json,requests,sys; r=requests.post('http://127.0.0.1:5005/webhooks/rest/webhook',json=json.loads(sys.stdin.read()),timeout=90); r.raise_for_status(); print(r.text)"],
-                input=json.dumps({"sender": SENDER, "message": mensaje}),
+                input=json.dumps({"sender": SENDER, "message": mensaje_rasa}),
                 text=True, capture_output=True, timeout=100, check=True,
             )
             mensajes = json.loads(resultado.stdout)

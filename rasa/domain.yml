@@ -13,6 +13,7 @@ intents:
   - consultar_area
   - explicar_tratamiento
   - informar_tratamiento
+  - informar_nombre
   - consultar_especialistas
   - consultar_horarios_clinica
   - consultar_precios
@@ -60,9 +61,12 @@ slots:
     mappings:
       - type: from_entity
         entity: nombre
+        intent: informar_nombre
+      - type: from_entity
+        entity: nombre
         intent: corregir_datos
       - type: from_text
-        not_intent: [consultar_tratamientos, consultar_areas, consultar_area, explicar_tratamiento, consultar_especialistas, consultar_horarios_clinica, consultar_precios, consultar_clinica, solicitar_asesor_humano, abandonar_flujo, mensaje_fuera_de_alcance, reportar_dolor, emergencia, reclamo, privacidad, consultar_politica_citas, consultar_preparacion]
+        not_intent: [consultar_tratamientos, consultar_areas, consultar_area, explicar_tratamiento, consultar_especialistas, consultar_horarios_clinica, consultar_precios, consultar_clinica, solicitar_asesor_humano, abandonar_flujo, reportar_dolor, emergencia, reclamo, privacidad, consultar_politica_citas, consultar_preparacion, consultar_estado_cita, consultar_disponibilidad, cancelar_cita, reprogramar_cita]
         conditions: [{active_loop: reserva_form, requested_slot: nombre}]
   identificacion:
     type: text

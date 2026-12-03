@@ -258,6 +258,20 @@ rules:
       - action: utter_clinica
       - action: reserva_form
 
+  - rule: Validar texto desconocido como dato durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: mensaje_fuera_de_alcance
+      - action: reserva_form
+
+  - rule: Guardar nombre reconocido por el contexto
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: informar_nombre
+      - action: reserva_form
+
   - rule: Consultar precio durante reserva
     condition:
       - active_loop: reserva_form

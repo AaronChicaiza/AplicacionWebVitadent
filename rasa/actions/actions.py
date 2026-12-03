@@ -134,7 +134,10 @@ class ValidateReservaForm(FormValidationAction):
 
     def validate_nombre(self, slot_value, dispatcher, tracker, domain):
         nombre = " ".join(str(slot_value or "").strip().split())
-        if len(nombre.split()) < 2 or len(nombre) > 80 or not re.fullmatch(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ .'-]{1,78}", nombre) or _normalizar(nombre) in {"no se", "no tengo", "ninguno"}:
+        nombre = re.sub(r"^(?:me llamo|mi nombre es|soy)\s+", "", nombre, flags=re.IGNORECASE)
+        primera = _normalizar(nombre).split()[:1]
+        comandos = {"quiero", "puedo", "pueden", "dime", "cuentame", "que", "cuando", "donde", "cuanto", "necesito", "cancela", "cancelar", "me", "no", "si", "hola", "gracias", "por", "es", "cual", "tienen", "hacen"}
+        if len(nombre.split()) < 2 or len(nombre.split()) > 5 or len(nombre) > 80 or not re.fullmatch(r"[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ .'-]{1,78}", nombre) or (primera and primera[0] in comandos):
             dispatcher.utter_message(text="Escribe tu nombre y apellido, por ejemplo: Ana Pérez.")
             return {"nombre": None}
         return {"nombre": nombre}
