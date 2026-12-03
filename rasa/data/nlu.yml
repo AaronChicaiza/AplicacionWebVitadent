@@ -18,6 +18,42 @@ nlu:
       - gracias, hasta luego
       - eso es todo
       - chao
+  - intent: consultar_horarios_clinica
+    examples: |
+      - cuál es el horario de atención
+      - a qué hora abre la clínica
+      - hasta qué hora atienden
+      - abren los sábados
+      - qué días atiende VitaDent
+      - cuál es el horario general
+      - atienden el domingo
+      - a qué hora cierran hoy
+      - en qué horario trabajan
+      - me dices sus horarios de atención
+  - intent: consultar_precios
+    examples: |
+      - cuánto cuesta una limpieza
+      - qué precio tiene una consulta
+      - me pueden dar los precios
+      - cuánto cobran por una extracción
+      - tienen lista de precios
+      - qué valor tiene la radiografía
+      - cuánto vale un tratamiento de ortodoncia
+      - me informa el costo de la cita
+      - cuánto debo pagar
+      - cuál es la tarifa del tratamiento
+  - intent: consultar_clinica
+    examples: |
+      - qué es VitaDent
+      - cuéntame sobre la clínica
+      - qué hacen en VitaDent
+      - quisiera información general de la clínica
+      - cuáles son sus servicios
+      - cómo funciona la atención
+      - necesito información de ustedes
+      - son una clínica dental
+      - qué servicios odontológicos tienen
+      - cómo puedo atenderme en la clínica
   - intent: reservar_cita
     examples: |
       - quiero reservar una cita

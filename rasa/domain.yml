@@ -9,6 +9,9 @@ intents:
   - reprogramar_cita
   - consultar_tratamientos
   - consultar_especialistas
+  - consultar_horarios_clinica
+  - consultar_precios
+  - consultar_clinica
   - consultar_estado_cita
   - solicitar_asesor_humano
   - afirmar
@@ -157,6 +160,12 @@ responses:
     - text: "Hola. Puedo orientarte con información administrativa y solicitudes de cita; no realizo diagnósticos. ¿Qué necesitas?"
   utter_despedida:
     - text: "Gracias por escribir a VitaDent. Si necesitas otra gestión, puedes volver a enviarme un mensaje."
+  utter_horarios_clinica:
+    - text: "El horario general de VitaDent es de lunes a viernes de 09:00 a 19:30 y sábados de 08:00 a 15:30. Los turnos de cada especialista se asignan al confirmar una cita; consulta disponibilidad para una fecha concreta."
+  utter_precios:
+    - text: "Los precios dependen del tratamiento y de la valoración profesional. No tengo una tarifa confirmada para darte; recepción puede informarte el costo correspondiente."
+  utter_clinica:
+    - text: "VitaDent ofrece atención odontológica y estudios de rayos X. Puedo mostrarte los tratamientos y especialistas activos, consultar una cita o ayudarte a solicitar un turno. ¿Qué información necesitas?"
   utter_ask_consulta_cita_form_codigo_cita:
     - text: "Escribe el código de la cita que quieres consultar."
   utter_ask_consulta_cita_form_identificacion:

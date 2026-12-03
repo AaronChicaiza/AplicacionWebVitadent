@@ -1,0 +1,30 @@
+version: "3.1"
+stories:
+  - story: Consulta general y luego solicitud de cita
+    steps:
+      - intent: saludo
+      - action: utter_saludo
+      - intent: consultar_clinica
+      - action: utter_clinica
+      - intent: consultar_horarios_clinica
+      - action: utter_horarios_clinica
+      - intent: reservar_cita
+      - action: reserva_form
+      - active_loop: reserva_form
+
+  - story: Pregunta por precio antes de hablar con recepción
+    steps:
+      - intent: consultar_precios
+      - action: utter_precios
+      - intent: solicitar_asesor_humano
+      - action: utter_derivar
+
+  - story: Corrige datos y conserva la solicitud en curso
+    steps:
+      - intent: reservar_cita
+      - action: reserva_form
+      - active_loop: reserva_form
+      - intent: corregir_datos
+      - action: utter_correccion_retenida
+      - action: reserva_form
+      - active_loop: reserva_form

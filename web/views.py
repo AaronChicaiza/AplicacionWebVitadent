@@ -871,6 +871,7 @@ def gestion_agenda(request):
         local = timezone.localtime(cita.fecha_hora_solicitada)
         cita.minuto_inicio = (local.hour - hora_inicial) * 60 + local.minute
         cita.alto_minutos = cita.tratamiento.duracion_minutos or 30
+        cita.hora_fin_agenda = timezone.localtime(cita.fecha_hora_solicitada + timedelta(minutes=cita.alto_minutos)).strftime("%H:%M")
     return render(request, "web/admin/agenda.html", contexto_base(seccion_activa="agenda", fecha_agenda=dia, horas_agenda=horas, horario_general=horario_general, especialistas_agenda=especialistas, citas_agenda=citas))
 
 

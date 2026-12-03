@@ -10,6 +10,21 @@ rules:
       - intent: despedida
       - action: utter_despedida
 
+  - rule: Informar horario general de la clínica
+    steps:
+      - intent: consultar_horarios_clinica
+      - action: utter_horarios_clinica
+
+  - rule: Informar sobre precios sin inventar tarifas
+    steps:
+      - intent: consultar_precios
+      - action: utter_precios
+
+  - rule: Presentar la clínica
+    steps:
+      - intent: consultar_clinica
+      - action: utter_clinica
+
   - rule: Iniciar reserva
     steps:
       - intent: reservar_cita

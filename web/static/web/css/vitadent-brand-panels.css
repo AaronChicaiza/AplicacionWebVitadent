@@ -67,7 +67,7 @@ body.admin-body { background: var(--vd-paper); color: var(--vd-charcoal); font-f
 
 @media (max-width: 680px) { .specialist-schedule-columns { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); } }
 
-.agenda-scroll { overflow-x: auto; }
+.agenda-scroll { overflow: auto; max-height: min(75vh, 760px); }
 .admin-body .admin-title-row a.agenda-manage-link { color: #fff; text-decoration: none; white-space: nowrap; }
 .admin-body .admin-title-row a.agenda-manage-link:hover { color: #fff; }
 .agenda-general-hours { margin: 0 0 10px; color: #365c5b; font-size: 12px; font-weight: 700; }
@@ -84,8 +84,8 @@ body.admin-body { background: var(--vd-paper); color: var(--vd-charcoal); font-f
 
 .agenda-doctor { min-width: 0; overflow-wrap: anywhere; font-size: 11px; line-height: 1.2; }
 .agenda-doctor .specialist-label-dot { flex-shrink: 0; }
-.agenda-appointment { min-height: 40px; padding: 2px 5px; font-size: 11px; line-height: 1.1; overflow-wrap: anywhere; }
-.agenda-appointment strong { display: block; }
-.agenda-patient-name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.agenda-appointment { min-height: 0; padding: 2px 5px; font-size: 11px; line-height: 1.1; overflow-wrap: anywhere; }
+.agenda-appointment strong { display: block; white-space: nowrap; }
+.agenda-patient-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agenda-appointment small { display: none; }
 @media (max-width: 850px) { .agenda-doctor { font-size: 9px; } .agenda-doctor .specialist-label-dot { width: 6px; height: 6px; flex-basis: 6px; } .agenda-appointment { font-size: 11px; } }

@@ -1,0 +1,26 @@
+version: "3.1"
+stories:
+  - story: Horario general después del saludo
+    steps:
+      - user: |
+          hola
+        intent: saludo
+      - action: utter_saludo
+      - user: |
+          cuál es el horario de atención
+        intent: consultar_horarios_clinica
+      - action: utter_horarios_clinica
+
+  - story: Pregunta de precio sin tarifa inventada
+    steps:
+      - user: |
+          cuánto cuesta una limpieza
+        intent: consultar_precios
+      - action: utter_precios
+
+  - story: Consulta médica fuera de alcance
+    steps:
+      - user: |
+          dime qué medicamento tomar
+        intent: mensaje_fuera_de_alcance
+      - action: utter_fuera_alcance
