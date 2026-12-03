@@ -35,16 +35,16 @@ Django sigue siendo la autoridad para identidad, horarios, catálogo, disponibil
 
 Desde la raíz del proyecto ejecuta `docker compose up -d --build` y espera en
 `docker compose logs -f rasa` hasta ver `Rasa server is up and running`.
-Después conversa con:
+Para conversar desde la terminal sin iniciar un segundo servidor Rasa, desde la raíz del proyecto ejecuta:
 
 ```powershell
-docker compose exec rasa rasa shell --model models/vitadent.tar.gz --endpoints endpoints.yml
+python probar_bot.py
 ```
 
-Este comando usa el servidor de acciones `actions:5055` y los datos de Django.
-Si se ejecuta `docker run` de forma aislada con `endpoints.vscode.yml`, la URL
-`127.0.0.1:5055` apunta al propio contenedor y las acciones fallan por conexión.
-Para salir del chat escribe `/stop`.
+El script usa el webhook REST del servidor que ya corre en Docker, conserva el
+contexto de la conversación mientras lo ejecutas e inicia una conversación
+nueva al volver a abrirlo. Escribe `/salir` para terminar. Esto evita abrir otro
+puerto con `rasa shell`; tampoco necesitas instalar Rasa en Windows.
 
 1. Configura en el `.env` del proyecto `DJANGO_SECRET_KEY`, `POSTGRES_PASSWORD`, `VITADENT_RASA_TOKEN`, `REDIS_URL` y credenciales oficiales de WhatsApp. Para pruebas, usa valores exclusivos de desarrollo. No guardes `.env` en Git.
 2. Con Docker disponible, inicia los componentes:
