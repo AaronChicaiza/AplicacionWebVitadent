@@ -48,11 +48,11 @@ def bloques_disponibles(especialista, fecha, duracion_minutos=30, excluir_cita=N
     return libres
 
 
-def bloque_disponible(especialista, fecha_hora, duracion_minutos=30):
+def bloque_disponible(especialista, fecha_hora, duracion_minutos=30, excluir_cita=None):
     local = timezone.localtime(fecha_hora)
     if local.second or local.microsecond:
         return False
     return any(
         bloque["inicio"] == local
-        for bloque in bloques_disponibles(especialista, local.date(), duracion_minutos)
+        for bloque in bloques_disponibles(especialista, local.date(), duracion_minutos, excluir_cita=excluir_cita)
     )

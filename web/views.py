@@ -275,7 +275,7 @@ def api_interna_disponibilidad_rasa(request):
 
 
 def _obtener_cita_whatsapp(datos):
-    return Cita.objects.select_for_update().select_related("paciente", "especialista", "tratamiento").filter(
+    return Cita.objects.select_for_update(of=("self",)).select_related("paciente", "especialista", "tratamiento").filter(
         codigo__iexact=datos["codigo"],
         paciente__identificacion=datos["identificacion"],
         paciente__telefono=datos["telefono"],
@@ -662,7 +662,7 @@ def _confirmar_cita_en_agenda(cita_id, actor):
         if not cita.especialista_id:
             return "Asigna un especialista activo antes de confirmar."
         Especialista.objects.select_for_update().get(pk=cita.especialista_id)
-        cita = get_object_or_404(Cita.objects.select_for_update().select_related("especialista", "tratamiento"), pk=cita_id)
+        cita = get_object_or_404(Cita.objects.select_for_update(of=("self",)).select_related("especialista", "tratamiento"), pk=cita_id)
         if cita.estado not in {Cita.Estado.SOLICITADA, Cita.Estado.REPROGRAMADA}:
             return "La solicitud cambió de estado y ya no se puede confirmar."
         if not cita.especialista.activo:

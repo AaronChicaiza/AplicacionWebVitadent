@@ -146,7 +146,7 @@ class CitaDetalleAPI(APIView):
         nuevo_estado = datos.validated_data["estado"]
         motivo = datos.validated_data.get("motivo", "")
         with transaction.atomic():
-            cita = get_object_or_404(Cita.objects.select_for_update().select_related("especialista", "tratamiento"), pk=pk)
+            cita = get_object_or_404(Cita.objects.select_for_update(of=("self",)).select_related("especialista", "tratamiento"), pk=pk)
             estado_anterior = cita.estado
             permitidas = {
                 Cita.Estado.SOLICITADA: {Cita.Estado.CONFIRMADA, Cita.Estado.CANCELADA},
