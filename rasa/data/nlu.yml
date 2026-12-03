@@ -53,6 +53,14 @@ nlu:
       - cuál es la tarifa del tratamiento
   - intent: consultar_clinica
     examples: |
+      - donde estan ubicados
+      - donde queda la clinica
+      - cual es la direccion
+      - informacion de la clinica
+      - que formas de pago aceptan
+      - puedo pagar con transferencia
+      - que debo llevar a la consulta
+      - tengo que llevar cedula
       - qué es VitaDent
       - cuéntame sobre la clínica
       - qué hacen en VitaDent
@@ -65,6 +73,11 @@ nlu:
       - cómo puedo atenderme en la clínica
   - intent: reservar_cita
     examples: |
+      - cita
+      - turno
+      - agendar
+      - quiero una cita
+      - necesito cita
       - quiero reservar una cita
       - quiero sacar un turno
       - ayudeme agendando una cita
@@ -207,6 +220,11 @@ nlu:
       - dime si debo extraerme el diente
   - intent: afirmar
     examples: |
+      - si
+      - si confirmo
+      - si está bien
+      - claro que si
+      - de acuerdo, confirmo
       - sí
       - correcto
       - confirmo

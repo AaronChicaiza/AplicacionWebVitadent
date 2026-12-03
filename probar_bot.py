@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import json
 import subprocess
-import uuid
+import secrets
 
-SENDER = f"prueba-vscode-{uuid.uuid4().hex[:12]}"
+SENDER = f"593000{secrets.randbelow(1_000_000):06d}"
 
 
 def main() -> None:
-    print("Chat de prueba de VitaDent. Escribe /salir para terminar.\n")
-    print("Cada ejecución inicia una conversación nueva.\n")
+    global SENDER
+    print("Chat local de prueba de VitaDent. Escribe /nuevo para reiniciar o /salir para terminar.\n")
     while True:
         try:
             mensaje = input("Tú > ").strip()
@@ -21,6 +21,10 @@ def main() -> None:
         if mensaje.casefold() in {"/salir", "/stop", "/exit"}:
             print("Chat finalizado.")
             return
+        if mensaje.casefold() == "/nuevo":
+            SENDER = f"593000{secrets.randbelow(1_000_000):06d}"
+            print("Conversación reiniciada.\n")
+            continue
         if not mensaje:
             continue
         try:

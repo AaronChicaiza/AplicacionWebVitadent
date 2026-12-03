@@ -1,0 +1,45 @@
+"""Duración de agenda en minutos, derivada del CSV entregado por VitaDent.
+
+Los tiempos menores o intermedios se redondean al siguiente bloque de 15 minutos.
+No incluye precios ni notas comerciales.
+"""
+
+DURACIONES_MINUTOS = {
+    'Panorámica': 15,
+    'Periapical': 15,
+    'Lateral de cráneo': 15,
+    'Carpal': 15,
+    'Diagnóstico general': 30,
+    'Limpieza dental': 45,
+    'Extracciones': 30,
+    'Sellantes': 30,
+    'Diagnóstico y plan de tratamiento de cirugía ortognática': 60,
+    'Brackets convencionales': 90,
+    'Brackets de autoligado': 90,
+    'Brackets linguales': 120,
+    'Invisalign': 60,
+    'Ortopedia': 45,
+    'Técnica 4x2': 90,
+    'Muelas del juicio': 60,
+    'Frenectomías': 45,
+    'Bichectomías': 60,
+    'Lipopapada': 90,
+    'Cirugías orales de alta complejidad': 120,
+    'Blanqueamiento dental': 90,
+    'Diseño de sonrisa': 60,
+    'Prótesis total': 60,
+    'Prótesis removible': 60,
+    'Prótesis fijas': 90,
+    'Aparatos ortopédicos': 45,
+    'Endodoncias': 45,
+    'Brackets para niños': 60,
+    'Limpiezas': 30,
+    'Calzas': 45,
+    'Alivio del dolor': 45,
+    'Apicectomías': 60,
+    'Pernos': 45,
+    'Implantes unitarios': 60,
+    'Prótesis sobre implantes': 60,
+    'Regeneraciones óseas': 90,
+    'Injertos': 90,
+}

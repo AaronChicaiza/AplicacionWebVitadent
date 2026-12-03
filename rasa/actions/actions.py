@@ -75,6 +75,13 @@ def _limpiar_operacion() -> list[EventType]:
     ]
 
 
+def _limpiar_datos_reserva() -> list[EventType]:
+    return [SlotSet(campo, None) for campo in (
+        "nombre", "identificacion", "tratamiento", "especialista", "fecha_hora",
+        "correo", "sucursal", "codigo_cita", "ultimo_tratamiento",
+    )]
+
+
 def _respuesta_error(dispatcher: CollectingDispatcher, respuesta: requests.Response) -> None:
     try:
         error = respuesta.json().get("error", "No se pudo validar la operación.")
@@ -161,7 +168,7 @@ class ValidateReservaForm(FormValidationAction):
 
     def validate_especialista(self, slot_value, dispatcher, tracker, domain):
         valor = str(slot_value or "").strip()
-        if valor.casefold() in {"cualquiera", "cualquier especialista", "no sé", "no se", "sin preferencia", "me da igual"}:
+        if _normalizar(valor) in {"cualquiera", "cualquier especialista", "no se", "sin preferencia", "no tengo preferencias", "no tengo preferencia", "me da igual", "ninguno", "cualquier doctor"}:
             return {"especialista": "cualquiera"}
         if not valor or "?" in valor:
             dispatcher.utter_message(text="Escribe el nombre del especialista o «cualquiera». Puedes preguntar quiénes atienden.")
@@ -175,9 +182,11 @@ class ValidateReservaForm(FormValidationAction):
         except (requests.RequestException, RuntimeError, ValueError, TypeError):
             dispatcher.utter_message(text="Ahora no puedo verificar los especialistas. Inténtalo más tarde o pide atención de recepción.")
             return {"especialista": None}
-        encontrado = next((item["nombre_completo"] for item in opciones if _normalizar(item["nombre_completo"]) == _normalizar(valor)), None)
+        coincidencias = [item["nombre_completo"] for item in opciones if _normalizar(valor) in _normalizar(item["nombre_completo"])]
+        encontrado = coincidencias[0] if len(coincidencias) == 1 else None
         if not encontrado:
-            dispatcher.utter_message(text="No encontré ese especialista activo. Escribe su nombre completo o «cualquiera».")
+            nombres = ", ".join(item["nombre_completo"] for item in opciones)
+            dispatcher.utter_message(text=f"No pude identificar un especialista único. Escribe un nombre más completo o «cualquiera». Atienden: {nombres}.")
             return {"especialista": None}
         return {"especialista": encontrado}
 
@@ -233,7 +242,7 @@ class ActionRevisarReserva(Action):
         resumen = (
             f"Revisa tu solicitud: {nombre}; tratamiento {tratamiento}; profesional {especialista}; "
             f"fecha y hora {fecha}; sucursal {sucursal}; correo {correo}. "
-            "El teléfono será el de este WhatsApp. Si todo está correcto, responde sí."
+            "Si todo está correcto, responde sí para enviar la solicitud a recepción."
         )
         dispatcher.utter_message(response="utter_preguntar_confirmacion", resumen_solicitud=resumen)
         return [SlotSet("accion_pendiente", "reservar"), SlotSet("esperando_confirmacion", True)]
@@ -351,7 +360,7 @@ class ActionConfirmarOperacion(Action):
             dispatcher.utter_message(text=f"La cita {resultado['codigo']} quedó cancelada.")
         else:
             dispatcher.utter_message(text=f"Recibimos la solicitud para cambiar la cita {resultado['codigo']}. El nuevo horario queda pendiente de revisión de recepción.")
-        return _limpiar_operacion()
+        return _limpiar_operacion() + _limpiar_datos_reserva()
 
 
 class ActionConsultarCita(Action):

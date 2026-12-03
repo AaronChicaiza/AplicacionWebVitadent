@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 
 from web.datos_demo import GRUPOS_TRATAMIENTOS
+from web.duraciones_vitadent import DURACIONES_MINUTOS
 from web.models import Especialista, Tratamiento
 
 
@@ -33,7 +34,7 @@ class Command(BaseCommand):
             tratamiento, creado = Tratamiento.objects.get_or_create(
                 nombre=nombre,
                 area=area,
-                defaults={"area": area, "activo": True, "duracion_minutos": None},
+                defaults={"area": area, "activo": True, "duracion_minutos": DURACIONES_MINUTOS.get(nombre)},
             )
             cambios = []
             if tratamiento.area != area:
@@ -42,6 +43,9 @@ class Command(BaseCommand):
             if not tratamiento.activo:
                 tratamiento.activo = True
                 cambios.append("activo")
+            if tratamiento.duracion_minutos is None and nombre in DURACIONES_MINUTOS:
+                tratamiento.duracion_minutos = DURACIONES_MINUTOS[nombre]
+                cambios.append("duracion_minutos")
             if cambios:
                 tratamiento.save(update_fields=cambios)
-        self.stdout.write(self.style.SUCCESS(f"Catálogo cargado: {len(equipo)} especialistas y {len(catalogo)} tratamientos; categorías y nombres siguen el catálogo oficial. No se cargaron precios ni horarios individuales."))
+        self.stdout.write(self.style.SUCCESS(f"Catálogo cargado: {len(equipo)} especialistas y {len(catalogo)} tratamientos. Se aplicaron duraciones solo a registros nuevos o sin duración; se conservaron las editadas. No se cargaron precios ni horarios individuales."))

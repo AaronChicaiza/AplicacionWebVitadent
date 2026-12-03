@@ -4,6 +4,16 @@ Esta carpeta contiene la configuración inicial de Rasa Open Source con DIETClas
 
 ## Estado auditado
 
+La clínica confirmó la dirección en Av. Velasco Ibarra y Gabriel Álvarez,
+050401 Pujilí, pago en efectivo o por transferencia y presentación de cédula.
+El teléfono no se publica en las respuestas ni en el sitio público. La agenda
+usa las duraciones del CSV facilitado por la clínica, redondeadas a bloques de
+15 minutos cuando era necesario; el CSV no se incorpora al repositorio porque
+contiene precios no confirmados. La API exige 24 horas para cancelar o mover una
+cita normal, 48 horas para los procedimientos largos definidos en
+`web/politicas_citas.py` y un máximo de dos reprogramaciones automáticas.
+Recepción revisa urgencias y excepciones.
+
 Django recibe el webhook de Meta, verifica `X-Hub-Signature-256`, deduplica mensajes por ID del proveedor, aplica límites de solicitudes y envía texto a Rasa REST. Rasa mantiene el diálogo en Redis y llama al servidor de acciones. Django protege las operaciones de cita con `VITADENT_RASA_TOKEN`, valida la identidad y los catálogos, serializa reservas concurrentes y deja las solicitudes en estado pendiente hasta que recepción las confirme.
 
 Se mantuvo DIETClassifier. Las acciones de catálogo y disponibilidad consultan endpoints internos autenticados; el API público de lectura sigue disponible para las páginas públicas. El bot distingue preguntas por áreas, procedimientos y especialistas, y responde preguntas sobre un procedimiento con las descripciones de `actions/datos_clinica.py`, entregadas por la clínica. La respuesta se muestra solo si el procedimiento sigue activo en Django. Una pregunta informativa durante la reserva no rellena el campo solicitado: responde y luego retoma el formulario. La consulta de estado tiene una intención propia y una corrección durante la reserva conserva los demás campos.

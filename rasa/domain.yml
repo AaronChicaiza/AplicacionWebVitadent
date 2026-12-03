@@ -186,7 +186,7 @@ responses:
   utter_precios:
     - text: "Los precios dependen del tratamiento y de la valoración profesional. No tengo una tarifa confirmada para darte; recepción puede informarte el costo correspondiente."
   utter_clinica:
-    - text: "VitaDent ofrece atención odontológica y estudios de rayos X. Puedo mostrarte los tratamientos y especialistas activos, consultar una cita o ayudarte a solicitar un turno. ¿Qué información necesitas?"
+    - text: "VitaDent atiende en Av. Velasco Ibarra y Gabriel Álvarez, 050401 Pujilí. Aceptamos efectivo y transferencia. Para la consulta trae tu cédula. Puedo mostrarte tratamientos y especialistas o ayudarte con una cita."
   utter_ask_consulta_cita_form_codigo_cita:
     - text: "Escribe el código de la cita que quieres consultar."
   utter_ask_consulta_cita_form_identificacion:
@@ -226,7 +226,7 @@ responses:
   utter_fallback:
     - text: "No entendí la solicitud. Puedes pedir una cita, consultar tratamientos o solicitar atención de recepción."
   utter_preguntar_confirmacion:
-    - text: "{resumen_solicitud} Si los datos son correctos, responde sí para enviar la solicitud a recepción; todavía no es una cita confirmada."
+    - text: "{resumen_solicitud}"
   utter_no_enviada:
     - text: "No envié la solicitud. Puedes iniciar otra conversación cuando quieras."
   utter_correccion_retenida:

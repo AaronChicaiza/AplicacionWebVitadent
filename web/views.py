@@ -29,6 +29,7 @@ from django.utils import timezone
 from .datos_demo import ESPECIALISTAS, GRUPOS_TRATAMIENTOS, DESCRIPCIONES_PROCEDIMIENTOS, PROPOSITOS_PROCEDIMIENTOS, FUENTES_AREAS, ordenar_catalogo_tratamientos
 from .models import AccesoPersonal, Cita, CitaEvento, Conversacion, Especialista, EventoAuditoria, HorarioAtencion, MensajeConversacion, Paciente, Sucursal, Tratamiento
 from .agenda import bloque_disponible, bloques_disponibles
+from .politicas_citas import puede_cambiarse_por_bot
 from .serializers import OperacionCitaWhatsAppSerializer, SolicitudWhatsAppSerializer
 from .servicios_whatsapp import enviar_mensaje_whatsapp, firma_meta_valida, procesar_evento_whatsapp
 from .forms_gestion import (
@@ -67,6 +68,7 @@ def contexto_base(**adicionales):
     contexto = {
         "especialistas": especialistas_contexto,
         "grupos_tratamientos": tratamientos_contexto,
+        "direccion_clinica": settings.VITADENT_DIRECCION,
     }
     contexto.update(adicionales)
     return contexto
@@ -301,9 +303,9 @@ def api_whatsapp_cancelar_cita(request):
             return JsonResponse({"error": "No encontramos una cita futura con esos datos."}, status=404)
         if cita.estado not in {Cita.Estado.SOLICITADA, Cita.Estado.CONFIRMADA, Cita.Estado.REPROGRAMADA}:
             return JsonResponse({"error": "Esta cita ya no se puede cancelar desde el asistente."}, status=409)
-        horas_minimas = max(0, settings.VITADENT_MIN_CANCEL_HOURS)
-        if cita.fecha_hora_solicitada - timezone.now() < timedelta(hours=horas_minimas):
-            return JsonResponse({"error": "La política de la clínica requiere que contactes a recepción para cancelar esta cita."}, status=409)
+        permitido, motivo_politica = puede_cambiarse_por_bot(cita)
+        if not permitido:
+            return JsonResponse({"error": motivo_politica}, status=409)
         anterior = cita.estado
         cita.estado = Cita.Estado.CANCELADA
         cita.save(update_fields=["estado"])
@@ -366,6 +368,9 @@ def api_whatsapp_reprogramar_cita(request):
             return JsonResponse({"error": "No encontramos una cita futura con esos datos."}, status=404)
         if cita.estado not in {Cita.Estado.SOLICITADA, Cita.Estado.CONFIRMADA, Cita.Estado.REPROGRAMADA}:
             return JsonResponse({"error": "Esta cita ya no se puede reprogramar desde el asistente."}, status=409)
+        permitido, motivo_politica = puede_cambiarse_por_bot(cita, reprogramar=True)
+        if not permitido:
+            return JsonResponse({"error": motivo_politica}, status=409)
         if not cita.especialista_id or not cita.especialista.activo:
             return JsonResponse({"error": "Recepción debe revisar esta solicitud de reprogramación."}, status=409)
         Especialista.objects.select_for_update().get(pk=cita.especialista_id)

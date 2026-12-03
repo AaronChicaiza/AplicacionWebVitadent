@@ -40,7 +40,7 @@
   <footer class="footer"><div class="container footer-grid">
     <div class="footer-about"><a class="brand vitadent-brand footer-brand" href="{% url 'inicio' %}"><img src="{% static 'web/img/vitadent-logo.png' %}" alt="VitaDent · Inteligencia odontológica"></a><p>Atención odontológica y acompañamiento profesional para cada etapa de tu salud oral.</p></div>
     <div><h5>Explora</h5><ul class="footer-links"><li><a href="{% url 'tratamientos' %}">Tratamientos</a></li><li><a href="{% url 'especialistas' %}">Especialistas</a></li><li><a href="{% url 'asistente_citas' %}">Asistente de citas</a></li></ul></div>
-    <div><h5>Horario general</h5><ul class="footer-links"><li>Lun–vie · 09h00–19h30</li><li>Sábados · 08h00–15h30</li><li>Domingo · confirmar fecha</li></ul></div>
+    <div><h5>Visítanos</h5><ul class="footer-links"><li>{{ direccion_clinica }}</li><li>Lun–vie · 09h00–19h30</li><li>Sábados · 08h00–15h30</li></ul></div>
     <div><h5>Atención</h5><p>Para solicitar una cita, inicia una conversación con el asistente virtual. La disponibilidad se confirma con la clínica.</p><a class="footer-chat-link" href="{% url 'asistente_citas' %}">Abrir asistente <span aria-hidden="true">↗</span></a></div>
   </div><div class="container footer-bottom"><span>© {% now "Y" %} VitaDent</span><a href="{% url 'acceso_personal' %}">Acceso del personal</a><span>Información basada en los datos proporcionados por la clínica.</span></div></footer>
   <script src="{% static 'vendor/pearl/js/main.js' %}" defer></script>
