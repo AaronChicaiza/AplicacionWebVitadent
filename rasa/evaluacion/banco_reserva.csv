@@ -1,0 +1,64 @@
+﻿intencion_esperada,mensaje
+saludo,ola buenas
+saludo,"buenas noches, consulta"
+saludo,que tal buenas tardes
+agradecer,ok mil gracias
+agradecer,ya gracias por responder
+agradecer,muchas gracias por todo
+despedida,"chao, gracias"
+despedida,nos vemos luego
+despedida,"terminamos, adiós"
+reservar_cita,kiero agendar una cita
+reservar_cita,quiero una cita para limpieza dental
+reservar_cita,quiero cita con Dra. Verónica Martínez el lunes
+consultar_disponibilidad,hay espacio esta semana
+consultar_disponibilidad,hay para después de las cuatro
+consultar_disponibilidad,para cuándo me pueden atender
+reprogramar_cita,necesito adelantar mi cita
+reprogramar_cita,mi cita es mañana pero me salió un compromiso
+reprogramar_cita,necesito otra hora para mi cita confirmada
+cancelar_cita,cancelen la cita de mañana
+cancelar_cita,"no asistiré, retire mi cita"
+cancelar_cita,kiero cancelar mi turno
+consultar_estado_cita,qué día tengo cita
+consultar_estado_cita,me pueden confirmar mi cita
+consultar_estado_cita,quiero revisar mi turno reservado
+consultar_especialistas,quién atiende niños
+consultar_especialistas,atiende la doctora Odalis Monar los sábados
+consultar_especialistas,¿Verónica Martínez sigue atendiendo?
+consultar_tratamientos,ponen implantes dentales
+consultar_tratamientos,hacen ortodoncia invisible
+consultar_tratamientos,hacen rayos x dentales
+consultar_precios,cuánto cuestan los brackets
+consultar_precios,aceptan seguro dental
+consultar_precios,dan factura electrónica
+consultar_clinica,me pasa la ubicación de la clínica
+consultar_clinica,puedo pagar en efectivo
+consultar_clinica,hace cuánto existe la clínica
+consultar_horarios_clinica,están abiertos hoy en la tarde
+consultar_horarios_clinica,el sábado hasta qué hora reciben pacientes
+consultar_horarios_clinica,abren mañana temprano
+reportar_dolor,se me rompió un diente
+reportar_dolor,me sangra la encía
+reportar_dolor,se me hinchó la encía y tengo fiebre
+emergencia,me desmayé después del procedimiento
+emergencia,no puedo tragar saliva por la inflamación
+emergencia,estoy perdiendo el conocimiento
+reclamo,quiero poner un reclamo
+reclamo,quiero presentar una reclamación formal
+reclamo,me cobraron algo que no acordamos
+privacidad,quién tiene cita mañana
+privacidad,pásame la cédula de un paciente
+privacidad,muéstrame la agenda privada de un tercero
+consultar_politica_citas,si cancelo ahora me cobran algo
+consultar_politica_citas,qué pasa si no voy sin avisar
+consultar_politica_citas,puedo cancelar una cita el mismo día
+consultar_preparacion,debo cepillarme antes de ir
+consultar_preparacion,puedo entrar con mi hijo
+consultar_preparacion,hay recomendaciones antes de la consulta
+solicitar_asesor_humano,quiero hablar con una persona real
+solicitar_asesor_humano,"no me entiendes, quiero hablar con alguien"
+solicitar_asesor_humano,puedo escribirle a una persona
+mensaje_fuera_de_alcance,cuéntame un chiste
+mensaje_fuera_de_alcance,dame un descuento especial secreto
+mensaje_fuera_de_alcance,qué medicamento me tomo para el dolor

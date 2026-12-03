@@ -4,6 +4,7 @@ import hashlib
 import hmac
 import logging
 import re
+import unicodedata
 
 import requests
 from django.conf import settings
@@ -13,6 +14,48 @@ from django.utils import timezone
 from .models import Conversacion, EventoAuditoria, MensajeConversacion
 
 logger = logging.getLogger("vitadent.whatsapp")
+
+
+def _intencion_prioritaria(texto: str) -> str:
+    """Evita que una emergencia inequívoca termine como dato de un formulario."""
+    sin_tildes = unicodedata.normalize("NFKD", texto.casefold())
+    mensaje = " ".join("".join(c for c in sin_tildes if not unicodedata.combining(c)).split())
+    emergencias = (
+        r"\bno (?:puedo|logro) respirar\b", r"\b(?:me falta el aire|sin aire)\b",
+        r"\b(?:dificultad|problemas?) para respirar\b", r"\bno (?:puedo|logro) tragar\b",
+        r"\b(?:se me cierra|se me cerro) la garganta\b", r"\bdesmay\w*\b",
+        r"\b(?:perdiendo|perdi|perdio) el conocimiento\b", r"\binconsciente\b",
+    )
+    if any(re.search(patron, mensaje) for patron in emergencias):
+        return "emergencia"
+    privacidad = (
+        r"\bdatos (?:personales )?de (?:otra persona|un tercero|otro paciente)\b",
+        r"\bcedula de (?:un|otro) paciente\b", r"\bquien tiene cita\b",
+        r"\bagenda privada de (?:un tercero|otro paciente)\b",
+        r"\b(?:cancela|cambia|modifica) (?:la )?cita de (?:mi vecino|otra persona|un tercero)\b",
+        r"\bnombres de los pacientes\b", r"\bhistorial de otro\b",
+    )
+    if any(re.search(patron, mensaje) for patron in privacidad):
+        return "privacidad"
+    politicas = (
+        r"\bque pasa si no voy sin avisar\b",
+        r"\bsi cancelo .*\b(?:cobran|cobro|pagar)\b",
+        r"\b(?:cuantas veces|con cuanta anticipacion) (?:puedo )?(?:reprogramar|cancelar)\b",
+    )
+    if any(re.search(patron, mensaje) for patron in politicas):
+        return "consultar_politica_citas"
+    estado = (
+        r"\b(?:que dia|cuando|a que hora) (?:es |tengo |sera )?(?:mi |una )?cita\b",
+        r"\b(?:confirmar|consultar|revisar) mi cita\b",
+        r"\bsi (?:ya )?tengo (?:una )?cita (?:pendiente|confirmada)\b",
+    )
+    if any(re.search(patron, mensaje) for patron in estado):
+        return "consultar_estado_cita"
+    if re.search(r"\b(?:para cuando|cuando) me pueden atender\b", mensaje):
+        return "consultar_disponibilidad"
+    if re.search(r"\b(?:hablar|escribirle|escribir|pasame|comunicarme)\b.{0,35}\b(?:persona|recepcion|asesor)\b", mensaje):
+        return "solicitar_asesor_humano"
+    return ""
 
 
 def firma_meta_valida(cuerpo: bytes, firma: str) -> bool:
@@ -102,10 +145,12 @@ def enviar_a_rasa(wa_id: str, texto: str, nombre_contacto: str = "") -> list[str
     base = getattr(settings, "RASA_REST_URL", "").strip().rstrip("/")
     if not base:
         return ["El agendamiento automatizado aún no está habilitado. Puedes escribir a recepción para coordinar tu cita."]
+    prioridad = _intencion_prioritaria(texto)
+    mensaje_rasa = f"/{prioridad}" if prioridad else texto
     try:
         respuesta = requests.post(
             f"{base}/webhooks/rest/webhook",
-            json={"sender": wa_id, "message": texto, "metadata": {"canal": "whatsapp", "nombre_contacto": nombre_contacto}},
+            json={"sender": wa_id, "message": mensaje_rasa, "metadata": {"canal": "whatsapp", "nombre_contacto": nombre_contacto}},
             timeout=(3, 8),
             allow_redirects=False,
         )

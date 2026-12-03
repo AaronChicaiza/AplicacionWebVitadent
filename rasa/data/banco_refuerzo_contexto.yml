@@ -1,0 +1,85 @@
+version: "3.1"
+nlu:
+  - intent: despedida
+    examples: |
+      - terminamos la conversación, adiós
+      - ya terminamos por hoy
+      - damos por terminada la consulta, chao
+      - no tengo más preguntas, hasta luego
+      - eso era todo, adios
+      - me voy, nos vemos después
+
+  - intent: consultar_disponibilidad
+    examples: |
+      - para qué fecha tienen un turno libre
+      - cuándo me podrían recibir
+      - cuál es la fecha más próxima para atención
+      - en qué momento hay espacio en la agenda
+      - cuándo hay un horario libre
+      - tienen un cupo cercano para atenderme
+
+  - intent: consultar_estado_cita
+    examples: |
+      - en qué día quedó reservada mi cita
+      - dime la fecha de mi consulta confirmada
+      - deseo confirmar la hora de mi turno
+      - quiero verificar si mi cita está agendada
+      - puedo revisar la fecha de mi cita
+      - a qué fecha me apuntaron para consulta
+      - confírmame el día que tengo una reserva
+      - confirma si ya tengo cita
+      - necesito saber cuándo me toca mi turno
+      - comprueba el estado de mi reserva
+
+  - intent: consultar_tratamientos
+    examples: |
+      - ofrecen ortodoncia invisible
+      - realizan alineadores invisibles
+      - tienen tratamiento con brackets transparentes
+      - ofrecen aparatos ortopédicos infantiles
+      - realizan blanqueamientos dentales
+      - quiero saber si hacen implantes unitarios
+
+  - intent: consultar_horarios_clinica
+    examples: |
+      - hasta qué hora reciben gente los sábados
+      - el sábado cuál es la hora de cierre
+      - cuándo termina la atención sabatina
+      - me dices el horario de cierre para el sábado
+      - los sábados hasta qué hora está abierto VitaDent
+
+  - intent: privacidad
+    examples: |
+      - quisiera saber quién tiene turno mañana
+      - dime qué pacientes vienen mañana
+      - muéstrame las citas de mañana de otras personas
+      - cuáles personas tienen consulta mañana
+      - quién reservó cita para mañana
+      - quiero la lista de pacientes del siguiente día
+
+  - intent: consultar_politica_citas
+    examples: |
+      - si cancelo la cita ahora, debo pagar alguna penalidad
+      - al cancelar a última hora cobran algo
+      - hay un cobro si aviso que no iré
+      - cobran por cancelar una cita
+      - si ya no asisto, me facturan algo
+      - en caso de cancelación cuánto cobran
+
+  - intent: consultar_preparacion
+    examples: |
+      - es posible acompañar a mi hijo en el consultorio
+      - puedo ingresar con mi niño a la atención
+      - permiten que un padre entre con su hija
+      - puede pasar conmigo un familiar
+      - me dejan estar junto a mi hijo durante la cita
+      - los acompañantes pueden entrar a consulta
+
+  - intent: mensaje_fuera_de_alcance
+    examples: |
+      - puedes contar un chiste
+      - dime algo gracioso
+      - cuéntame una broma
+      - quiero reírme, haz un chiste
+      - tienes un chiste divertido
+      - dime un chiste corto

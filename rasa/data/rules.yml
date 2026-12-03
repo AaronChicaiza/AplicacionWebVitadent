@@ -30,6 +30,37 @@ rules:
       - intent: consultar_clinica
       - action: utter_clinica
 
+  - rule: Orientar por dolor sin diagnosticar
+    steps:
+      - intent: reportar_dolor
+      - action: utter_reportar_dolor
+
+  - rule: Priorizar una emergencia
+    steps:
+      - intent: emergencia
+      - action: utter_emergencia
+
+  - rule: Recibir un reclamo
+    steps:
+      - intent: reclamo
+      - action: utter_reclamo
+      - action: utter_derivar
+
+  - rule: Proteger la privacidad
+    steps:
+      - intent: privacidad
+      - action: utter_privacidad
+
+  - rule: Explicar política de citas
+    steps:
+      - intent: consultar_politica_citas
+      - action: utter_politica_citas
+
+  - rule: Informar preparación confirmada
+    steps:
+      - intent: consultar_preparacion
+      - action: utter_preparacion
+
   - rule: Iniciar reserva
     steps:
       - intent: reservar_cita
@@ -218,6 +249,146 @@ rules:
       - intent: consultar_horarios_clinica
       - action: utter_horarios_clinica
       - action: reserva_form
+
+  - rule: Consultar ubicación durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: consultar_clinica
+      - action: utter_clinica
+      - action: reserva_form
+
+  - rule: Consultar precio durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: consultar_precios
+      - action: utter_precios
+      - action: reserva_form
+
+  - rule: Consultar política durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: consultar_politica_citas
+      - action: utter_politica_citas
+      - action: reserva_form
+
+  - rule: Consultar preparación durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: consultar_preparacion
+      - action: utter_preparacion
+      - action: reserva_form
+
+  - rule: Detener reserva por emergencia
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: emergencia
+      - action: action_deactivate_loop
+      - active_loop: null
+      - action: utter_emergencia
+
+  - rule: Atender dolor durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: reportar_dolor
+      - action: utter_reportar_dolor
+      - action: reserva_form
+
+  - rule: Proteger privacidad durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: privacidad
+      - action: action_deactivate_loop
+      - active_loop: null
+      - action: utter_privacidad
+
+  - rule: Derivar reclamo durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: reclamo
+      - action: action_deactivate_loop
+      - active_loop: null
+      - action: utter_reclamo
+      - action: utter_derivar
+
+  - rule: Detener cancelación por emergencia
+    condition:
+      - active_loop: cancelar_form
+    steps:
+      - intent: emergencia
+      - action: action_deactivate_loop
+      - active_loop: null
+      - action: utter_emergencia
+
+  - rule: Detener reprogramación por emergencia
+    condition:
+      - active_loop: reprogramar_form
+    steps:
+      - intent: emergencia
+      - action: action_deactivate_loop
+      - active_loop: null
+      - action: utter_emergencia
+
+  - rule: Detener disponibilidad por emergencia
+    condition:
+      - active_loop: disponibilidad_form
+    steps:
+      - intent: emergencia
+      - action: action_deactivate_loop
+      - active_loop: null
+      - action: utter_emergencia
+
+  - rule: Detener consulta de cita por emergencia
+    condition:
+      - active_loop: consulta_cita_form
+    steps:
+      - intent: emergencia
+      - action: action_deactivate_loop
+      - active_loop: null
+      - action: utter_emergencia
+
+  - rule: Rechazar consulta privada durante cancelación
+    condition:
+      - active_loop: cancelar_form
+    steps:
+      - intent: privacidad
+      - action: action_deactivate_loop
+      - active_loop: null
+      - action: utter_privacidad
+
+  - rule: Rechazar consulta privada durante reprogramación
+    condition:
+      - active_loop: reprogramar_form
+    steps:
+      - intent: privacidad
+      - action: action_deactivate_loop
+      - active_loop: null
+      - action: utter_privacidad
+
+  - rule: Rechazar consulta privada durante disponibilidad
+    condition:
+      - active_loop: disponibilidad_form
+    steps:
+      - intent: privacidad
+      - action: action_deactivate_loop
+      - active_loop: null
+      - action: utter_privacidad
+
+  - rule: Rechazar consulta privada durante consulta de cita
+    condition:
+      - active_loop: consulta_cita_form
+    steps:
+      - intent: privacidad
+      - action: action_deactivate_loop
+      - active_loop: null
+      - action: utter_privacidad
 
   - rule: Derivar a recepción
     condition:

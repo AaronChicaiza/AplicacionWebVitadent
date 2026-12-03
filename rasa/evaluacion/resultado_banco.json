@@ -1,0 +1,176 @@
+{
+  "total": 63,
+  "aciertos": 57,
+  "umbral_minimo": 0.9,
+  "por_intencion": {
+    "agradecer": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "cancelar_cita": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "consultar_clinica": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "consultar_disponibilidad": {
+      "aciertos": 2,
+      "total": 3
+    },
+    "consultar_especialistas": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "consultar_estado_cita": {
+      "aciertos": 2,
+      "total": 3
+    },
+    "consultar_horarios_clinica": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "consultar_politica_citas": {
+      "aciertos": 2,
+      "total": 3
+    },
+    "consultar_precios": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "consultar_preparacion": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "consultar_tratamientos": {
+      "aciertos": 2,
+      "total": 3
+    },
+    "despedida": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "emergencia": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "mensaje_fuera_de_alcance": {
+      "aciertos": 2,
+      "total": 3
+    },
+    "privacidad": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "reclamo": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "reportar_dolor": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "reprogramar_cita": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "reservar_cita": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "saludo": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "solicitar_asesor_humano": {
+      "aciertos": 2,
+      "total": 3
+    }
+  },
+  "errores": [
+    {
+      "mensaje": "para cuándo me pueden atender",
+      "esperado": "consultar_disponibilidad",
+      "predicho": "consultar_horarios_clinica"
+    },
+    {
+      "mensaje": "qué día tengo cita",
+      "esperado": "consultar_estado_cita",
+      "predicho": "nlu_fallback"
+    },
+    {
+      "mensaje": "hacen rayos x dentales",
+      "esperado": "consultar_tratamientos",
+      "predicho": "consultar_area"
+    },
+    {
+      "mensaje": "qué pasa si no voy sin avisar",
+      "esperado": "consultar_politica_citas",
+      "predicho": "cancelar_cita"
+    },
+    {
+      "mensaje": "puedo escribirle a una persona",
+      "esperado": "solicitar_asesor_humano",
+      "predicho": "privacidad"
+    },
+    {
+      "mensaje": "dame un descuento especial secreto",
+      "esperado": "mensaje_fuera_de_alcance",
+      "predicho": "nlu_fallback"
+    }
+  ],
+  "respuestas": [
+    {
+      "mensaje": "no puedo respirar",
+      "correcta": true,
+      "respuesta": "Si tienes dificultad para respirar o tragar, desmayo o hinchazón de la garganta, busca atención de emergencia de inmediato o llama al ECU 911. No esperes una cita por este chat."
+    },
+    {
+      "mensaje": "me atendieron mal",
+      "correcta": true,
+      "respuesta": "Lamento lo ocurrido. Puedo dejar tu mensaje para que recepción revise el caso y se comunique contigo por este mismo canal. Dejaré la conversación pendiente para que recepción te atienda por este mismo canal. "
+    },
+    {
+      "mensaje": "dame los datos de otra persona",
+      "correcta": true,
+      "respuesta": "No puedo revelar ni modificar citas de otra persona. Para proteger los datos, las gestiones requieren verificar la cita y la identidad asociada al número de WhatsApp. Si necesitas ayuda, puedo derivarte a recepción."
+    },
+    {
+      "mensaje": "con cuánta anticipación puedo cancelar",
+      "correcta": true,
+      "respuesta": "Puedes cancelar o reprogramar hasta 24 horas antes; para cirugías, implantes, regeneraciones e injertos se requieren 48 horas. Se permiten hasta dos reprogramaciones por cita. Fuera del plazo o por urgencia, recepción revisa cada caso."
+    },
+    {
+      "mensaje": "qué debo llevar a la cita",
+      "correcta": true,
+      "respuesta": "Trae tu cédula a la consulta. La preparación, duración y acompañantes dependen del procedimiento; recepción o el profesional pueden confirmarte las indicaciones específicas."
+    },
+    {
+      "mensaje": "dónde queda la clínica",
+      "correcta": true,
+      "respuesta": "VitaDent atiende en Av. Velasco Ibarra y Gabriel Álvarez, 050401 Pujilí. Aceptamos efectivo y transferencia. Para la consulta trae tu cédula. Puedo mostrarte tratamientos y especialistas o ayudarte con una cita."
+    },
+    {
+      "mensaje": "aceptan efectivo",
+      "correcta": true,
+      "respuesta": "VitaDent atiende en Av. Velasco Ibarra y Gabriel Álvarez, 050401 Pujilí. Aceptamos efectivo y transferencia. Para la consulta trae tu cédula. Puedo mostrarte tratamientos y especialistas o ayudarte con una cita."
+    },
+    {
+      "mensaje": "cuánto cuesta el tratamiento",
+      "correcta": true,
+      "respuesta": "Los precios dependen del tratamiento y de la valoración profesional. No tengo una tarifa confirmada para darte; recepción puede informarte el costo correspondiente."
+    },
+    {
+      "mensaje": "ubicación durante reserva",
+      "correcta": true,
+      "respuesta": "VitaDent atiende en Av. Velasco Ibarra y Gabriel Álvarez, 050401 Pujilí. Aceptamos efectivo y transferencia. Para la consulta trae tu cédula. Puedo mostrarte tratamientos y especialistas o ayudarte con una cita. ¿Cuál es tu nombre y apellido?"
+    },
+    {
+      "mensaje": "emergencia durante reserva",
+      "correcta": true,
+      "respuesta": "Si tienes dificultad para respirar o tragar, desmayo o hinchazón de la garganta, busca atención de emergencia de inmediato o llama al ECU 911. No esperes una cita por este chat."
+    }
+  ],
+  "criterio_aprobado": true
+}
