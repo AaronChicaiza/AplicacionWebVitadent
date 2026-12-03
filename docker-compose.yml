@@ -71,7 +71,7 @@ services:
       context: .
       dockerfile: rasa/Dockerfile
     restart: unless-stopped
-    command: ["sh", "-c", "rasa train --fixed-model-name vitadent && rasa run --enable-api --credentials credentials.yml --endpoints endpoints.yml --model models/vitadent.tar.gz --port 5005 --host 0.0.0.0"]
+    command: ["sh", "-c", "rasa train --fixed-model-name vitadent && rasa run --enable-api --credentials credentials.yml --endpoints endpoints.yml --model models/vitadent.tar.gz --port 5005 --interface 0.0.0.0"]
     environment:
       REDIS_HOST: redis
       REDIS_PORT: 6379

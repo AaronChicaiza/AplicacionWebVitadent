@@ -106,6 +106,16 @@ nlu:
       - deseo mover el turno
       - cambiemos la hora de mi cita
       - quiero pasar mi turno para otro día
+      - quiero cambiar mi cita para el viernes
+      - podría cambiar el día de mi turno
+      - tengo una cita y necesito moverla
+      - necesito cambiar la hora de mi consulta
+      - ¿pueden pasar mi cita para la próxima semana?
+      - no puedo asistir ese día, ¿me la reprograman?
+      - quiero adelantar mi cita
+      - quisiera posponer mi turno
+      - cambien mi cita para otra fecha
+      - necesito otro horario para mi cita
   - intent: consultar_tratamientos
     examples: |
       - qué tratamientos ofrecen
@@ -116,6 +126,16 @@ nlu:
       - qué especialistas trabajan ahí
       - quién atiende ortodoncia
       - quiero conocer a los odontólogos
+      - qué odontólogos trabajan en VitaDent
+      - quiénes son los doctores de la clínica
+      - me puede decir los nombres de los especialistas
+      - qué doctores atienden allí
+      - tienen odontopediatras
+      - quisiera saber quiénes me pueden atender
+      - cuál es el equipo de profesionales
+      - quiénes conforman el equipo de VitaDent
+      - quiero saber qué dentistas tienen
+      - con qué especialistas cuentan
   - intent: consultar_estado_cita
     examples: |
       - quiero saber el estado de mi cita
@@ -141,6 +161,16 @@ nlu:
       - tengo dolor, dime qué medicamento tomar
       - diagnostica qué problema tengo
       - quiero saber qué enfermedad dental tengo
+      - dime qué pastilla debo tomar para el dolor
+      - recétame un antibiótico para la muela
+      - puedes diagnosticarme por este chat
+      - dime la dosis de un analgésico
+      - tengo la encía inflamada, ¿qué medicina tomo?
+      - interpreta mi radiografía y dime qué tengo
+      - me puedes dar una receta médica
+      - qué tratamiento debo hacerme sin ir a consulta
+      - necesito que me digas si tengo una infección
+      - dime si debo extraerme el diente
   - intent: afirmar
     examples: |
       - sí
@@ -163,6 +193,8 @@ nlu:
       - puse mal la fecha
       - cambiar el tratamiento
       - corrige mi nombre a [Ana Ejemplo](nombre)
+      - mi nombre correcto es [María López](nombre)
+      - cambia el nombre a [Juan Pérez](nombre)
       - el tratamiento correcto es [Limpieza dental](tratamiento)
       - cambia la fecha a [27/11/2026 14:00](fecha_hora)
       - prefiero con [Dra. Odalis Monar](especialista)
