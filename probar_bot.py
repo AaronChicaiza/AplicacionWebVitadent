@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import subprocess
 import uuid
 
-import requests
-
-
-URL = "http://127.0.0.1:8000"
 SENDER = f"prueba-vscode-{uuid.uuid4().hex[:12]}"
 
 
@@ -26,18 +24,19 @@ def main() -> None:
         if not mensaje:
             continue
         try:
-            respuesta = requests.post(
-                f"{URL}/webhooks/rest/webhook",
-                json={"sender": SENDER, "message": mensaje},
-                timeout=(5, 90),
+            # Ejecuta el cliente contra el servidor existente dentro del contenedor.
+            resultado = subprocess.run(
+                ["docker", "compose", "exec", "-T", "rasa", "python", "-c",
+                 "import json,requests,sys; r=requests.post('http://127.0.0.1:5005/webhooks/rest/webhook',json=json.loads(sys.stdin.read()),timeout=90); r.raise_for_status(); print(r.text)"],
+                input=json.dumps({"sender": SENDER, "message": mensaje}),
+                text=True, capture_output=True, timeout=100, check=True,
             )
-            respuesta.raise_for_status()
-            mensajes = respuesta.json()
+            mensajes = json.loads(resultado.stdout)
             textos = [item["text"] for item in mensajes if item.get("text")]
             print("VitaDent > " + ("\nVitaDent > ".join(textos) or "(sin respuesta de texto)"))
-        except requests.RequestException as error:
-            print(f"No pude conectar con Rasa: {error}")
-            print("Comprueba que Docker siga activo con: docker compose ps")
+        except (subprocess.SubprocessError, json.JSONDecodeError) as error:
+            print(f"Falló la consulta a Rasa: {error}")
+            print("Comprueba que los contenedores estén activos con: docker compose ps")
 
 
 if __name__ == "__main__":
