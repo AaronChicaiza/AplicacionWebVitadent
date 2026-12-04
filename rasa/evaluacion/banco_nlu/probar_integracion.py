@@ -33,6 +33,11 @@ def main() -> None:
     especialistas = f"verificacion-especialistas-{uuid4().hex}"
     assert "verónica" in enviar(especialistas, "¿qué especialistas tienen?")
 
+    informacion = f"verificacion-info-{uuid4().hex}"
+    assert "hola" in enviar(informacion, "hola")
+    assert "pujilí" in enviar(informacion, "info")
+    assert "terminamos" in enviar(informacion, "salir")
+
     print("Prueba de integración completada.")
 
 

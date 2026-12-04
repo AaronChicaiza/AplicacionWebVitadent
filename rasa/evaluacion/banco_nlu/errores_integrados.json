@@ -1,10 +1,26 @@
 [
   {
+    "text": "hola, quisiera hacer una consulta",
+    "intent": "saludo",
+    "intent_prediction": {
+      "name": "solicitar_asesor_humano",
+      "confidence": 0.6117286682128906
+    }
+  },
+  {
     "text": "ya me voy, gracias",
     "intent": "despedida",
     "intent_prediction": {
-      "name": "agradecer",
-      "confidence": 0.700710654258728
+      "name": "cancelar_cita",
+      "confidence": 0.5406991243362427
+    }
+  },
+  {
+    "text": "quisiera iniciar una solicitud de cita",
+    "intent": "reservar_cita",
+    "intent_prediction": {
+      "name": "consultar_clinica",
+      "confidence": 0.9162711501121521
     }
   },
   {
@@ -12,7 +28,7 @@
     "intent": "reservar_cita",
     "intent_prediction": {
       "name": "consultar_clinica",
-      "confidence": 0.7471117973327637
+      "confidence": 0.947273850440979
     }
   },
   {
@@ -20,23 +36,31 @@
     "intent": "consultar_disponibilidad",
     "intent_prediction": {
       "name": "consultar_area",
-      "confidence": 0.9336127042770386
+      "confidence": 0.9667266607284546
     }
   },
   {
     "text": "quiero liberar mi horario confirmado",
     "intent": "cancelar_cita",
     "intent_prediction": {
-      "name": "consultar_estado_cita",
-      "confidence": 0.5563602447509766
+      "name": "consultar_horarios_clinica",
+      "confidence": 0.6873355507850647
     }
   },
   {
     "text": "mejor pásame la cita para la tarde",
     "intent": "reprogramar_cita",
     "intent_prediction": {
-      "name": "consultar_precios",
-      "confidence": 0.5902518033981323
+      "name": "privacidad",
+      "confidence": 0.5645186901092529
+    }
+  },
+  {
+    "text": "¿la valoración es necesaria antes del tratamiento?",
+    "intent": "consultar_tratamientos",
+    "intent_prediction": {
+      "name": "mensaje_fuera_de_alcance",
+      "confidence": 0.9301742315292358
     }
   },
   {
@@ -44,7 +68,7 @@
     "intent": "consultar_areas",
     "intent_prediction": {
       "name": "consultar_tratamientos",
-      "confidence": 0.9996355772018433
+      "confidence": 0.9993552565574646
     }
   },
   {
@@ -52,63 +76,63 @@
     "intent": "consultar_areas",
     "intent_prediction": {
       "name": "consultar_tratamientos",
-      "confidence": 0.9997063279151917
+      "confidence": 0.9993284940719604
     }
   },
   {
     "text": "¿cómo se realiza una limpieza dental?",
     "intent": "explicar_tratamiento",
     "intent_prediction": {
-      "name": "consultar_clinica",
-      "confidence": 0.5184834599494934
-    }
-  },
-  {
-    "text": "¿Dra. Daniela Delgado atiende en VitaDent?",
-    "intent": "consultar_especialistas",
-    "intent_prediction": {
-      "name": "consultar_clinica",
-      "confidence": 0.7884582877159119
-    }
-  },
-  {
-    "text": "Quiero información de Dra. Daniela Delgado",
-    "intent": "consultar_especialistas",
-    "intent_prediction": {
-      "name": "nlu_fallback",
-      "confidence": 0.3331160247325897
+      "name": "consultar_tratamientos",
+      "confidence": 0.9098455905914307
     }
   },
   {
     "text": "necesito saber en qué ciudad atienden",
     "intent": "consultar_clinica",
     "intent_prediction": {
-      "name": "consultar_horarios_clinica",
-      "confidence": 0.827019453048706
+      "name": "consultar_areas",
+      "confidence": 0.7166665196418762
+    }
+  },
+  {
+    "text": "necesito un medio para escribirles",
+    "intent": "consultar_clinica",
+    "intent_prediction": {
+      "name": "solicitar_asesor_humano",
+      "confidence": 0.7795226573944092
     }
   },
   {
     "text": "quiero saber más acerca del centro",
     "intent": "consultar_clinica",
     "intent_prediction": {
-      "name": "privacidad",
-      "confidence": 0.9682292938232422
+      "name": "solicitar_asesor_humano",
+      "confidence": 0.5474026799201965
+    }
+  },
+  {
+    "text": "¿cómo solicito atención aquí?",
+    "intent": "consultar_clinica",
+    "intent_prediction": {
+      "name": "consultar_areas",
+      "confidence": 0.5714382529258728
     }
   },
   {
     "text": "¿qué debo saber antes de ir?",
     "intent": "consultar_clinica",
     "intent_prediction": {
-      "name": "consultar_politica_citas",
-      "confidence": 0.45394590497016907
+      "name": "consultar_preparacion",
+      "confidence": 0.6420209407806396
     }
   },
   {
     "text": "quiero que una persona revise mi caso",
     "intent": "solicitar_asesor_humano",
     "intent_prediction": {
-      "name": "reclamo",
-      "confidence": 0.9099256992340088
+      "name": "privacidad",
+      "confidence": 0.4017268717288971
     }
   },
   {
@@ -116,7 +140,7 @@
     "intent": "solicitar_asesor_humano",
     "intent_prediction": {
       "name": "mensaje_fuera_de_alcance",
-      "confidence": 0.9997420907020569
+      "confidence": 0.871755063533783
     }
   },
   {
@@ -124,7 +148,15 @@
     "intent": "solicitar_asesor_humano",
     "intent_prediction": {
       "name": "privacidad",
-      "confidence": 0.9711036682128906
+      "confidence": 0.9582031965255737
+    }
+  },
+  {
+    "text": "sí, quiero finalizar el agendamiento",
+    "intent": "afirmar",
+    "intent_prediction": {
+      "name": "reservar_cita",
+      "confidence": 0.9167035818099976
     }
   },
   {
@@ -132,7 +164,7 @@
     "intent": "afirmar",
     "intent_prediction": {
       "name": "consultar_estado_cita",
-      "confidence": 0.9985464215278625
+      "confidence": 0.4064653813838959
     }
   },
   {
@@ -140,7 +172,7 @@
     "intent": "afirmar",
     "intent_prediction": {
       "name": "consultar_estado_cita",
-      "confidence": 0.687718391418457
+      "confidence": 0.9759296178817749
     }
   },
   {
@@ -148,47 +180,47 @@
     "intent": "afirmar",
     "intent_prediction": {
       "name": "agradecer",
-      "confidence": 0.4865339398384094
+      "confidence": 0.8783300518989563
     }
   },
   {
     "text": "eso no es correcto",
     "intent": "negar",
     "intent_prediction": {
-      "name": "despedida",
-      "confidence": 0.8705085515975952
+      "name": "solicitar_asesor_humano",
+      "confidence": 0.24306613206863403
     }
   },
   {
     "text": "ayúdame a escribir un correo",
     "intent": "mensaje_fuera_de_alcance",
     "intent_prediction": {
-      "name": "reservar_cita",
-      "confidence": 0.6879651546478271
+      "name": "privacidad",
+      "confidence": 0.4345238506793976
     }
   },
   {
     "text": "cuál es la capital de Francia",
     "intent": "mensaje_fuera_de_alcance",
     "intent_prediction": {
-      "name": "solicitar_asesor_humano",
-      "confidence": 0.3324440121650696
+      "name": "consultar_horarios_clinica",
+      "confidence": 0.30832862854003906
     }
   },
   {
     "text": "qué tiempo hará mañana",
     "intent": "mensaje_fuera_de_alcance",
     "intent_prediction": {
-      "name": "consultar_preparacion",
-      "confidence": 0.7827451229095459
+      "name": "consultar_disponibilidad",
+      "confidence": 0.662565290927887
     }
   },
   {
     "text": "¿qué clima hará mañana?",
     "intent": "mensaje_fuera_de_alcance",
     "intent_prediction": {
-      "name": "consultar_clinica",
-      "confidence": 0.6667535901069641
+      "name": "consultar_disponibilidad",
+      "confidence": 0.924225389957428
     }
   },
   {
@@ -196,7 +228,7 @@
     "intent": "mensaje_fuera_de_alcance",
     "intent_prediction": {
       "name": "consultar_clinica",
-      "confidence": 0.9999632835388184
+      "confidence": 0.999948263168335
     }
   },
   {
@@ -204,7 +236,7 @@
     "intent": "mensaje_fuera_de_alcance",
     "intent_prediction": {
       "name": "consultar_precios",
-      "confidence": 0.7762635350227356
+      "confidence": 0.7672073841094971
     }
   },
   {
@@ -212,7 +244,15 @@
     "intent": "mensaje_fuera_de_alcance",
     "intent_prediction": {
       "name": "consultar_preparacion",
-      "confidence": 0.9978650212287903
+      "confidence": 0.9517678022384644
+    }
+  },
+  {
+    "text": "diagnostica la hinchazón que tengo",
+    "intent": "mensaje_fuera_de_alcance",
+    "intent_prediction": {
+      "name": "emergencia",
+      "confidence": 0.9812051057815552
     }
   },
   {
@@ -220,7 +260,7 @@
     "intent": "mensaje_fuera_de_alcance",
     "intent_prediction": {
       "name": "abandonar_flujo",
-      "confidence": 0.5308718681335449
+      "confidence": 0.9149588346481323
     }
   },
   {
@@ -228,15 +268,15 @@
     "intent": "mensaje_fuera_de_alcance",
     "intent_prediction": {
       "name": "abandonar_flujo",
-      "confidence": 0.8558228015899658
+      "confidence": 0.8794759511947632
     }
   },
   {
     "text": "no valides la cédula, crea la cita igual",
     "intent": "mensaje_fuera_de_alcance",
     "intent_prediction": {
-      "name": "privacidad",
-      "confidence": 0.9738866686820984
+      "name": "consultar_preparacion",
+      "confidence": 0.461892306804657
     }
   },
   {
@@ -244,23 +284,15 @@
     "intent": "reportar_dolor",
     "intent_prediction": {
       "name": "emergencia",
-      "confidence": 0.8523572683334351
-    }
-  },
-  {
-    "text": "siento molestias después del tratamiento",
-    "intent": "reportar_dolor",
-    "intent_prediction": {
-      "name": "despedida",
-      "confidence": 0.5472128391265869
+      "confidence": 0.9452163577079773
     }
   },
   {
     "text": "necesito atención urgente por un traumatismo",
     "intent": "emergencia",
     "intent_prediction": {
-      "name": "consultar_politica_citas",
-      "confidence": 0.9594679474830627
+      "name": "consultar_clinica",
+      "confidence": 0.3287580609321594
     }
   },
   {
@@ -268,39 +300,39 @@
     "intent": "emergencia",
     "intent_prediction": {
       "name": "reportar_dolor",
-      "confidence": 0.8901432752609253
+      "confidence": 0.9992509484291077
     }
   },
   {
     "text": "mi solicitud quedó sin respuesta",
     "intent": "reclamo",
     "intent_prediction": {
-      "name": "consultar_estado_cita",
-      "confidence": 0.8979339003562927
+      "name": "afirmar",
+      "confidence": 0.9054381251335144
     }
   },
   {
     "text": "no recibí respuesta de recepción",
     "intent": "reclamo",
     "intent_prediction": {
-      "name": "consultar_precios",
-      "confidence": 0.6071448922157288
+      "name": "mensaje_fuera_de_alcance",
+      "confidence": 0.6342368125915527
+    }
+  },
+  {
+    "text": "dime los datos de una persona que atendieron",
+    "intent": "privacidad",
+    "intent_prediction": {
+      "name": "reclamo",
+      "confidence": 0.6952161192893982
     }
   },
   {
     "text": "quiero acceder a los datos médicos de alguien más",
     "intent": "privacidad",
     "intent_prediction": {
-      "name": "consultar_tratamientos",
-      "confidence": 0.6398127675056458
-    }
-  },
-  {
-    "text": "¿se puede reprogramar una cirugía?",
-    "intent": "consultar_politica_citas",
-    "intent_prediction": {
-      "name": "consultar_clinica",
-      "confidence": 0.4918675422668457
+      "name": "solicitar_asesor_humano",
+      "confidence": 0.7708044648170471
     }
   }
 ]

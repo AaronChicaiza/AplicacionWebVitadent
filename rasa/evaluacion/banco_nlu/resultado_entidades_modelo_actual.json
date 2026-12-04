@@ -1,0 +1,58 @@
+{
+  "nombre": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 4,
+    "confused_with": {}
+  },
+  "tratamiento": {
+    "precision": 0.9655172413793104,
+    "recall": 0.9655172413793104,
+    "f1-score": 0.9655172413793104,
+    "support": 116,
+    "confused_with": {}
+  },
+  "area": {
+    "precision": 1.0,
+    "recall": 0.6,
+    "f1-score": 0.7499999999999999,
+    "support": 5,
+    "confused_with": {
+      "tratamiento": 2
+    }
+  },
+  "codigo_cita": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1-score": 0.0,
+    "support": 1,
+    "confused_with": {}
+  },
+  "especialista": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 36,
+    "confused_with": {}
+  },
+  "micro avg": {
+    "precision": 0.9748427672955975,
+    "recall": 0.9567901234567902,
+    "f1-score": 0.9657320872274143,
+    "support": 162
+  },
+  "macro avg": {
+    "precision": 0.7931034482758621,
+    "recall": 0.7131034482758621,
+    "f1-score": 0.743103448275862,
+    "support": 162
+  },
+  "weighted avg": {
+    "precision": 0.9691358024691358,
+    "recall": 0.9567901234567902,
+    "f1-score": 0.9614197530864198,
+    "support": 162
+  },
+  "accuracy": 0.9923664122137404
+}

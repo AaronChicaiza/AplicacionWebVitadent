@@ -10,9 +10,9 @@ import requests
 from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
-from entrada_contextual import comando_nombre
+from entrada_contextual import comando_especialista, comando_nombre, posible_dato_contextual
 
-from .models import Conversacion, EventoAuditoria, MensajeConversacion
+from .models import Conversacion, Especialista, EventoAuditoria, MensajeConversacion
 
 logger = logging.getLogger("vitadent.whatsapp")
 
@@ -150,7 +150,7 @@ def enviar_a_rasa(wa_id: str, texto: str, nombre_contacto: str = "") -> list[str
     mensaje_rasa = f"/{prioridad}" if prioridad else texto
     if not prioridad:
         candidato = comando_nombre(texto)
-        if candidato and re.fullmatch(r"[0-9]{7,20}", wa_id):
+        if (candidato or posible_dato_contextual(texto)) and re.fullmatch(r"[0-9]{7,20}", wa_id):
             try:
                 estado = requests.get(
                     f"{base}/conversations/{wa_id}/tracker",
@@ -158,8 +158,13 @@ def enviar_a_rasa(wa_id: str, texto: str, nombre_contacto: str = "") -> list[str
                 )
                 estado.raise_for_status()
                 tracker = estado.json()
-                if tracker.get("active_loop", {}).get("name") == "reserva_form" and tracker.get("slots", {}).get("requested_slot") == "nombre":
+                formulario = (tracker.get("active_loop") or {}).get("name")
+                campo = tracker.get("slots", {}).get("requested_slot")
+                if formulario == "reserva_form" and campo == "nombre" and candidato:
                     mensaje_rasa = candidato
+                elif formulario in {"reserva_form", "disponibilidad_form"} and campo == "especialista":
+                    nombres = list(Especialista.objects.filter(activo=True).values_list("nombre_completo", flat=True))
+                    mensaje_rasa = comando_especialista(texto, nombres) or texto
             except (requests.RequestException, ValueError, AttributeError):
                 logger.warning("rasa_tracker_unavailable channel=whatsapp")
     try:

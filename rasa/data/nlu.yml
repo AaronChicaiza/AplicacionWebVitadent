@@ -33,6 +33,28 @@ nlu:
       - me llamo [Natalia Sánchez](nombre)
       - soy [Carla Andrade](nombre)
       - mi nombre es [Fernando Salazar](nombre)
+  - intent: informar_especialista
+    examples: |
+      - [veronica](especialista)
+      - [Verónica](especialista)
+      - [Dra. Verónica Martínez](especialista)
+      - [Daniela](especialista)
+      - [Dra. Daniela Delgado](especialista)
+      - [Odalis](especialista)
+      - [Dra. Odalis Monar](especialista)
+      - [Karen](especialista)
+      - [Dra. Karen Iza](especialista)
+      - [Mishel](especialista)
+      - [Dra. Mishel Guamán](especialista)
+      - [Adrián](especialista)
+      - [Dr. Adrián Quinatoa](especialista)
+      - [Wilson](especialista)
+      - [Dr. Wilson Moya](especialista)
+      - [Daysi](especialista)
+      - [Dra. Daysi Amores](especialista)
+      - prefiero con [Verónica Martínez](especialista)
+      - quiero atenderme con [Odalis Monar](especialista)
+      - que me atienda [Wilson Moya](especialista)
   - intent: saludo
     examples: |
       - hola
@@ -86,6 +108,9 @@ nlu:
       - cuál es la tarifa del tratamiento
   - intent: consultar_clinica
     examples: |
+      - info
+      - info de la clínica
+      - dame info de VitaDent
       - donde estan ubicados
       - donde queda la clinica
       - cual es la direccion

@@ -1,0 +1,90 @@
+[
+  {
+    "text": "me pueden agendar terceros molares el jueves",
+    "entities": [
+      {
+        "start": 18,
+        "end": 34,
+        "value": "terceros molares",
+        "entity": "tratamiento"
+      }
+    ],
+    "predicted_entities": []
+  },
+  {
+    "text": "quiero ver los servicios de cirugía maxilofacial",
+    "entities": [
+      {
+        "start": 28,
+        "end": 48,
+        "value": "cirugía maxilofacial",
+        "entity": "area"
+      }
+    ],
+    "predicted_entities": [
+      {
+        "entity": "tratamiento",
+        "start": 28,
+        "end": 48,
+        "confidence_entity": 0.7145070433616638,
+        "value": "Cirugía maxilofacial",
+        "extractor": "DIETClassifier",
+        "processors": [
+          "EntitySynonymMapper"
+        ]
+      }
+    ]
+  },
+  {
+    "text": "¿cómo se realiza una limpieza dental?",
+    "entities": [
+      {
+        "start": 21,
+        "end": 36,
+        "value": "limpieza dental",
+        "entity": "tratamiento"
+      }
+    ],
+    "predicted_entities": []
+  },
+  {
+    "text": "consulta el código ABC12345",
+    "entities": [
+      {
+        "start": 19,
+        "end": 27,
+        "value": "ABC12345",
+        "entity": "codigo_cita"
+      }
+    ],
+    "predicted_entities": []
+  },
+  {
+    "text": "diagnostica mi problema dental por chat",
+    "entities": [],
+    "predicted_entities": [
+      {
+        "entity": "tratamiento",
+        "start": 24,
+        "end": 30,
+        "confidence_entity": 0.9973658323287964,
+        "value": "dental",
+        "extractor": "DIETClassifier"
+      }
+    ]
+  },
+  {
+    "text": "me está doliendo una muela del lado izquierdo",
+    "entities": [],
+    "predicted_entities": [
+      {
+        "entity": "tratamiento",
+        "start": 27,
+        "end": 30,
+        "confidence_entity": 0.5865735411643982,
+        "value": "del",
+        "extractor": "DIETClassifier"
+      }
+    ]
+  }
+]

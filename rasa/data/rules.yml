@@ -10,6 +10,13 @@ rules:
       - intent: despedida
       - action: utter_despedida
 
+  - rule: Salir sin formulario activo
+    condition:
+      - active_loop: null
+    steps:
+      - intent: abandonar_flujo
+      - action: action_finalizar_conversacion
+
   - rule: Agradecer
     steps:
       - intent: agradecer
@@ -271,6 +278,27 @@ rules:
     steps:
       - intent: informar_nombre
       - action: reserva_form
+
+  - rule: Guardar especialista reconocido durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: informar_especialista
+      - action: reserva_form
+
+  - rule: Guardar especialista reconocido durante disponibilidad
+    condition:
+      - active_loop: disponibilidad_form
+    steps:
+      - intent: informar_especialista
+      - action: disponibilidad_form
+
+  - rule: Orientar sobre especialista sin formulario
+    condition:
+      - active_loop: null
+    steps:
+      - intent: informar_especialista
+      - action: action_consultar_catalogo
 
   - rule: Consultar precio durante reserva
     condition:

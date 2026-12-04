@@ -24,3 +24,32 @@ stories:
           dime qué medicamento tomar
         intent: mensaje_fuera_de_alcance
       - action: utter_fuera_alcance
+
+  - story: Pedir info después del saludo
+    steps:
+      - user: |
+          hola
+        intent: saludo
+      - action: utter_saludo
+      - user: |
+          info
+        intent: consultar_clinica
+      - action: utter_clinica
+
+  - story: Salir sin solicitud activa
+    steps:
+      - user: |
+          hola
+        intent: saludo
+      - action: utter_saludo
+      - user: |
+          salir
+        intent: abandonar_flujo
+      - action: action_finalizar_conversacion
+
+  - story: Nombre de especialista sin solicitud activa
+    steps:
+      - user: |
+          veronica
+        intent: informar_especialista
+      - action: action_consultar_catalogo

@@ -14,6 +14,7 @@ intents:
   - explicar_tratamiento
   - informar_tratamiento
   - informar_nombre
+  - informar_especialista
   - consultar_especialistas
   - consultar_horarios_clinica
   - consultar_precios
@@ -107,6 +108,14 @@ slots:
       - type: from_entity
         entity: especialista
         intent: corregir_datos
+      - type: from_entity
+        entity: especialista
+        intent: informar_especialista
+        conditions: [{active_loop: reserva_form, requested_slot: especialista}]
+      - type: from_entity
+        entity: especialista
+        intent: informar_especialista
+        conditions: [{active_loop: disponibilidad_form, requested_slot: especialista}]
       - type: from_text
         not_intent: [consultar_tratamientos, consultar_areas, consultar_area, explicar_tratamiento, consultar_especialistas, consultar_horarios_clinica, consultar_precios, consultar_clinica, solicitar_asesor_humano, abandonar_flujo, mensaje_fuera_de_alcance, reportar_dolor, emergencia, reclamo, privacidad, consultar_politica_citas, consultar_preparacion]
         conditions: [{active_loop: reserva_form, requested_slot: especialista}]
@@ -273,6 +282,7 @@ actions:
   - validate_reserva_form
   - action_revisar_reserva
   - action_cancelar_solicitud
+  - action_finalizar_conversacion
   - action_revisar_cancelacion
   - action_revisar_reprogramacion
   - action_confirmar_operacion

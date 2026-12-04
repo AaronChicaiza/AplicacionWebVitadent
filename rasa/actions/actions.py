@@ -185,7 +185,19 @@ class ValidateReservaForm(FormValidationAction):
         except (requests.RequestException, RuntimeError, ValueError, TypeError):
             dispatcher.utter_message(text="Ahora no puedo verificar los especialistas. Inténtalo más tarde o pide atención de recepción.")
             return {"especialista": None}
-        coincidencias = [item["nombre_completo"] for item in opciones if _normalizar(valor) in _normalizar(item["nombre_completo"])]
+        def palabras(nombre):
+            tokens = re.findall(r"[a-z]+", _normalizar(nombre))
+            while tokens and tokens[0] in {"dr", "dra", "doctor", "doctora"}:
+                tokens.pop(0)
+            return tokens
+
+        consulta = palabras(valor)
+        coincidencias = []
+        if len("".join(consulta)) >= 3:
+            for item in opciones:
+                partes = palabras(item["nombre_completo"])
+                if any(partes[i:i + len(consulta)] == consulta for i in range(len(partes) - len(consulta) + 1)):
+                    coincidencias.append(item["nombre_completo"])
         encontrado = coincidencias[0] if len(coincidencias) == 1 else None
         if not encontrado:
             nombres = ", ".join(item["nombre_completo"] for item in opciones)
@@ -355,7 +367,8 @@ class ActionConfirmarOperacion(Action):
             return _limpiar_operacion()
         if response.status_code not in {200, 201}:
             _respuesta_error(dispatcher, response)
-            return _limpiar_operacion()
+            eventos = _limpiar_operacion()
+            return eventos + _limpiar_datos_reserva() if accion == "reservar" else eventos
 
         if accion == "reservar":
             dispatcher.utter_message(text=f"Solicitud registrada con el código {resultado['codigo']}. Todavía no es una cita confirmada; recepción verificará la disponibilidad y te responderá por WhatsApp.")
@@ -514,3 +527,12 @@ class ActionCancelarSolicitud(Action):
             SlotSet("especialista", None), SlotSet("fecha_hora", None), SlotSet("correo", None),
             SlotSet("sucursal", None), SlotSet("codigo_cita", None),
         ]
+
+
+class ActionFinalizarConversacion(Action):
+    def name(self) -> str:
+        return "action_finalizar_conversacion"
+
+    def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: dict) -> list[EventType]:
+        dispatcher.utter_message(text="De acuerdo, terminamos esta conversación. Puedes escribirme cuando quieras.")
+        return _limpiar_operacion() + _limpiar_datos_reserva()
