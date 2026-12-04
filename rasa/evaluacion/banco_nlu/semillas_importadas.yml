@@ -1,0 +1,1383 @@
+version: "3.1"
+
+nlu:
+- intent: saludo
+  examples: |
+    - hola
+    - buenas
+    - buenos días
+    - buenas tardes
+    - buenas noches
+    - hola buen día
+    - hola qué tal
+    - hey
+    - holaa
+    - saludos
+    - buen día
+    - hola, quisiera hacer una consulta
+    - hola necesito información
+
+- intent: despedida
+  examples: |
+    - chao
+    - adiós
+    - hasta luego
+    - nos vemos
+    - hasta pronto
+    - bye
+    - eso es todo
+    - eso sería todo
+    - listo, eso es todo
+    - ya no necesito nada más
+    - hasta mañana
+    - que tengas buen día
+
+- intent: agradecer
+  examples: |
+    - gracias
+    - muchas gracias
+    - mil gracias
+    - te agradezco
+    - ok gracias
+    - genial, gracias
+    - gracias por la ayuda
+    - perfecto gracias
+    - súper, gracias
+    - gracias por la información
+
+- intent: afirmar
+  examples: |
+    - sí
+    - si
+    - claro
+    - dale
+    - ok
+    - de acuerdo
+    - correcto
+    - así es
+    - perfecto
+    - sí por favor
+    - va
+    - listo
+    - por supuesto
+    - sí, quiero
+    - claro que sí
+    - afirmativo
+    - exacto
+    - sí, agéndame
+
+- intent: negar
+  examples: |
+    - no
+    - nop
+    - no gracias
+    - mejor no
+    - nada más
+    - no por ahora
+    - negativo
+    - no, gracias
+    - no quiero
+    - para nada
+    - todavía no
+    - no es necesario
+
+# NOTA: García y Mendoza son nombres de ejemplo; reemplázalos por los odontólogos reales.
+- intent: agendar_cita
+  examples: |
+    - quiero agendar una cita para [panorámica](tratamiento)
+    - necesito una cita de [radiografía panorámica](tratamiento)
+    - tienen turno para [panorámica dental](tratamiento) [pasado mañana](fecha)
+    - me pueden agendar [panorámica](tratamiento) el [miércoles](fecha)
+    - quisiera reservar una hora para [radiografía panorámica](tratamiento)
+    - necesito una cita de [periapical](tratamiento)
+    - tienen turno para [radiografía periapical](tratamiento) [pasado mañana](fecha)
+    - me pueden agendar [periapical](tratamiento) el [miércoles](fecha)
+    - quisiera reservar una hora para [radiografía periapical](tratamiento)
+    - quiero agendar una cita para [periapical](tratamiento)
+    - tienen turno para [lateral de cráneo](tratamiento) [pasado mañana](fecha)
+    - me pueden agendar [radiografía lateral de cráneo](tratamiento) el [miércoles](fecha)
+    - quisiera reservar una hora para [radiografía lateral](tratamiento)
+    - quiero agendar una cita para [lateral de cráneo](tratamiento)
+    - necesito una cita de [radiografía lateral de cráneo](tratamiento)
+    - me pueden agendar [carpal](tratamiento) el [miércoles](fecha)
+    - quisiera reservar una hora para [radiografía carpal](tratamiento)
+    - quiero agendar una cita para [carpal](tratamiento)
+    - necesito una cita de [radiografía carpal](tratamiento)
+    - tienen turno para [carpal](tratamiento) [esta semana](fecha)
+    - quisiera reservar una hora para [diagnóstico general](tratamiento)
+    - quiero agendar una cita para [diagnóstico dental](tratamiento)
+    - necesito una cita de [revisión dental](tratamiento)
+    - tienen turno para [chequeo dental](tratamiento) [esta semana](fecha)
+    - me pueden agendar [diagnóstico general](tratamiento) el [lunes](fecha)
+    - quiero agendar una cita para [limpieza dental](tratamiento)
+    - necesito una cita de [limpieza](tratamiento)
+    - tienen turno para [profilaxis](tratamiento) [esta semana](fecha)
+    - me pueden agendar [limpieza de dientes](tratamiento) el [lunes](fecha)
+    - quisiera reservar una hora para [limpieza dental](tratamiento)
+    - necesito una cita de [extracciones](tratamiento)
+    - tienen turno para [extracción](tratamiento) [esta semana](fecha)
+    - me pueden agendar [extracción dental](tratamiento) el [lunes](fecha)
+    - quisiera reservar una hora para [extracción de muela](tratamiento)
+    - quiero agendar una cita para [extracción de diente](tratamiento)
+    - tienen turno para [sellantes](tratamiento) [esta semana](fecha)
+    - me pueden agendar [sellantes dentales](tratamiento) el [lunes](fecha)
+    - quisiera reservar una hora para [selladores](tratamiento)
+    - quiero agendar una cita para [sellantes](tratamiento)
+    - necesito una cita de [sellantes dentales](tratamiento)
+    - me pueden agendar [cirugía ortognática](tratamiento) el [lunes](fecha)
+    - quisiera reservar una hora para [diagnóstico de cirugía ortognática](tratamiento)
+    - quiero agendar una cita para [plan de tratamiento de cirugía ortognática](tratamiento)
+    - necesito una cita de [diagnóstico y plan de tratamiento de cirugía ortognática](tratamiento)
+    - tienen turno para [cirugía ortognática](tratamiento) [mañana](fecha)
+    - quisiera reservar una hora para [brackets convencionales](tratamiento)
+    - quiero agendar una cita para [braquets convencionales](tratamiento)
+    - necesito una cita de [brackets tradicionales](tratamiento)
+    - tienen turno para [brackets convencionales](tratamiento) [mañana](fecha)
+    - me pueden agendar [braquets convencionales](tratamiento) el [próximo lunes](fecha)
+    - quiero agendar una cita para [brackets de autoligado](tratamiento)
+    - necesito una cita de [braquets de autoligado](tratamiento)
+    - tienen turno para [brackets autoligables](tratamiento) [mañana](fecha)
+    - me pueden agendar [brackets de autoligado](tratamiento) el [próximo lunes](fecha)
+    - quisiera reservar una hora para [braquets de autoligado](tratamiento)
+    - necesito una cita de [brackets linguales](tratamiento)
+    - tienen turno para [braquets linguales](tratamiento) [mañana](fecha)
+    - me pueden agendar [brackets linguales](tratamiento) el [próximo lunes](fecha)
+    - quisiera reservar una hora para [braquets linguales](tratamiento)
+    - quiero agendar una cita para [brackets linguales](tratamiento)
+    - tienen turno para [invisalign](tratamiento) [mañana](fecha)
+    - me pueden agendar [alineadores transparentes](tratamiento) el [próximo lunes](fecha)
+    - quisiera reservar una hora para [alineadores invisibles](tratamiento)
+    - quiero agendar una cita para [invisaling](tratamiento)
+    - necesito una cita de [invisalign](tratamiento)
+    - me pueden agendar [ortopedia](tratamiento) el [próximo lunes](fecha)
+    - quisiera reservar una hora para [ortopedia maxilar](tratamiento)
+    - quiero agendar una cita para [ortopedia](tratamiento)
+    - necesito una cita de [ortopedia maxilar](tratamiento)
+    - tienen turno para [ortopedia](tratamiento) [hoy](fecha)
+    - quisiera reservar una hora para [técnica 4x2](tratamiento)
+    - quiero agendar una cita para [técnica 4 por 2](tratamiento)
+    - necesito una cita de [4x2](tratamiento)
+    - tienen turno para [técnica 4x2](tratamiento) [hoy](fecha)
+    - me pueden agendar [técnica 4 por 2](tratamiento) el [jueves](fecha)
+    - quiero agendar una cita para [muelas del juicio](tratamiento)
+    - necesito una cita de [muela del juicio](tratamiento)
+    - tienen turno para [cordales](tratamiento) [hoy](fecha)
+    - me pueden agendar [terceros molares](tratamiento) el [jueves](fecha)
+    - quisiera reservar una hora para [muelas del juicio](tratamiento)
+    - necesito una cita de [frenectomías](tratamiento)
+    - tienen turno para [frenectomía](tratamiento) [hoy](fecha)
+    - me pueden agendar [cirugía del frenillo](tratamiento) el [jueves](fecha)
+    - quisiera reservar una hora para [operación del frenillo](tratamiento)
+    - quiero agendar una cita para [frenectomías](tratamiento)
+    - tienen turno para [bichectomías](tratamiento) [hoy](fecha)
+    - me pueden agendar [bichectomía](tratamiento) el [jueves](fecha)
+    - quisiera reservar una hora para [reducción de mejillas](tratamiento)
+    - quiero agendar una cita para [bichectomías](tratamiento)
+    - necesito una cita de [bichectomía](tratamiento)
+    - me pueden agendar [lipopapada](tratamiento) el [jueves](fecha)
+    - quisiera reservar una hora para [lipo de papada](tratamiento)
+    - quiero agendar una cita para [eliminación de papada](tratamiento)
+    - necesito una cita de [lipopapada](tratamiento)
+    - tienen turno para [lipo de papada](tratamiento) [pasado mañana](fecha)
+    - quisiera reservar una hora para [cirugías orales de alta complejidad](tratamiento)
+    - quiero agendar una cita para [cirugías orales complejas](tratamiento)
+    - necesito una cita de [cirugía oral compleja](tratamiento)
+    - tienen turno para [cirugías orales de alta complejidad](tratamiento) [pasado mañana](fecha)
+    - me pueden agendar [cirugías orales complejas](tratamiento) el [martes](fecha)
+    - quiero agendar una cita para [blanqueamiento dental](tratamiento)
+    - necesito una cita de [blanqueamiento](tratamiento)
+    - tienen turno para [blanqueamiento de dientes](tratamiento) [pasado mañana](fecha)
+    - me pueden agendar [blanqueamiento dental](tratamiento) el [martes](fecha)
+    - quisiera reservar una hora para [blanqueamiento](tratamiento)
+    - necesito una cita de [diseño de sonrisa](tratamiento)
+    - tienen turno para [diseño de la sonrisa](tratamiento) [pasado mañana](fecha)
+    - me pueden agendar [diseño de sonrisa](tratamiento) el [martes](fecha)
+    - quisiera reservar una hora para [diseño de la sonrisa](tratamiento)
+    - quiero agendar una cita para [diseño de sonrisa](tratamiento)
+    - tienen turno para [prótesis total](tratamiento) [pasado mañana](fecha)
+    - me pueden agendar [prótesis completa](tratamiento) el [martes](fecha)
+    - quisiera reservar una hora para [dentadura completa](tratamiento)
+    - quiero agendar una cita para [prótesis total](tratamiento)
+    - necesito una cita de [prótesis completa](tratamiento)
+    - me pueden agendar [prótesis removible](tratamiento) el [martes](fecha)
+    - quisiera reservar una hora para [prótesis dental removible](tratamiento)
+    - quiero agendar una cita para [prótesis removible](tratamiento)
+    - necesito una cita de [prótesis dental removible](tratamiento)
+    - tienen turno para [prótesis removible](tratamiento) [esta semana](fecha)
+    - quisiera reservar una hora para [prótesis fijas](tratamiento)
+    - quiero agendar una cita para [prótesis fija](tratamiento)
+    - necesito una cita de [prótesis fijas](tratamiento)
+    - tienen turno para [prótesis fija](tratamiento) [esta semana](fecha)
+    - me pueden agendar [prótesis fijas](tratamiento) el [viernes](fecha)
+    - quiero agendar una cita para [aparatos ortopédicos](tratamiento)
+    - necesito una cita de [aparato ortopédico](tratamiento)
+    - tienen turno para [aparatos ortopédicos para niños](tratamiento) [esta semana](fecha)
+    - me pueden agendar [aparatos ortopédicos](tratamiento) el [viernes](fecha)
+    - quisiera reservar una hora para [aparato ortopédico](tratamiento)
+    - necesito una cita de [endodoncia infantil](tratamiento)
+    - tienen turno para [endodoncia en niños](tratamiento) [esta semana](fecha)
+    - me pueden agendar [endodoncia para niños](tratamiento) el [viernes](fecha)
+    - quisiera reservar una hora para [endodoncias infantiles](tratamiento)
+    - quiero agendar una cita para [endodoncia infantil](tratamiento)
+    - tienen turno para [brackets para niños](tratamiento) [esta semana](fecha)
+    - me pueden agendar [brackets infantiles](tratamiento) el [viernes](fecha)
+    - quisiera reservar una hora para [braquets para niños](tratamiento)
+    - quiero agendar una cita para [brackets para niños](tratamiento)
+    - necesito una cita de [brackets infantiles](tratamiento)
+    - me pueden agendar [limpieza infantil](tratamiento) el [viernes](fecha)
+    - quisiera reservar una hora para [limpieza para niños](tratamiento)
+    - quiero agendar una cita para [limpieza dental para niños](tratamiento)
+    - necesito una cita de [limpiezas infantiles](tratamiento)
+    - tienen turno para [limpieza infantil](tratamiento) [mañana](fecha)
+    - quisiera reservar una hora para [calzas](tratamiento)
+    - quiero agendar una cita para [calza](tratamiento)
+    - necesito una cita de [calzas dentales](tratamiento)
+    - tienen turno para [empastes](tratamiento) [mañana](fecha)
+    - me pueden agendar [empaste](tratamiento) el [sábado](fecha)
+    - quiero agendar una cita para [alivio del dolor](tratamiento)
+    - necesito una cita de [alivio del dolor dental](tratamiento)
+    - tienen turno para [alivio del dolor](tratamiento) [mañana](fecha)
+    - me pueden agendar [alivio del dolor dental](tratamiento) el [sábado](fecha)
+    - quisiera reservar una hora para [alivio del dolor](tratamiento)
+    - necesito una cita de [apicectomías](tratamiento)
+    - tienen turno para [apicectomía](tratamiento) [mañana](fecha)
+    - me pueden agendar [apicectomías](tratamiento) el [sábado](fecha)
+    - quisiera reservar una hora para [apicectomía](tratamiento)
+    - quiero agendar una cita para [apicectomías](tratamiento)
+    - tienen turno para [pernos](tratamiento) [mañana](fecha)
+    - me pueden agendar [perno](tratamiento) el [sábado](fecha)
+    - quisiera reservar una hora para [pernos dentales](tratamiento)
+    - quiero agendar una cita para [pernos](tratamiento)
+    - necesito una cita de [perno](tratamiento)
+    - me pueden agendar [implantes unitarios](tratamiento) el [sábado](fecha)
+    - quisiera reservar una hora para [implante unitario](tratamiento)
+    - quiero agendar una cita para [implante de un diente](tratamiento)
+    - necesito una cita de [implante dental unitario](tratamiento)
+    - tienen turno para [implantes unitarios](tratamiento) [hoy](fecha)
+    - quisiera reservar una hora para [prótesis sobre implantes](tratamiento)
+    - quiero agendar una cita para [prótesis sobre implante](tratamiento)
+    - necesito una cita de [prótesis sobre implantes dentales](tratamiento)
+    - tienen turno para [prótesis sobre implantes](tratamiento) [hoy](fecha)
+    - me pueden agendar [prótesis sobre implante](tratamiento) el [miércoles](fecha)
+    - quiero agendar una cita para [regeneraciones óseas](tratamiento)
+    - necesito una cita de [regeneración ósea](tratamiento)
+    - tienen turno para [regeneración de hueso](tratamiento) [hoy](fecha)
+    - me pueden agendar [regeneraciones óseas](tratamiento) el [miércoles](fecha)
+    - quisiera reservar una hora para [regeneración ósea](tratamiento)
+    - necesito una cita de [injertos](tratamiento)
+    - tienen turno para [injerto](tratamiento) [hoy](fecha)
+    - me pueden agendar [injerto dental](tratamiento) el [miércoles](fecha)
+    - quisiera reservar una hora para [injertos](tratamiento)
+    - quiero agendar una cita para [injerto](tratamiento)
+    - quiero agendar una cita
+    - necesito una cita
+    - quisiera sacar un turno
+    - me pueden dar una cita
+    - tienen cita disponible
+    - quiero reservar una hora
+    - agéndame una cita
+    - kiero agendar una cita
+    - necesito sacar cita
+    - quiero una cita con el odontólogo
+    - quisiera pedir una cita
+    - me gustaría agendar una consulta
+    - necesito sacar cita para [mañana](fecha)
+    - tienen turno [hoy](fecha) en la [tarde](franja_horaria)?
+    - quiero una cita el [próximo lunes](fecha) a las [10](hora)
+    - me agendas para [pasado mañana](fecha)
+    - necesito cita con el doctor [García](odontologo)
+    - quiero cita con la doctora [Mendoza](odontologo) el [viernes](fecha)
+
+- intent: reprogramar_cita
+  examples: |
+    - necesito cambiar mi cita
+    - quiero reprogramar mi cita
+    - puedo mover mi cita para otro día?
+    - reprograma mi turno
+    - necesito cambiar la hora de mi cita
+    - quiero cambiar mi cita del [jueves](fecha)
+    - me pueden pasar la cita para el [lunes](fecha)
+    - no puedo ir a mi cita, la puedo cambiar?
+    - mueve mi cita de [mañana](fecha) para otro día
+    - quiero adelantar mi cita
+    - necesito posponer mi cita
+    - puedo cambiar mi cita a las [4](hora)?
+    - cambiar fecha de mi cita
+    - mejor pásame la cita para la [tarde](franja_horaria)
+
+- intent: cancelar_cita
+  examples: |
+    - quiero cancelar mi cita
+    - necesito cancelar mi turno
+    - cancela mi cita por favor
+    - ya no puedo asistir a mi cita
+    - anula mi cita
+    - quiero anular la cita de [mañana](fecha)
+    - cancelar cita del [viernes](fecha)
+    - no voy a poder ir, cancélala
+    - me toca cancelar mi cita
+    - elimina mi cita agendada
+    - quiero dar de baja mi cita
+    - cancela la cita que tengo el [lunes](fecha)
+
+- intent: consultar_cita
+  examples: |
+    - cuándo es mi cita
+    - a qué hora es mi cita
+    - quiero ver mi cita agendada
+    - tengo alguna cita pendiente?
+    - quiero confirmar mi cita
+    - me recuerdas mi cita?
+    - con quién tengo cita
+    - para cuándo tengo mi cita
+    - revisar mi cita
+    - qué día tengo cita
+    - tengo cita [mañana](fecha)?
+    - verifica si tengo una cita agendada
+
+- intent: consultar_horarios
+  examples: |
+    - cuál es el horario de atención
+    - a qué hora abren
+    - hasta qué hora atienden
+    - atienden los sábados?
+    - abren los domingos?
+    - qué días atienden
+    - horarios de atención
+    - están abiertos hoy?
+    - a qué hora cierran
+    - en qué horario atienden
+    - atienden en feriados?
+    - qué horario tienen para la atención
+
+- intent: consultar_areas
+  examples: |
+    - qué servicios ofrecen
+    - qué tratamientos tienen
+    - qué especialidades tienen
+    - qué áreas hay en la clínica
+    - qué hacen en la clínica
+    - lista de servicios
+    - qué procedimientos realizan
+    - qué especialidades manejan
+    - cuáles son sus servicios
+    - qué atienden en la clínica
+    - qué tipo de tratamientos hacen
+    - me puedes decir qué servicios tienen
+
+- intent: consultar_area
+  examples: |
+    - qué incluyen los [rayos x](area)
+    - qué procedimientos hacen en [rayos-x](area)
+    - qué tratamientos ofrecen en [radiografías](area)
+    - quiero ver los servicios de [radiografía](area)
+    - qué hacen en el área de [rayos equis](area)
+    - qué procedimientos hacen en [odontología general](area)
+    - qué tratamientos ofrecen en [odontología](area)
+    - quiero ver los servicios de [odontología general](area)
+    - qué hacen en el área de [odontología](area)
+    - qué incluye la [odontología general](area)
+    - qué tratamientos ofrecen en [ortodoncia](area)
+    - quiero ver los servicios de [brackets](area)
+    - qué hacen en el área de [braquets](area)
+    - qué incluye la [ortodoncia](area)
+    - qué procedimientos hacen en [brackets](area)
+    - quiero ver los servicios de [cirugía maxilofacial](area)
+    - qué hacen en el área de [cirugía oral](area)
+    - qué incluye la [cirugía maxilofacial](area)
+    - qué procedimientos hacen en [cirugía oral](area)
+    - qué tratamientos ofrecen en [cirugía maxilofacial](area)
+    - qué hacen en el área de [rehabilitación oral](area)
+    - qué incluye la [rehabilitación](area)
+    - qué procedimientos hacen en [rehabilitación oral](area)
+    - qué tratamientos ofrecen en [rehabilitación](area)
+    - quiero ver los servicios de [rehabilitación oral](area)
+    - qué incluye la [odontopediatría](area)
+    - qué procedimientos hacen en [odontología infantil](area)
+    - qué tratamientos ofrecen en [odontología para niños](area)
+    - quiero ver los servicios de [dentista de niños](area)
+    - qué hacen en el área de [odontopediatría](area)
+    - qué procedimientos hacen en [endodoncia](area)
+    - qué tratamientos ofrecen en [endodoncias](area)
+    - quiero ver los servicios de [tratamiento de conducto](area)
+    - qué hacen en el área de [endodoncia](area)
+    - qué incluyen las [endodoncias](area)
+    - qué tratamientos ofrecen en [implantología](area)
+    - quiero ver los servicios de [implantes](area)
+    - qué hacen en el área de [implantes dentales](area)
+    - qué incluye la [implantología](area)
+    - qué procedimientos hacen en [implantes](area)
+
+- intent: explicar_tratamiento
+  examples: |
+    - qué es la [panorámica](tratamiento)
+    - para qué sirve la [radiografía panorámica](tratamiento)
+    - en qué consiste la [panorámica dental](tratamiento)
+    - explícame sobre la [panorámica](tratamiento)
+    - quiero información de [radiografía panorámica](tratamiento)
+    - me puedes contar de [panorámica dental](tratamiento)
+    - explícame sobre la [panoramica](tratamiento)
+    - para qué sirve la [periapical](tratamiento)
+    - en qué consiste la [radiografía periapical](tratamiento)
+    - explícame sobre la [periapical](tratamiento)
+    - quiero información de [radiografía periapical](tratamiento)
+    - me puedes contar de [periapical](tratamiento)
+    - háblame de la [radiografía periapical](tratamiento)
+    - en qué consiste la [lateral de cráneo](tratamiento)
+    - explícame sobre la [radiografía lateral de cráneo](tratamiento)
+    - quiero información de [radiografía lateral](tratamiento)
+    - me puedes contar de [lateral de cráneo](tratamiento)
+    - háblame de la [radiografía lateral de cráneo](tratamiento)
+    - qué es la [radiografía lateral](tratamiento)
+    - me puedes contar de [lateral de craneo](tratamiento)
+    - explícame sobre la [carpal](tratamiento)
+    - quiero información de [radiografía carpal](tratamiento)
+    - me puedes contar de [carpal](tratamiento)
+    - háblame de la [radiografía carpal](tratamiento)
+    - qué es la [carpal](tratamiento)
+    - para qué sirve la [radiografía carpal](tratamiento)
+    - quiero información de [diagnóstico general](tratamiento)
+    - me puedes contar de [diagnóstico dental](tratamiento)
+    - háblame de la [revisión dental](tratamiento)
+    - qué es el [chequeo dental](tratamiento)
+    - para qué sirve el [diagnóstico general](tratamiento)
+    - en qué consiste el [diagnóstico dental](tratamiento)
+    - qué es el [diagnostico general](tratamiento)
+    - me puedes contar de [limpieza dental](tratamiento)
+    - háblame de la [limpieza](tratamiento)
+    - qué es la [profilaxis](tratamiento)
+    - para qué sirve la [limpieza de dientes](tratamiento)
+    - en qué consiste la [limpieza dental](tratamiento)
+    - explícame sobre la [limpieza](tratamiento)
+    - háblame de las [extracciones](tratamiento)
+    - qué es la [extracción](tratamiento)
+    - para qué sirve la [extracción dental](tratamiento)
+    - en qué consiste la [extracción de muela](tratamiento)
+    - explícame sobre la [extracción de diente](tratamiento)
+    - quiero información de [extracciones](tratamiento)
+    - qué son los [sellantes](tratamiento)
+    - para qué sirven los [sellantes dentales](tratamiento)
+    - en qué consisten los [selladores](tratamiento)
+    - explícame sobre los [sellantes](tratamiento)
+    - quiero información de [sellantes dentales](tratamiento)
+    - me puedes contar de [selladores](tratamiento)
+    - para qué sirve la [cirugía ortognática](tratamiento)
+    - en qué consiste el [diagnóstico de cirugía ortognática](tratamiento)
+    - explícame sobre el [plan de tratamiento de cirugía ortognática](tratamiento)
+    - quiero información de [diagnóstico y plan de tratamiento de cirugía ortognática](tratamiento)
+    - me puedes contar de [cirugía ortognática](tratamiento)
+    - háblame de el [diagnóstico de cirugía ortognática](tratamiento)
+    - quiero información de [cirugia ortognatica](tratamiento)
+    - en qué consisten los [brackets convencionales](tratamiento)
+    - explícame sobre los [braquets convencionales](tratamiento)
+    - quiero información de [brackets tradicionales](tratamiento)
+    - me puedes contar de [brackets convencionales](tratamiento)
+    - háblame de los [braquets convencionales](tratamiento)
+    - qué son los [brackets tradicionales](tratamiento)
+    - explícame sobre los [brackets de autoligado](tratamiento)
+    - quiero información de [braquets de autoligado](tratamiento)
+    - me puedes contar de [brackets autoligables](tratamiento)
+    - háblame de los [brackets de autoligado](tratamiento)
+    - qué son los [braquets de autoligado](tratamiento)
+    - para qué sirven los [brackets autoligables](tratamiento)
+    - quiero información de [brackets linguales](tratamiento)
+    - me puedes contar de [braquets linguales](tratamiento)
+    - háblame de los [brackets linguales](tratamiento)
+    - qué son los [braquets linguales](tratamiento)
+    - para qué sirven los [brackets linguales](tratamiento)
+    - en qué consisten los [braquets linguales](tratamiento)
+    - me puedes contar de [invisalign](tratamiento)
+    - háblame de los [alineadores transparentes](tratamiento)
+    - qué son los [alineadores invisibles](tratamiento)
+    - para qué sirve el [invisaling](tratamiento)
+    - en qué consiste el [invisalign](tratamiento)
+    - explícame sobre los [alineadores transparentes](tratamiento)
+    - háblame de la [ortopedia](tratamiento)
+    - qué es la [ortopedia maxilar](tratamiento)
+    - para qué sirve la [ortopedia](tratamiento)
+    - en qué consiste la [ortopedia maxilar](tratamiento)
+    - explícame sobre la [ortopedia](tratamiento)
+    - quiero información de [ortopedia maxilar](tratamiento)
+    - qué es la [técnica 4x2](tratamiento)
+    - para qué sirve la [técnica 4 por 2](tratamiento)
+    - en qué consiste el [4x2](tratamiento)
+    - explícame sobre la [técnica 4x2](tratamiento)
+    - quiero información de [técnica 4 por 2](tratamiento)
+    - me puedes contar de [4x2](tratamiento)
+    - explícame sobre la [tecnica 4x2](tratamiento)
+    - para qué sirven las [muelas del juicio](tratamiento)
+    - en qué consiste la [muela del juicio](tratamiento)
+    - explícame sobre las [cordales](tratamiento)
+    - quiero información de [terceros molares](tratamiento)
+    - me puedes contar de [muelas del juicio](tratamiento)
+    - háblame de la [muela del juicio](tratamiento)
+    - en qué consisten las [frenectomías](tratamiento)
+    - explícame sobre la [frenectomía](tratamiento)
+    - quiero información de [cirugía del frenillo](tratamiento)
+    - me puedes contar de [operación del frenillo](tratamiento)
+    - háblame de las [frenectomías](tratamiento)
+    - qué es la [frenectomía](tratamiento)
+    - me puedes contar de [frenectomias](tratamiento)
+    - explícame sobre las [bichectomías](tratamiento)
+    - quiero información de [bichectomía](tratamiento)
+    - me puedes contar de [reducción de mejillas](tratamiento)
+    - háblame de las [bichectomías](tratamiento)
+    - qué es la [bichectomía](tratamiento)
+    - para qué sirve la [reducción de mejillas](tratamiento)
+    - háblame de las [bichectomias](tratamiento)
+    - quiero información de [lipopapada](tratamiento)
+    - me puedes contar de [lipo de papada](tratamiento)
+    - háblame de la [eliminación de papada](tratamiento)
+    - qué es la [lipopapada](tratamiento)
+    - para qué sirve la [lipo de papada](tratamiento)
+    - en qué consiste la [eliminación de papada](tratamiento)
+    - me puedes contar de [cirugías orales de alta complejidad](tratamiento)
+    - háblame de las [cirugías orales complejas](tratamiento)
+    - qué es la [cirugía oral compleja](tratamiento)
+    - para qué sirven las [cirugías orales de alta complejidad](tratamiento)
+    - en qué consisten las [cirugías orales complejas](tratamiento)
+    - explícame sobre la [cirugía oral compleja](tratamiento)
+    - para qué sirven las [cirugias orales de alta complejidad](tratamiento)
+    - háblame de el [blanqueamiento dental](tratamiento)
+    - qué es el [blanqueamiento](tratamiento)
+    - para qué sirve el [blanqueamiento de dientes](tratamiento)
+    - en qué consiste el [blanqueamiento dental](tratamiento)
+    - explícame sobre el [blanqueamiento](tratamiento)
+    - quiero información de [blanqueamiento de dientes](tratamiento)
+    - qué es el [diseño de sonrisa](tratamiento)
+    - para qué sirve el [diseño de la sonrisa](tratamiento)
+    - en qué consiste el [diseño de sonrisa](tratamiento)
+    - explícame sobre el [diseño de la sonrisa](tratamiento)
+    - quiero información de [diseño de sonrisa](tratamiento)
+    - me puedes contar de [diseño de la sonrisa](tratamiento)
+    - explícame sobre el [diseno de sonrisa](tratamiento)
+    - para qué sirve la [prótesis total](tratamiento)
+    - en qué consiste la [prótesis completa](tratamiento)
+    - explícame sobre la [dentadura completa](tratamiento)
+    - quiero información de [prótesis total](tratamiento)
+    - me puedes contar de [prótesis completa](tratamiento)
+    - háblame de la [dentadura completa](tratamiento)
+    - quiero información de [protesis total](tratamiento)
+    - en qué consiste la [prótesis removible](tratamiento)
+    - explícame sobre la [prótesis dental removible](tratamiento)
+    - quiero información de [prótesis removible](tratamiento)
+    - me puedes contar de [prótesis dental removible](tratamiento)
+    - háblame de la [prótesis removible](tratamiento)
+    - qué es la [prótesis dental removible](tratamiento)
+    - me puedes contar de [protesis removible](tratamiento)
+    - explícame sobre las [prótesis fijas](tratamiento)
+    - quiero información de [prótesis fija](tratamiento)
+    - me puedes contar de [prótesis fijas](tratamiento)
+    - háblame de la [prótesis fija](tratamiento)
+    - qué son las [prótesis fijas](tratamiento)
+    - para qué sirve la [prótesis fija](tratamiento)
+    - háblame de las [protesis fijas](tratamiento)
+    - quiero información de [aparatos ortopédicos](tratamiento)
+    - me puedes contar de [aparato ortopédico](tratamiento)
+    - háblame de los [aparatos ortopédicos para niños](tratamiento)
+    - qué son los [aparatos ortopédicos](tratamiento)
+    - para qué sirve el [aparato ortopédico](tratamiento)
+    - en qué consisten los [aparatos ortopédicos para niños](tratamiento)
+    - qué son los [aparatos ortopedicos](tratamiento)
+    - me puedes contar de [endodoncia infantil](tratamiento)
+    - háblame de la [endodoncia en niños](tratamiento)
+    - qué es la [endodoncia para niños](tratamiento)
+    - para qué sirven las [endodoncias infantiles](tratamiento)
+    - en qué consiste la [endodoncia infantil](tratamiento)
+    - explícame sobre la [endodoncia en niños](tratamiento)
+    - háblame de los [brackets para niños](tratamiento)
+    - qué son los [brackets infantiles](tratamiento)
+    - para qué sirven los [braquets para niños](tratamiento)
+    - en qué consisten los [brackets para niños](tratamiento)
+    - explícame sobre los [brackets infantiles](tratamiento)
+    - quiero información de [braquets para niños](tratamiento)
+    - en qué consisten los [brackets para ninos](tratamiento)
+    - qué es la [limpieza infantil](tratamiento)
+    - para qué sirve la [limpieza para niños](tratamiento)
+    - en qué consiste la [limpieza dental para niños](tratamiento)
+    - explícame sobre las [limpiezas infantiles](tratamiento)
+    - quiero información de [limpieza infantil](tratamiento)
+    - me puedes contar de [limpieza para niños](tratamiento)
+    - para qué sirven las [calzas](tratamiento)
+    - en qué consiste la [calza](tratamiento)
+    - explícame sobre las [calzas dentales](tratamiento)
+    - quiero información de [empastes](tratamiento)
+    - me puedes contar de [empaste](tratamiento)
+    - háblame de las [calzas](tratamiento)
+    - en qué consiste el [alivio del dolor](tratamiento)
+    - explícame sobre el [alivio del dolor dental](tratamiento)
+    - quiero información de [alivio del dolor](tratamiento)
+    - me puedes contar de [alivio del dolor dental](tratamiento)
+    - háblame de el [alivio del dolor](tratamiento)
+    - qué es el [alivio del dolor dental](tratamiento)
+    - explícame sobre las [apicectomías](tratamiento)
+    - quiero información de [apicectomía](tratamiento)
+    - me puedes contar de [apicectomías](tratamiento)
+    - háblame de la [apicectomía](tratamiento)
+    - qué son las [apicectomías](tratamiento)
+    - para qué sirve la [apicectomía](tratamiento)
+    - háblame de las [apicectomias](tratamiento)
+    - quiero información de [pernos](tratamiento)
+    - me puedes contar de [perno](tratamiento)
+    - háblame de los [pernos dentales](tratamiento)
+    - qué son los [pernos](tratamiento)
+    - para qué sirve el [perno](tratamiento)
+    - en qué consisten los [pernos dentales](tratamiento)
+    - me puedes contar de [implantes unitarios](tratamiento)
+    - háblame de el [implante unitario](tratamiento)
+    - qué es el [implante de un diente](tratamiento)
+    - para qué sirve el [implante dental unitario](tratamiento)
+    - en qué consisten los [implantes unitarios](tratamiento)
+    - explícame sobre el [implante unitario](tratamiento)
+    - háblame de las [prótesis sobre implantes](tratamiento)
+    - qué es la [prótesis sobre implante](tratamiento)
+    - para qué sirve la [prótesis sobre implantes dentales](tratamiento)
+    - en qué consisten las [prótesis sobre implantes](tratamiento)
+    - explícame sobre la [prótesis sobre implante](tratamiento)
+    - quiero información de [prótesis sobre implantes dentales](tratamiento)
+    - en qué consisten las [protesis sobre implantes](tratamiento)
+    - qué son las [regeneraciones óseas](tratamiento)
+    - para qué sirve la [regeneración ósea](tratamiento)
+    - en qué consiste la [regeneración de hueso](tratamiento)
+    - explícame sobre las [regeneraciones óseas](tratamiento)
+    - quiero información de [regeneración ósea](tratamiento)
+    - me puedes contar de [regeneración de hueso](tratamiento)
+    - explícame sobre las [regeneraciones oseas](tratamiento)
+    - para qué sirven los [injertos](tratamiento)
+    - en qué consiste el [injerto](tratamiento)
+    - explícame sobre el [injerto dental](tratamiento)
+    - quiero información de [injertos](tratamiento)
+    - me puedes contar de [injerto](tratamiento)
+    - háblame de el [injerto dental](tratamiento)
+
+- intent: consultar_precio
+  examples: |
+    - cuánto cuesta la [panorámica](tratamiento)
+    - qué precio tiene la [radiografía panorámica](tratamiento)
+    - me dices el valor de [panorámica dental](tratamiento)
+    - qué precio tiene la [periapical](tratamiento)
+    - me dices el valor de [radiografía periapical](tratamiento)
+    - precio de [periapical](tratamiento)
+    - me dices el valor de [lateral de cráneo](tratamiento)
+    - precio de [radiografía lateral de cráneo](tratamiento)
+    - cuánto cuesta la [radiografía lateral](tratamiento)
+    - precio de [carpal](tratamiento)
+    - cuánto cuesta la [radiografía carpal](tratamiento)
+    - qué precio tiene la [carpal](tratamiento)
+    - cuánto cuesta el [diagnóstico general](tratamiento)
+    - qué precio tiene el [diagnóstico dental](tratamiento)
+    - me dices el valor de [revisión dental](tratamiento)
+    - qué precio tiene la [limpieza dental](tratamiento)
+    - me dices el valor de [limpieza](tratamiento)
+    - precio de [profilaxis](tratamiento)
+    - me dices el valor de [extracciones](tratamiento)
+    - precio de [extracción](tratamiento)
+    - cuánto cuesta la [extracción dental](tratamiento)
+    - precio de [sellantes](tratamiento)
+    - cuánto cuestan los [sellantes dentales](tratamiento)
+    - qué precio tienen los [selladores](tratamiento)
+    - cuánto cuesta la [cirugía ortognática](tratamiento)
+    - qué precio tiene el [diagnóstico de cirugía ortognática](tratamiento)
+    - me dices el valor de [plan de tratamiento de cirugía ortognática](tratamiento)
+    - qué precio tienen los [brackets convencionales](tratamiento)
+    - me dices el valor de [braquets convencionales](tratamiento)
+    - precio de [brackets tradicionales](tratamiento)
+    - me dices el valor de [brackets de autoligado](tratamiento)
+    - precio de [braquets de autoligado](tratamiento)
+    - cuánto cuestan los [brackets autoligables](tratamiento)
+    - precio de [brackets linguales](tratamiento)
+    - cuánto cuestan los [braquets linguales](tratamiento)
+    - qué precio tienen los [brackets linguales](tratamiento)
+    - cuánto cuesta el [invisalign](tratamiento)
+    - qué precio tienen los [alineadores transparentes](tratamiento)
+    - me dices el valor de [alineadores invisibles](tratamiento)
+    - qué precio tiene la [ortopedia](tratamiento)
+    - me dices el valor de [ortopedia maxilar](tratamiento)
+    - precio de [ortopedia](tratamiento)
+    - me dices el valor de [técnica 4x2](tratamiento)
+    - precio de [técnica 4 por 2](tratamiento)
+    - cuánto cuesta el [4x2](tratamiento)
+    - precio de [muelas del juicio](tratamiento)
+    - cuánto cuesta la [muela del juicio](tratamiento)
+    - qué precio tienen las [cordales](tratamiento)
+    - cuánto cuestan las [frenectomías](tratamiento)
+    - qué precio tiene la [frenectomía](tratamiento)
+    - me dices el valor de [cirugía del frenillo](tratamiento)
+    - qué precio tienen las [bichectomías](tratamiento)
+    - me dices el valor de [bichectomía](tratamiento)
+    - precio de [reducción de mejillas](tratamiento)
+    - me dices el valor de [lipopapada](tratamiento)
+    - precio de [lipo de papada](tratamiento)
+    - cuánto cuesta la [eliminación de papada](tratamiento)
+    - precio de [cirugías orales de alta complejidad](tratamiento)
+    - cuánto cuestan las [cirugías orales complejas](tratamiento)
+    - qué precio tiene la [cirugía oral compleja](tratamiento)
+    - cuánto cuesta el [blanqueamiento dental](tratamiento)
+    - qué precio tiene el [blanqueamiento](tratamiento)
+    - me dices el valor de [blanqueamiento de dientes](tratamiento)
+    - qué precio tiene el [diseño de sonrisa](tratamiento)
+    - me dices el valor de [diseño de la sonrisa](tratamiento)
+    - precio de [diseño de sonrisa](tratamiento)
+    - me dices el valor de [prótesis total](tratamiento)
+    - precio de [prótesis completa](tratamiento)
+    - cuánto cuesta la [dentadura completa](tratamiento)
+    - precio de [prótesis removible](tratamiento)
+    - cuánto cuesta la [prótesis dental removible](tratamiento)
+    - qué precio tiene la [prótesis removible](tratamiento)
+    - cuánto cuestan las [prótesis fijas](tratamiento)
+    - qué precio tiene la [prótesis fija](tratamiento)
+    - me dices el valor de [prótesis fijas](tratamiento)
+    - qué precio tienen los [aparatos ortopédicos](tratamiento)
+    - me dices el valor de [aparato ortopédico](tratamiento)
+    - precio de [aparatos ortopédicos para niños](tratamiento)
+    - me dices el valor de [endodoncia infantil](tratamiento)
+    - precio de [endodoncia en niños](tratamiento)
+    - cuánto cuesta la [endodoncia para niños](tratamiento)
+    - precio de [brackets para niños](tratamiento)
+    - cuánto cuestan los [brackets infantiles](tratamiento)
+    - qué precio tienen los [braquets para niños](tratamiento)
+    - cuánto cuesta la [limpieza infantil](tratamiento)
+    - qué precio tiene la [limpieza para niños](tratamiento)
+    - me dices el valor de [limpieza dental para niños](tratamiento)
+    - qué precio tienen las [calzas](tratamiento)
+    - me dices el valor de [calza](tratamiento)
+    - precio de [calzas dentales](tratamiento)
+    - me dices el valor de [alivio del dolor](tratamiento)
+    - precio de [alivio del dolor dental](tratamiento)
+    - cuánto cuesta el [alivio del dolor](tratamiento)
+    - precio de [apicectomías](tratamiento)
+    - cuánto cuesta la [apicectomía](tratamiento)
+    - qué precio tienen las [apicectomías](tratamiento)
+    - cuánto cuestan los [pernos](tratamiento)
+    - qué precio tiene el [perno](tratamiento)
+    - me dices el valor de [pernos dentales](tratamiento)
+    - qué precio tienen los [implantes unitarios](tratamiento)
+    - me dices el valor de [implante unitario](tratamiento)
+    - precio de [implante de un diente](tratamiento)
+    - me dices el valor de [prótesis sobre implantes](tratamiento)
+    - precio de [prótesis sobre implante](tratamiento)
+    - cuánto cuesta la [prótesis sobre implantes dentales](tratamiento)
+    - precio de [regeneraciones óseas](tratamiento)
+    - cuánto cuesta la [regeneración ósea](tratamiento)
+    - qué precio tiene la [regeneración de hueso](tratamiento)
+    - cuánto cuestan los [injertos](tratamiento)
+    - qué precio tiene el [injerto](tratamiento)
+    - me dices el valor de [injerto dental](tratamiento)
+    - cuánto cuestan los [rayos x](area)
+    - qué precio tienen los [rayos-x](area)
+    - qué precio tiene la [odontología general](area)
+    - me dices el valor de [odontología](area)
+    - me dices el valor de [ortodoncia](area)
+    - precio de [brackets](area)
+    - precio de [cirugía maxilofacial](area)
+    - cuánto cuesta la [cirugía oral](area)
+    - cuánto cuesta la [rehabilitación oral](area)
+    - qué precio tiene la [rehabilitación](area)
+    - qué precio tiene la [odontopediatría](area)
+    - me dices el valor de [odontología infantil](area)
+    - me dices el valor de [endodoncia](area)
+    - precio de [endodoncias](area)
+    - precio de [implantología](area)
+    - cuánto cuestan los [implantes](area)
+
+- intent: informar
+  examples: |
+    - [mañana](fecha)
+    - [pasado mañana](fecha)
+    - el [viernes](fecha)
+    - el [próximo lunes](fecha)
+    - el [15 de diciembre](fecha)
+    - a las [10](hora)
+    - a las [3 de la tarde](hora)
+    - [10:30](hora)
+    - por la [mañana](franja_horaria)
+    - en la [tarde](franja_horaria)
+    - mejor el [martes](fecha)
+    - mejor a las [11](hora)
+    - con el doctor [García](odontologo)
+    - con la doctora [Mendoza](odontologo)
+    - es para [limpieza dental](tratamiento)
+    - para [ortodoncia](area)
+    - mejor [brackets](area)
+    - el mismo día
+    - con el mismo doctor
+
+- intent: fuera_de_alcance
+  examples: |
+    - cuánto cuesta un celular
+    - qué tiempo hará mañana
+    - recomiéndame un restaurante
+    - quién ganó el partido de anoche
+    - cuéntame un chiste
+    - ayúdame con mi tarea de matemáticas
+    - cómo preparo arroz
+    - qué hora es en Japón
+    - quiero comprar zapatos
+    - dónde queda el banco más cercano
+    - cuál es la capital de Francia
+    - hazme un poema
+    - cómo está el dólar hoy
+    - quiero pedir una pizza
+    - ayúdame a escribir un correo
+    - qué película me recomiendas
+
+# --- Sinónimos: normalizan lo que escribe el paciente al nombre oficial del tratamiento/área ---
+- synonym: Panorámica
+  examples: |
+    - panorámica
+    - panoramica
+    - radiografía panorámica
+    - radiografia panoramica
+    - panorámica dental
+    - panoramica dental
+
+- synonym: Periapical
+  examples: |
+    - periapical
+    - radiografía periapical
+    - radiografia periapical
+
+- synonym: Lateral de cráneo
+  examples: |
+    - lateral de cráneo
+    - lateral de craneo
+    - radiografía lateral de cráneo
+    - radiografia lateral de craneo
+    - radiografía lateral
+    - radiografia lateral
+
+- synonym: Carpal
+  examples: |
+    - carpal
+    - radiografía carpal
+    - radiografia carpal
+
+- synonym: Diagnóstico general
+  examples: |
+    - diagnóstico general
+    - diagnostico general
+    - diagnóstico dental
+    - diagnostico dental
+    - revisión dental
+    - revision dental
+    - chequeo dental
+
+- synonym: Limpieza dental
+  examples: |
+    - limpieza dental
+    - limpieza
+    - profilaxis
+    - limpieza de dientes
+
+- synonym: Extracciones
+  examples: |
+    - extracciones
+    - extracción
+    - extraccion
+    - extracción dental
+    - extraccion dental
+    - extracción de muela
+    - extraccion de muela
+    - extracción de diente
+    - extraccion de diente
+
+- synonym: Sellantes
+  examples: |
+    - sellantes
+    - sellantes dentales
+    - selladores
+
+- synonym: Diagnóstico y plan de tratamiento de cirugía ortognática
+  examples: |
+    - cirugía ortognática
+    - cirugia ortognatica
+    - diagnóstico de cirugía ortognática
+    - diagnostico de cirugia ortognatica
+    - plan de tratamiento de cirugía ortognática
+    - plan de tratamiento de cirugia ortognatica
+    - diagnóstico y plan de tratamiento de cirugía ortognática
+    - diagnostico y plan de tratamiento de cirugia ortognatica
+
+- synonym: Brackets convencionales
+  examples: |
+    - brackets convencionales
+    - braquets convencionales
+    - brackets tradicionales
+
+- synonym: Brackets de autoligado
+  examples: |
+    - brackets de autoligado
+    - braquets de autoligado
+    - brackets autoligables
+
+- synonym: Brackets linguales
+  examples: |
+    - brackets linguales
+    - braquets linguales
+
+- synonym: Invisalign
+  examples: |
+    - invisalign
+    - alineadores transparentes
+    - alineadores invisibles
+    - invisaling
+
+- synonym: Ortopedia
+  examples: |
+    - ortopedia
+    - ortopedia maxilar
+
+- synonym: Técnica 4x2
+  examples: |
+    - técnica 4x2
+    - tecnica 4x2
+    - técnica 4 por 2
+    - tecnica 4 por 2
+    - 4x2
+
+- synonym: Muelas del juicio
+  examples: |
+    - muelas del juicio
+    - muela del juicio
+    - cordales
+    - terceros molares
+
+- synonym: Frenectomías
+  examples: |
+    - frenectomías
+    - frenectomias
+    - frenectomía
+    - frenectomia
+    - cirugía del frenillo
+    - cirugia del frenillo
+    - operación del frenillo
+    - operacion del frenillo
+
+- synonym: Bichectomías
+  examples: |
+    - bichectomías
+    - bichectomias
+    - bichectomía
+    - bichectomia
+    - reducción de mejillas
+    - reduccion de mejillas
+
+- synonym: Lipopapada
+  examples: |
+    - lipopapada
+    - lipo de papada
+    - eliminación de papada
+    - eliminacion de papada
+
+- synonym: Cirugías orales de alta complejidad
+  examples: |
+    - cirugías orales de alta complejidad
+    - cirugias orales de alta complejidad
+    - cirugías orales complejas
+    - cirugias orales complejas
+    - cirugía oral compleja
+    - cirugia oral compleja
+
+- synonym: Blanqueamiento dental
+  examples: |
+    - blanqueamiento dental
+    - blanqueamiento
+    - blanqueamiento de dientes
+
+- synonym: Diseño de sonrisa
+  examples: |
+    - diseño de sonrisa
+    - diseno de sonrisa
+    - diseño de la sonrisa
+    - diseno de la sonrisa
+
+- synonym: Prótesis total
+  examples: |
+    - prótesis total
+    - protesis total
+    - prótesis completa
+    - protesis completa
+    - dentadura completa
+
+- synonym: Prótesis removible
+  examples: |
+    - prótesis removible
+    - protesis removible
+    - prótesis dental removible
+    - protesis dental removible
+
+- synonym: Prótesis fijas
+  examples: |
+    - prótesis fijas
+    - protesis fijas
+    - prótesis fija
+    - protesis fija
+
+- synonym: Aparatos ortopédicos
+  examples: |
+    - aparatos ortopédicos
+    - aparatos ortopedicos
+    - aparato ortopédico
+    - aparato ortopedico
+    - aparatos ortopédicos para niños
+    - aparatos ortopedicos para ninos
+
+- synonym: Endodoncias
+  examples: |
+    - endodoncia infantil
+    - endodoncia en niños
+    - endodoncia en ninos
+    - endodoncia para niños
+    - endodoncia para ninos
+    - endodoncias infantiles
+
+- synonym: Brackets para niños
+  examples: |
+    - brackets para niños
+    - brackets para ninos
+    - brackets infantiles
+    - braquets para niños
+    - braquets para ninos
+
+- synonym: Limpiezas
+  examples: |
+    - limpieza infantil
+    - limpieza para niños
+    - limpieza para ninos
+    - limpieza dental para niños
+    - limpieza dental para ninos
+    - limpiezas infantiles
+
+- synonym: Calzas
+  examples: |
+    - calzas
+    - calza
+    - calzas dentales
+    - empastes
+    - empaste
+
+- synonym: Alivio del dolor
+  examples: |
+    - alivio del dolor
+    - alivio del dolor dental
+
+- synonym: Apicectomías
+  examples: |
+    - apicectomías
+    - apicectomias
+    - apicectomía
+    - apicectomia
+
+- synonym: Pernos
+  examples: |
+    - pernos
+    - perno
+    - pernos dentales
+
+- synonym: Implantes unitarios
+  examples: |
+    - implantes unitarios
+    - implante unitario
+    - implante de un diente
+    - implante dental unitario
+
+- synonym: Prótesis sobre implantes
+  examples: |
+    - prótesis sobre implantes
+    - protesis sobre implantes
+    - prótesis sobre implante
+    - protesis sobre implante
+    - prótesis sobre implantes dentales
+    - protesis sobre implantes dentales
+
+- synonym: Regeneraciones óseas
+  examples: |
+    - regeneraciones óseas
+    - regeneraciones oseas
+    - regeneración ósea
+    - regeneracion osea
+    - regeneración de hueso
+    - regeneracion de hueso
+
+- synonym: Injertos
+  examples: |
+    - injertos
+    - injerto
+    - injerto dental
+
+- synonym: Rayos-X
+  examples: |
+    - rayos x
+    - rayos-x
+    - radiografías
+    - radiografias
+    - radiografía
+    - radiografia
+    - rayos equis
+
+- synonym: Odontología general
+  examples: |
+    - odontología general
+    - odontologia general
+    - odontología
+    - odontologia
+
+- synonym: Ortodoncia
+  examples: |
+    - ortodoncia
+    - brackets
+    - braquets
+
+- synonym: Cirugía maxilofacial
+  examples: |
+    - cirugía maxilofacial
+    - cirugia maxilofacial
+    - cirugía oral
+    - cirugia oral
+
+- synonym: Rehabilitación oral
+  examples: |
+    - rehabilitación oral
+    - rehabilitacion oral
+    - rehabilitación
+    - rehabilitacion
+
+- synonym: Odontopediatría
+  examples: |
+    - odontopediatría
+    - odontopediatria
+    - odontología infantil
+    - odontologia infantil
+    - odontología para niños
+    - odontologia para ninos
+    - dentista de niños
+    - dentista de ninos
+
+- synonym: Endodoncia
+  examples: |
+    - endodoncia
+    - endodoncias
+    - tratamiento de conducto
+
+- synonym: Implantología
+  examples: |
+    - implantología
+    - implantologia
+    - implantes
+    - implantes dentales
+
+# --- Lookup tables: ayudan a detectar los nombres aunque no estén en los ejemplos ---
+- lookup: tratamiento
+  examples: |
+    - panorámica
+    - panoramica
+    - radiografía panorámica
+    - radiografia panoramica
+    - panorámica dental
+    - panoramica dental
+    - periapical
+    - radiografía periapical
+    - radiografia periapical
+    - lateral de cráneo
+    - lateral de craneo
+    - radiografía lateral de cráneo
+    - radiografia lateral de craneo
+    - radiografía lateral
+    - radiografia lateral
+    - carpal
+    - radiografía carpal
+    - radiografia carpal
+    - diagnóstico general
+    - diagnostico general
+    - diagnóstico dental
+    - diagnostico dental
+    - revisión dental
+    - revision dental
+    - chequeo dental
+    - limpieza dental
+    - limpieza
+    - profilaxis
+    - limpieza de dientes
+    - extracciones
+    - extracción
+    - extraccion
+    - extracción dental
+    - extraccion dental
+    - extracción de muela
+    - extraccion de muela
+    - extracción de diente
+    - extraccion de diente
+    - sellantes
+    - sellantes dentales
+    - selladores
+    - cirugía ortognática
+    - cirugia ortognatica
+    - diagnóstico de cirugía ortognática
+    - diagnostico de cirugia ortognatica
+    - plan de tratamiento de cirugía ortognática
+    - plan de tratamiento de cirugia ortognatica
+    - diagnóstico y plan de tratamiento de cirugía ortognática
+    - diagnostico y plan de tratamiento de cirugia ortognatica
+    - brackets convencionales
+    - braquets convencionales
+    - brackets tradicionales
+    - brackets de autoligado
+    - braquets de autoligado
+    - brackets autoligables
+    - brackets linguales
+    - braquets linguales
+    - invisalign
+    - alineadores transparentes
+    - alineadores invisibles
+    - invisaling
+    - ortopedia
+    - ortopedia maxilar
+    - técnica 4x2
+    - tecnica 4x2
+    - técnica 4 por 2
+    - tecnica 4 por 2
+    - 4x2
+    - muelas del juicio
+    - muela del juicio
+    - cordales
+    - terceros molares
+    - frenectomías
+    - frenectomias
+    - frenectomía
+    - frenectomia
+    - cirugía del frenillo
+    - cirugia del frenillo
+    - operación del frenillo
+    - operacion del frenillo
+    - bichectomías
+    - bichectomias
+    - bichectomía
+    - bichectomia
+    - reducción de mejillas
+    - reduccion de mejillas
+    - lipopapada
+    - lipo de papada
+    - eliminación de papada
+    - eliminacion de papada
+    - cirugías orales de alta complejidad
+    - cirugias orales de alta complejidad
+    - cirugías orales complejas
+    - cirugias orales complejas
+    - cirugía oral compleja
+    - cirugia oral compleja
+    - blanqueamiento dental
+    - blanqueamiento
+    - blanqueamiento de dientes
+    - diseño de sonrisa
+    - diseno de sonrisa
+    - diseño de la sonrisa
+    - diseno de la sonrisa
+    - prótesis total
+    - protesis total
+    - prótesis completa
+    - protesis completa
+    - dentadura completa
+    - prótesis removible
+    - protesis removible
+    - prótesis dental removible
+    - protesis dental removible
+    - prótesis fijas
+    - protesis fijas
+    - prótesis fija
+    - protesis fija
+    - aparatos ortopédicos
+    - aparatos ortopedicos
+    - aparato ortopédico
+    - aparato ortopedico
+    - aparatos ortopédicos para niños
+    - aparatos ortopedicos para ninos
+    - endodoncia infantil
+    - endodoncia en niños
+    - endodoncia en ninos
+    - endodoncia para niños
+    - endodoncia para ninos
+    - endodoncias infantiles
+    - brackets para niños
+    - brackets para ninos
+    - brackets infantiles
+    - braquets para niños
+    - braquets para ninos
+    - limpieza infantil
+    - limpieza para niños
+    - limpieza para ninos
+    - limpieza dental para niños
+    - limpieza dental para ninos
+    - limpiezas infantiles
+    - calzas
+    - calza
+    - calzas dentales
+    - empastes
+    - empaste
+    - alivio del dolor
+    - alivio del dolor dental
+    - apicectomías
+    - apicectomias
+    - apicectomía
+    - apicectomia
+    - pernos
+    - perno
+    - pernos dentales
+    - implantes unitarios
+    - implante unitario
+    - implante de un diente
+    - implante dental unitario
+    - prótesis sobre implantes
+    - protesis sobre implantes
+    - prótesis sobre implante
+    - protesis sobre implante
+    - prótesis sobre implantes dentales
+    - protesis sobre implantes dentales
+    - regeneraciones óseas
+    - regeneraciones oseas
+    - regeneración ósea
+    - regeneracion osea
+    - regeneración de hueso
+    - regeneracion de hueso
+    - injertos
+    - injerto
+    - injerto dental
+
+- lookup: area
+  examples: |
+    - rayos x
+    - rayos-x
+    - radiografías
+    - radiografias
+    - radiografía
+    - radiografia
+    - rayos equis
+    - odontología general
+    - odontologia general
+    - odontología
+    - odontologia
+    - ortodoncia
+    - brackets
+    - braquets
+    - cirugía maxilofacial
+    - cirugia maxilofacial
+    - cirugía oral
+    - cirugia oral
+    - rehabilitación oral
+    - rehabilitacion oral
+    - rehabilitación
+    - rehabilitacion
+    - odontopediatría
+    - odontopediatria
+    - odontología infantil
+    - odontologia infantil
+    - odontología para niños
+    - odontologia para ninos
+    - dentista de niños
+    - dentista de ninos
+    - endodoncia
+    - endodoncias
+    - tratamiento de conducto
+    - implantología
+    - implantologia
+    - implantes
+    - implantes dentales
