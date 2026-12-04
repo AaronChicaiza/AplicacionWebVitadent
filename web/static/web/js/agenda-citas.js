@@ -1,14 +1,15 @@
 const grid = document.querySelector('.agenda-grid');
 if (grid) {
   const hours = Math.max(1, Number(grid.dataset.hours));
-  // Un bloque de 15 minutos necesita espacio para una hora y un nombre legibles.
-  const hourSize = 128;
+  // Una hora compacta mantiene legibles los bloques de 15 minutos.
+  const hourSize = 80;
   grid.style.setProperty('--agenda-hour-size', `${hourSize}px`);
   grid.style.setProperty('--agenda-hours', String(hours));
   document.querySelectorAll('.agenda-appointment').forEach((item) => {
     const top = Number(item.dataset.top);
     const duration = Number(item.dataset.duration);
     if (Number.isFinite(top) && Number.isFinite(duration)) {
+      item.classList.toggle('agenda-appointment--short', duration <= 15);
       item.style.top = `${Math.max(0, top) * hourSize / 60}px`;
       item.style.height = `${Math.max(1, duration * hourSize / 60 - 2)}px`;
     }

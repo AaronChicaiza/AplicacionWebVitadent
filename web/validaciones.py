@@ -1,6 +1,16 @@
 import re
+import unicodedata
 
 from django.core.exceptions import ValidationError
+
+
+def misma_identidad_paciente(paciente, nombre, telefono):
+    """Evita reutilizar una cédula para otra persona o número sin verificación."""
+    def normalizar(valor):
+        texto = unicodedata.normalize("NFKD", str(valor or "").casefold())
+        return " ".join("".join(c for c in texto if not unicodedata.combining(c)).split())
+
+    return normalizar(paciente.nombre_completo) == normalizar(nombre) and re.sub(r"\D", "", paciente.telefono) == re.sub(r"\D", "", telefono)
 
 
 def validar_identificacion_ecuador(valor):

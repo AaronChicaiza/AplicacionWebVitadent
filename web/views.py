@@ -32,6 +32,7 @@ from .agenda import bloque_disponible, bloques_disponibles
 from .politicas_citas import puede_cambiarse_por_bot
 from .serializers import OperacionCitaWhatsAppSerializer, SolicitudWhatsAppSerializer
 from .servicios_whatsapp import enviar_mensaje_whatsapp, firma_meta_valida, procesar_evento_whatsapp
+from .validaciones import misma_identidad_paciente
 from .forms_gestion import (
     CitaGestionForm,
     EspecialistaGestionForm,
@@ -163,15 +164,12 @@ def api_interna_crear_solicitud(request):
                 "error": "Ese horario no está disponible en la agenda configurada. Propón otra fecha u hora."
             }, status=409)
 
-        paciente, creado = Paciente.objects.get_or_create(
+        paciente, creado = Paciente.objects.select_for_update().get_or_create(
             identificacion=valores["identificacion"],
             defaults={"nombre_completo": valores["nombre"], "telefono": valores["telefono"], "correo": valores.get("correo", "")},
         )
-        if not creado:
-            paciente.nombre_completo = valores["nombre"]
-            paciente.telefono = valores["telefono"]
-            paciente.correo = valores.get("correo", "")
-            paciente.save(update_fields=["nombre_completo", "telefono", "correo"])
+        if not creado and not misma_identidad_paciente(paciente, valores["nombre"], valores["telefono"]):
+            return JsonResponse({"error": "No se pudo verificar la identidad para esta solicitud. Recepción debe revisar los datos antes de agendar."}, status=409)
         cita, creada = Cita.objects.get_or_create(
             idempotency_key=valores["idempotency_key"],
             defaults={

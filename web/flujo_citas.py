@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from .models import Cita, CitaEvento, Especialista, Paciente, Tratamiento
 from .validaciones import validar_identificacion_ecuador
+from .validaciones import misma_identidad_paciente
 
 
 def normalizar(texto):
@@ -231,14 +232,13 @@ def responder_solicitud(request, texto):
         especialista = Especialista.objects.filter(pk=datos.get("especialista_id"), activo=True).first()
         fecha_hora = datetime.fromisoformat(datos["fecha_hora"])
         with transaction.atomic():
-            paciente, creado = Paciente.objects.get_or_create(
+            paciente, creado = Paciente.objects.select_for_update().get_or_create(
                 identificacion=datos["identificacion"],
                 defaults={"nombre_completo": datos["nombre"], "telefono": datos["telefono"]},
             )
-            if not creado:
-                paciente.nombre_completo = datos["nombre"]
-                paciente.telefono = datos["telefono"]
-                paciente.save(update_fields=["nombre_completo", "telefono"])
+            if not creado and not misma_identidad_paciente(paciente, datos["nombre"], datos["telefono"]):
+                request.session.pop("flujo_cita", None)
+                return {"respuesta": "No se pudo verificar la identidad para esta solicitud. Recepción debe revisar los datos antes de agendar.", "reiniciar": True}
             cita = Cita.objects.create(
                 paciente=paciente,
                 especialista=especialista,
