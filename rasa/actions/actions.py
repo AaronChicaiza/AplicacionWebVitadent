@@ -405,6 +405,8 @@ class ActionListarArea(Action):
 
     def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: dict) -> list[EventType]:
         nombre = _entidad_actual(tracker, "area") or str(tracker.get_slot("area") or "")
+        if _normalizar(nombre) == "endodoncias":
+            nombre = "Endodoncia"
         area = next((item for item in AREAS if _normalizar(item["nombre"]) == _normalizar(nombre)), None)
         if not area:
             dispatcher.utter_message(text="Indica el área que deseas consultar, por ejemplo, Rayos-X u odontopediatría.")

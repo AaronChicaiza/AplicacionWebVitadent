@@ -206,7 +206,7 @@ responses:
   utter_precios:
     - text: "Los precios dependen del tratamiento y de la valoración profesional. No tengo una tarifa confirmada para darte; recepción puede informarte el costo correspondiente."
   utter_clinica:
-    - text: "VitaDent atiende en Av. Velasco Ibarra y Gabriel Álvarez, 050401 Pujilí. Aceptamos efectivo y transferencia. Para la consulta trae tu cédula. Puedo mostrarte tratamientos y especialistas o ayudarte con una cita."
+    - text: "VitaDent atiende en Av. Velasco Ibarra y Gabriel Álvarez, 050401 Pujilí. Aceptamos efectivo y transferencia. Para la consulta trae tu cédula. Puedes comunicarte con recepción por este mismo canal. Puedo mostrarte tratamientos y especialistas o ayudarte con una cita."
   utter_reportar_dolor:
     - text: "Lamento que tengas molestias. No puedo evaluar síntomas ni indicar medicamentos por chat. Puedo ayudarte a solicitar una cita de valoración o dejarte con recepción. Si tienes dificultad para respirar o tragar, acude a urgencias o llama al ECU 911."
   utter_emergencia:

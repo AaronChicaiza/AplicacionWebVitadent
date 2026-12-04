@@ -1,0 +1,254 @@
+{
+  "agradecer": {
+    "precision": 0.6666666666666666,
+    "recall": 1.0,
+    "f1-score": 0.8,
+    "support": 4,
+    "confused_with": {}
+  },
+  "saludo": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 6,
+    "confused_with": {}
+  },
+  "despedida": {
+    "precision": 0.6666666666666666,
+    "recall": 0.8,
+    "f1-score": 0.7272727272727272,
+    "support": 5,
+    "confused_with": {
+      "agradecer": 1
+    }
+  },
+  "consultar_especialistas": {
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1-score": 0.6666666666666666,
+    "support": 4,
+    "confused_with": {
+      "nlu_fallback": 1,
+      "consultar_clinica": 1
+    }
+  },
+  "solicitar_asesor_humano": {
+    "precision": 0.6666666666666666,
+    "recall": 0.4,
+    "f1-score": 0.5,
+    "support": 5,
+    "confused_with": {
+      "reclamo": 1,
+      "privacidad": 1
+    }
+  },
+  "consultar_disponibilidad": {
+    "precision": 1.0,
+    "recall": 0.9473684210526315,
+    "f1-score": 0.972972972972973,
+    "support": 19,
+    "confused_with": {
+      "consultar_area": 1
+    }
+  },
+  "negar": {
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1-score": 0.8571428571428571,
+    "support": 4,
+    "confused_with": {
+      "despedida": 1
+    }
+  },
+  "consultar_preparacion": {
+    "precision": 0.3333333333333333,
+    "recall": 1.0,
+    "f1-score": 0.5,
+    "support": 1,
+    "confused_with": {}
+  },
+  "reportar_dolor": {
+    "precision": 0.9,
+    "recall": 0.8181818181818182,
+    "f1-score": 0.8571428571428572,
+    "support": 11,
+    "confused_with": {
+      "emergencia": 1,
+      "despedida": 1
+    }
+  },
+  "consultar_areas": {
+    "precision": 1.0,
+    "recall": 0.3333333333333333,
+    "f1-score": 0.5,
+    "support": 3,
+    "confused_with": {
+      "consultar_tratamientos": 2
+    }
+  },
+  "mensaje_fuera_de_alcance": {
+    "precision": 0.8888888888888888,
+    "recall": 0.4444444444444444,
+    "f1-score": 0.5925925925925926,
+    "support": 18,
+    "confused_with": {
+      "abandonar_flujo": 2,
+      "consultar_clinica": 2
+    }
+  },
+  "afirmar": {
+    "precision": 1.0,
+    "recall": 0.6666666666666666,
+    "f1-score": 0.8,
+    "support": 9,
+    "confused_with": {
+      "consultar_estado_cita": 2,
+      "agradecer": 1
+    }
+  },
+  "informar_nombre": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 2,
+    "confused_with": {}
+  },
+  "consultar_estado_cita": {
+    "precision": 0.7142857142857143,
+    "recall": 1.0,
+    "f1-score": 0.8333333333333333,
+    "support": 10,
+    "confused_with": {}
+  },
+  "emergencia": {
+    "precision": 0.6666666666666666,
+    "recall": 0.5,
+    "f1-score": 0.5714285714285715,
+    "support": 4,
+    "confused_with": {
+      "reportar_dolor": 1,
+      "consultar_politica_citas": 1
+    }
+  },
+  "privacidad": {
+    "precision": 0.5714285714285714,
+    "recall": 0.8,
+    "f1-score": 0.6666666666666666,
+    "support": 5,
+    "confused_with": {
+      "consultar_tratamientos": 1
+    }
+  },
+  "consultar_horarios_clinica": {
+    "precision": 0.8333333333333334,
+    "recall": 1.0,
+    "f1-score": 0.9090909090909091,
+    "support": 5,
+    "confused_with": {}
+  },
+  "cancelar_cita": {
+    "precision": 1.0,
+    "recall": 0.8571428571428571,
+    "f1-score": 0.923076923076923,
+    "support": 7,
+    "confused_with": {
+      "consultar_estado_cita": 1
+    }
+  },
+  "explicar_tratamiento": {
+    "precision": 1.0,
+    "recall": 0.8888888888888888,
+    "f1-score": 0.9411764705882353,
+    "support": 9,
+    "confused_with": {
+      "consultar_clinica": 1
+    }
+  },
+  "consultar_tratamientos": {
+    "precision": 0.4,
+    "recall": 1.0,
+    "f1-score": 0.5714285714285715,
+    "support": 2,
+    "confused_with": {}
+  },
+  "reclamo": {
+    "precision": 0.8,
+    "recall": 0.6666666666666666,
+    "f1-score": 0.7272727272727272,
+    "support": 6,
+    "confused_with": {
+      "consultar_estado_cita": 1,
+      "consultar_precios": 1
+    }
+  },
+  "consultar_area": {
+    "precision": 0.75,
+    "recall": 1.0,
+    "f1-score": 0.8571428571428571,
+    "support": 3,
+    "confused_with": {}
+  },
+  "consultar_politica_citas": {
+    "precision": 0.3333333333333333,
+    "recall": 0.5,
+    "f1-score": 0.4,
+    "support": 2,
+    "confused_with": {
+      "consultar_clinica": 1
+    }
+  },
+  "reprogramar_cita": {
+    "precision": 1.0,
+    "recall": 0.8571428571428571,
+    "f1-score": 0.923076923076923,
+    "support": 7,
+    "confused_with": {
+      "consultar_precios": 1
+    }
+  },
+  "consultar_clinica": {
+    "precision": 0.7391304347826086,
+    "recall": 0.85,
+    "f1-score": 0.7906976744186046,
+    "support": 20,
+    "confused_with": {
+      "privacidad": 1,
+      "consultar_horarios_clinica": 1
+    }
+  },
+  "reservar_cita": {
+    "precision": 0.9545454545454546,
+    "recall": 0.9545454545454546,
+    "f1-score": 0.9545454545454546,
+    "support": 22,
+    "confused_with": {
+      "consultar_clinica": 1
+    }
+  },
+  "consultar_precios": {
+    "precision": 0.8,
+    "recall": 1.0,
+    "f1-score": 0.888888888888889,
+    "support": 12,
+    "confused_with": {}
+  },
+  "micro avg": {
+    "precision": 0.8267326732673267,
+    "recall": 0.8146341463414634,
+    "f1-score": 0.8206388206388207,
+    "support": 205
+  },
+  "macro avg": {
+    "precision": 0.8031461381702928,
+    "recall": 0.797569681780208,
+    "f1-score": 0.7678376535092348,
+    "support": 205
+  },
+  "weighted avg": {
+    "precision": 0.8599964651820432,
+    "recall": 0.8146341463414634,
+    "f1-score": 0.8168944839146033,
+    "support": 205
+  },
+  "accuracy": 0.8146341463414634
+}

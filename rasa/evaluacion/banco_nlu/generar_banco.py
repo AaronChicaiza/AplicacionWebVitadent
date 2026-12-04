@@ -285,7 +285,8 @@ def generar():
         "`consultar_precio` a `consultar_precios`; `consultar_horarios` a `consultar_horarios_clinica`; "
         "`hablar_con_persona` a `solicitar_asesor_humano`; `fuera_de_alcance` a `mensaje_fuera_de_alcance`. "
         "Las intenciones nuevas requieren dominio, reglas y respuestas antes de reemplazar el modelo del servicio. "
-        "El asistente activo sigue usando `rasa/data/nlu.yml`.\n\n"
+        "Para ampliar el bot actual sin cambiar sus intenciones, ejecuta `integrar_modelo_actual.py`: genera "
+        "`rasa/data/banco_integrado.yml` y una prueba con las etiquetas existentes.\n\n"
         "## Verificación de esta entrega\n\n"
         "La carga con `yaml.safe_load`, el entrenamiento NLU y la prueba de los 281 ejemplos terminaron sin errores de ejecución. "
         "La evaluación de Rasa emitió avisos de clases sin predicciones: este banco experimental aún no demuestra "
@@ -298,7 +299,8 @@ def generar():
         "rasa train nlu -u evaluacion/banco_nlu/nlu_train.yml -c config.yml --out /tmp/modelos_banco --fixed-model-name banco_nlu\n"
         "rasa test nlu --nlu evaluacion/banco_nlu/nlu_test.yml --model /tmp/modelos_banco/banco_nlu.tar.gz --out /tmp/resultados_banco\n"
         "```\n\n"
-        "No copies `nlu_train.yml` sobre `data/nlu.yml` hasta integrar las 32 intenciones con el dominio y las historias del asistente.\n"
+        "No copies `nlu_train.yml` sobre `data/nlu.yml`: sus etiquetas originales no corresponden a las reglas actuales. "
+        "La integración compatible está en `data/banco_integrado.yml`.\n"
     )
     (DIRECTORIO / "RESUMEN_BANCO_NLU.md").write_text(texto, encoding="utf-8")
     print("Generados 938 ejemplos: 657 entrenamiento, 281 evaluación, 32 intenciones.")

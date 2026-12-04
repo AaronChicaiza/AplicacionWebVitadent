@@ -48,7 +48,7 @@ Corpus de trabajo en español para un experimento NLU separado del bot operativo
 
 ## Correspondencia con el bot actual
 
-`agendar_cita` corresponde a `reservar_cita`; `consultar_cita` a `consultar_estado_cita`; `consultar_precio` a `consultar_precios`; `consultar_horarios` a `consultar_horarios_clinica`; `hablar_con_persona` a `solicitar_asesor_humano`; `fuera_de_alcance` a `mensaje_fuera_de_alcance`. Las intenciones nuevas requieren dominio, reglas y respuestas antes de reemplazar el modelo del servicio. El asistente activo sigue usando `rasa/data/nlu.yml`.
+`agendar_cita` corresponde a `reservar_cita`; `consultar_cita` a `consultar_estado_cita`; `consultar_precio` a `consultar_precios`; `consultar_horarios` a `consultar_horarios_clinica`; `hablar_con_persona` a `solicitar_asesor_humano`; `fuera_de_alcance` a `mensaje_fuera_de_alcance`. Las intenciones nuevas requieren dominio, reglas y respuestas antes de reemplazar el modelo del servicio. Para ampliar el bot actual sin cambiar sus intenciones, ejecuta `integrar_modelo_actual.py`: genera `rasa/data/banco_integrado.yml` y una prueba con las etiquetas existentes.
 
 ## Verificación de esta entrega
 
@@ -64,4 +64,4 @@ rasa train nlu -u evaluacion/banco_nlu/nlu_train.yml -c config.yml --out /tmp/mo
 rasa test nlu --nlu evaluacion/banco_nlu/nlu_test.yml --model /tmp/modelos_banco/banco_nlu.tar.gz --out /tmp/resultados_banco
 ```
 
-No copies `nlu_train.yml` sobre `data/nlu.yml` hasta integrar las 32 intenciones con el dominio y las historias del asistente.
+No copies `nlu_train.yml` sobre `data/nlu.yml`: sus etiquetas originales no corresponden a las reglas actuales. La integración compatible está en `data/banco_integrado.yml`.

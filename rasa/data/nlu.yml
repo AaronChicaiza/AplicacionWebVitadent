@@ -12,6 +12,27 @@ nlu:
       - soy [Juan Pablo Gómez](nombre)
       - mi nombre es [Sofía Zambrano](nombre)
       - [Patricia Elena Vargas](nombre)
+      - [Valeria Sánchez](nombre)
+      - [Carla Andrade](nombre)
+      - [Camila Flores](nombre)
+      - [Fernando Salazar](nombre)
+      - [Miguel Castro](nombre)
+      - [Paola Herrera](nombre)
+      - [Gabriela Mora](nombre)
+      - [Santiago Paredes](nombre)
+      - [Kevin Moreira](nombre)
+      - [Cristina Lara](nombre)
+      - [Isabel Mejía](nombre)
+      - [Daniel Cevallos](nombre)
+      - [Rosa Quishpe](nombre)
+      - [Esteban Molina](nombre)
+      - [Mariana Viteri](nombre)
+      - [Pedro Almeida](nombre)
+      - [Lucía Zamora](nombre)
+      - [Elena Velasco](nombre)
+      - me llamo [Natalia Sánchez](nombre)
+      - soy [Carla Andrade](nombre)
+      - mi nombre es [Fernando Salazar](nombre)
   - intent: saludo
     examples: |
       - hola
@@ -703,7 +724,6 @@ nlu:
   - synonym: "Endodoncia"
     examples: |
       - endodoncia
-      - endodoncias
       - tratamiento de conducto
   - synonym: "Implantología"
     examples: |
