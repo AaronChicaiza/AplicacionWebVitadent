@@ -1,10 +1,18 @@
 [
   {
+    "text": "tengo las encias q sangran al cepillarme",
+    "intent": "describir_sintomas",
+    "intent_prediction": {
+      "name": "mensaje_fuera_de_alcance",
+      "confidence": 0.8657625317573547
+    }
+  },
+  {
     "text": "me duele una muea desde anoche",
     "intent": "describir_sintomas",
     "intent_prediction": {
       "name": "reportar_dolor",
-      "confidence": 0.8721798062324524
+      "confidence": 0.943999171257019
     }
   },
   {
@@ -12,7 +20,7 @@
     "intent": "describir_sintomas",
     "intent_prediction": {
       "name": "consultar_tratamientos",
-      "confidence": 0.664345920085907
+      "confidence": 0.8921841382980347
     }
   },
   {
@@ -20,7 +28,7 @@
     "intent": "reservar_cita",
     "intent_prediction": {
       "name": "saludo",
-      "confidence": 0.5893247723579407
+      "confidence": 0.6843004822731018
     }
   },
   {
@@ -28,23 +36,15 @@
     "intent": "preguntar_si_es_bot",
     "intent_prediction": {
       "name": "solicitar_asesor_humano",
-      "confidence": 0.9865995645523071
-    }
-  },
-  {
-    "text": "esto lo responde alguien de recepción",
-    "intent": "preguntar_si_es_bot",
-    "intent_prediction": {
-      "name": "solicitar_asesor_humano",
-      "confidence": 0.7867271900177002
+      "confidence": 0.9708918929100037
     }
   },
   {
     "text": "cómo funciona una radiografía panorámica",
     "intent": "explicar_tratamiento",
     "intent_prediction": {
-      "name": "consultar_clinica",
-      "confidence": 0.9923986792564392
+      "name": "reservar_cita",
+      "confidence": 0.9993075132369995
     }
   }
 ]

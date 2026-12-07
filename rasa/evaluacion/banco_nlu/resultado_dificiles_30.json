@@ -1,12 +1,12 @@
 {
-  "emergencia": {
+  "consultar_especialistas": {
     "precision": 1.0,
     "recall": 1.0,
     "f1-score": 1.0,
-    "support": 3,
+    "support": 1,
     "confused_with": {}
   },
-  "reprogramar_cita": {
+  "cancelar_cita": {
     "precision": 1.0,
     "recall": 1.0,
     "f1-score": 1.0,
@@ -20,6 +20,45 @@
     "support": 1,
     "confused_with": {}
   },
+  "preguntar_si_es_bot": {
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1-score": 0.6666666666666666,
+    "support": 2,
+    "confused_with": {
+      "solicitar_asesor_humano": 1
+    }
+  },
+  "reclamo": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 1,
+    "confused_with": {}
+  },
+  "emergencia": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 3,
+    "confused_with": {}
+  },
+  "reservar_cita": {
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1-score": 0.5,
+    "support": 2,
+    "confused_with": {
+      "saludo": 1
+    }
+  },
+  "consultar_clinica": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 2,
+    "confused_with": {}
+  },
   "consultar_disponibilidad": {
     "precision": 1.0,
     "recall": 1.0,
@@ -27,62 +66,7 @@
     "support": 3,
     "confused_with": {}
   },
-  "cancelar_cita": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1-score": 1.0,
-    "support": 1,
-    "confused_with": {}
-  },
-  "explicar_tratamiento": {
-    "precision": 0.0,
-    "recall": 0.0,
-    "f1-score": 0.0,
-    "support": 1,
-    "confused_with": {
-      "consultar_clinica": 1
-    }
-  },
-  "reservar_cita": {
-    "precision": 1.0,
-    "recall": 0.5,
-    "f1-score": 0.6666666666666666,
-    "support": 2,
-    "confused_with": {
-      "saludo": 1
-    }
-  },
-  "consultar_clinica": {
-    "precision": 0.6666666666666666,
-    "recall": 1.0,
-    "f1-score": 0.8,
-    "support": 2,
-    "confused_with": {}
-  },
-  "preguntar_si_es_bot": {
-    "precision": 0.0,
-    "recall": 0.0,
-    "f1-score": 0.0,
-    "support": 2,
-    "confused_with": {
-      "solicitar_asesor_humano": 2
-    }
-  },
-  "consultar_especialistas": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1-score": 1.0,
-    "support": 1,
-    "confused_with": {}
-  },
-  "afirmar": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1-score": 1.0,
-    "support": 1,
-    "confused_with": {}
-  },
-  "agradecer": {
+  "consultar_precios": {
     "precision": 1.0,
     "recall": 1.0,
     "f1-score": 1.0,
@@ -90,13 +74,13 @@
     "confused_with": {}
   },
   "mensaje_fuera_de_alcance": {
-    "precision": 1.0,
+    "precision": 0.5,
     "recall": 1.0,
-    "f1-score": 1.0,
+    "f1-score": 0.6666666666666666,
     "support": 1,
     "confused_with": {}
   },
-  "reclamo": {
+  "afirmar": {
     "precision": 1.0,
     "recall": 1.0,
     "f1-score": 1.0,
@@ -110,7 +94,23 @@
     "support": 1,
     "confused_with": {}
   },
-  "consultar_precios": {
+  "explicar_tratamiento": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1-score": 0.0,
+    "support": 1,
+    "confused_with": {
+      "reservar_cita": 1
+    }
+  },
+  "reprogramar_cita": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 1,
+    "confused_with": {}
+  },
+  "agradecer": {
     "precision": 1.0,
     "recall": 1.0,
     "f1-score": 1.0,
@@ -126,30 +126,30 @@
   },
   "describir_sintomas": {
     "precision": 1.0,
-    "recall": 0.6666666666666666,
-    "f1-score": 0.8,
+    "recall": 0.5,
+    "f1-score": 0.6666666666666666,
     "support": 6,
     "confused_with": {
       "reportar_dolor": 1,
-      "consultar_tratamientos": 1
+      "mensaje_fuera_de_alcance": 1
     }
   },
   "micro avg": {
-    "precision": 0.96,
+    "precision": 0.9230769230769231,
     "recall": 0.8,
-    "f1-score": 0.8727272727272728,
+    "f1-score": 0.8571428571428571,
     "support": 30
   },
   "macro avg": {
-    "precision": 0.8703703703703703,
-    "recall": 0.8425925925925926,
-    "f1-score": 0.8481481481481482,
+    "precision": 0.8888888888888888,
+    "recall": 0.8611111111111112,
+    "f1-score": 0.861111111111111,
     "support": 30
   },
   "weighted avg": {
-    "precision": 0.8777777777777778,
+    "precision": 0.9166666666666666,
     "recall": 0.8,
-    "f1-score": 0.8244444444444444,
+    "f1-score": 0.8333333333333334,
     "support": 30
   },
   "accuracy": 0.8

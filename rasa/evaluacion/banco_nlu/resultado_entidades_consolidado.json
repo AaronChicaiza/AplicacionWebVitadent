@@ -1,16 +1,16 @@
 {
+  "especialista": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 36,
+    "confused_with": {}
+  },
   "codigo_cita": {
     "precision": 0.0,
     "recall": 0.0,
     "f1-score": 0.0,
     "support": 1,
-    "confused_with": {}
-  },
-  "nombre": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1-score": 1.0,
-    "support": 4,
     "confused_with": {}
   },
   "tratamiento": {
@@ -27,11 +27,11 @@
     "support": 5,
     "confused_with": {}
   },
-  "especialista": {
+  "nombre": {
     "precision": 1.0,
     "recall": 1.0,
     "f1-score": 1.0,
-    "support": 36,
+    "support": 4,
     "confused_with": {}
   },
   "micro avg": {
