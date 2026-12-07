@@ -27,6 +27,8 @@ intents:
   - abandonar_flujo
   - mensaje_fuera_de_alcance
   - reportar_dolor
+  - describir_sintomas
+  - preguntar_si_es_bot
   - emergencia
   - reclamo
   - privacidad
@@ -46,6 +48,13 @@ entities:
   - correo
   - sucursal
   - nueva_fecha_hora
+  - sintoma
+  - zona_boca
+  - duracion_sintoma
+  - intensidad_dolor
+  - fecha
+  - hora
+  - procedimiento
 
 slots:
   area:
@@ -67,7 +76,7 @@ slots:
         entity: nombre
         intent: corregir_datos
       - type: from_text
-        not_intent: [consultar_tratamientos, consultar_areas, consultar_area, explicar_tratamiento, consultar_especialistas, consultar_horarios_clinica, consultar_precios, consultar_clinica, solicitar_asesor_humano, abandonar_flujo, reportar_dolor, emergencia, reclamo, privacidad, consultar_politica_citas, consultar_preparacion, consultar_estado_cita, consultar_disponibilidad, cancelar_cita, reprogramar_cita]
+        not_intent: [consultar_tratamientos, consultar_areas, consultar_area, explicar_tratamiento, consultar_especialistas, consultar_horarios_clinica, consultar_precios, consultar_clinica, solicitar_asesor_humano, abandonar_flujo, reportar_dolor, describir_sintomas, preguntar_si_es_bot, emergencia, reclamo, privacidad, consultar_politica_citas, consultar_preparacion, consultar_estado_cita, consultar_disponibilidad, cancelar_cita, reprogramar_cita]
         conditions: [{active_loop: reserva_form, requested_slot: nombre}]
   identificacion:
     type: text
@@ -206,22 +215,44 @@ forms:
 responses:
   utter_agradecer:
     - text: "Con gusto. ¿Necesitas otra información de VitaDent?"
+    - text: "Con mucho gusto. ¿Desea consultar algo más de VitaDent?"
+    - text: "Gracias por escribirnos. ¿Puedo ayudarle con otra consulta?"
   utter_saludo:
     - text: "Hola. Puedo orientarte con información administrativa y solicitudes de cita; no realizo diagnósticos. ¿Qué necesitas?"
+    - text: "Hola, le saluda el asistente de VitaDent. ¿Desea consultar horarios, tratamientos o una cita?"
+    - text: "Bienvenido a VitaDent. Puedo ayudarle con información y citas. ¿Qué necesita?"
   utter_despedida:
     - text: "Gracias por escribir a VitaDent. Si necesitas otra gestión, puedes volver a enviarme un mensaje."
+    - text: "Gracias por conversar con VitaDent. Estamos aquí cuando necesite otra consulta."
+    - text: "Que tenga un buen día. Puede escribirnos de nuevo cuando lo necesite."
   utter_horarios_clinica:
     - text: "El horario general de VitaDent es de lunes a viernes de 09:00 a 19:30 y sábados de 08:00 a 15:30. Los turnos de cada especialista se asignan al confirmar una cita; consulta disponibilidad para una fecha concreta."
+    - text: "Atendemos de lunes a viernes de 09:00 a 19:30 y sábados de 08:00 a 15:30. Los especialistas se asignan por cita. ¿Desea consultar un día?"
+    - text: "El horario de la clínica es lunes a viernes 09:00–19:30 y sábados 08:00–15:30. ¿Qué fecha le gustaría consultar?"
   utter_precios:
     - text: "Los precios dependen del tratamiento y de la valoración profesional. No tengo una tarifa confirmada para darte; recepción puede informarte el costo correspondiente."
+    - text: "El costo depende de la valoración. Recepción puede darle el valor confirmado. ¿Desea que le derive?"
+    - text: "Para darle un precio correcto necesito derivarle a recepción; no tengo tarifas verificadas aquí. ¿Desea hacerlo?"
   utter_clinica:
     - text: "VitaDent atiende en Av. Velasco Ibarra y Gabriel Álvarez, 050401 Pujilí. Aceptamos efectivo y transferencia. Para la consulta trae tu cédula. Puedes comunicarte con recepción por este mismo canal. Puedo mostrarte tratamientos y especialistas o ayudarte con una cita."
+    - text: "Estamos en Av. Velasco Ibarra y Gabriel Álvarez, Pujilí. Aceptamos efectivo y transferencia; recuerde llevar su cédula. ¿Qué desea consultar?"
+    - text: "VitaDent está en Pujilí, Av. Velasco Ibarra y Gabriel Álvarez. Para la atención traiga su cédula. ¿Necesita ayuda con una cita?"
   utter_reportar_dolor:
     - text: "Lamento que tengas molestias. No puedo evaluar síntomas ni indicar medicamentos por chat. Puedo ayudarte a solicitar una cita de valoración o dejarte con recepción. Si tienes dificultad para respirar o tragar, acude a urgencias o llama al ECU 911."
+    - text: "Siento que tenga esa molestia. Un odontólogo debe valorarla para decidir el tratamiento. ¿Desea buscar una cita?"
+    - text: "Gracias por contármelo. Puedo orientarle hacia una valoración, sin darle un diagnóstico. ¿Le ayudo a solicitarla?"
+  utter_soy_bot:
+    - text: "Soy el asistente virtual de VitaDent. Puedo ayudarle con la agenda y la información de la clínica. ¿Qué necesita?"
+    - text: "Le responde el asistente virtual de VitaDent. Si prefiere una persona, puedo derivarle a recepción. ¿Desea hacerlo?"
+    - text: "Sí, soy un asistente virtual. Puedo consultar horarios y ayudarle con una solicitud de cita. ¿En qué le ayudo?"
   utter_emergencia:
     - text: "Si tienes dificultad para respirar o tragar, desmayo o hinchazón de la garganta, busca atención de emergencia de inmediato o llama al ECU 911. No esperes una cita por este chat."
+    - text: "Si le cuesta respirar o tragar, acuda de inmediato a urgencias o llame al ECU 911. Para otras molestias urgentes, recepción puede revisar el espacio más cercano."
+    - text: "La dificultad para respirar o tragar requiere atención de emergencia inmediata. Si no presenta esos síntomas, recepción puede ayudarle a buscar una valoración pronta."
   utter_reclamo:
     - text: "Lamento lo ocurrido. Puedo dejar tu mensaje para que recepción revise el caso y se comunique contigo por este mismo canal."
+    - text: "Siento que haya tenido esa experiencia. Dejaré su caso para revisión de recepción por este canal."
+    - text: "Gracias por avisarnos. Recepción debe revisar lo ocurrido y darle respuesta por aquí."
   utter_privacidad:
     - text: "No puedo revelar ni modificar citas de otra persona. Para proteger los datos, las gestiones requieren verificar la cita y la identidad asociada al número de WhatsApp. Si necesitas ayuda, puedo derivarte a recepción."
   utter_politica_citas:
@@ -257,15 +288,19 @@ responses:
   utter_ask_disponibilidad_form_especialista:
     - text: "¿Con qué especialista? Escribe su nombre como aparece en el equipo VitaDent."
   utter_ask_disponibilidad_form_fecha_hora:
-    - text: "Indica la fecha que deseas consultar como DD/MM/AAAA HH:MM."
+    - text: "Indique una fecha como DD/MM/AAAA o fecha y hora como DD/MM/AAAA HH:MM. También puede decir «mañana» o «esta semana»."
   utter_fuera_alcance:
     - text: "Solo puedo ayudar con información y citas de VitaDent. No puedo dar diagnósticos, recetas ni beneficios no confirmados. Si necesitas ayuda sobre tu atención, puedo derivarte a recepción."
+    - text: "Puedo ayudarle con citas e información de VitaDent. ¿Desea consultar tratamientos o disponibilidad?"
+    - text: "Mi atención se limita a VitaDent y sus citas. ¿Necesita información de la clínica?"
   utter_derivar:
     - text: "Dejaré la conversación pendiente para que recepción te atienda por este mismo canal."
       custom:
         handoff: true
   utter_fallback:
-    - text: "No entendí la solicitud. Puedes pedir una cita, consultar tratamientos o solicitar atención de recepción."
+    - text: "Para orientarle bien, ¿desea una cita, consultar un tratamiento o información de la clínica?"
+    - text: "Puedo ayudarle con citas, tratamientos y datos de VitaDent. ¿Cuál de esas opciones busca?"
+    - text: "Quiero asegurarme de ayudarle. ¿Se refiere a disponibilidad, una cita o información de VitaDent?"
   utter_preguntar_confirmacion:
     - text: "{resumen_solicitud}"
   utter_no_enviada:
@@ -280,6 +315,7 @@ actions:
   - action_listar_area
   - action_explicar_tratamiento
   - validate_reserva_form
+  - validate_disponibilidad_form
   - action_revisar_reserva
   - action_cancelar_solicitud
   - action_finalizar_conversacion
@@ -289,6 +325,8 @@ actions:
   - action_consultar_cita
   - action_consultar_catalogo
   - action_consultar_disponibilidad
+  - action_orientar_sintomas
+  - action_disponibilidad_durante_reserva
 
 session_config:
   session_expiration_time: 60

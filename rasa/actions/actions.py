@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import logging
 import unicodedata
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -14,6 +15,8 @@ from rasa_sdk.events import ActiveLoop, EventType, SlotSet
 from rasa_sdk.executor import CollectingDispatcher
 
 from actions.datos_clinica import AREAS, PROPOSITOS_PROCEDIMIENTOS
+
+logger = logging.getLogger(__name__)
 
 
 def _base() -> str:
@@ -207,6 +210,16 @@ class ValidateReservaForm(FormValidationAction):
 
     def validate_fecha_hora(self, slot_value, dispatcher, tracker, domain):
         valor = str(slot_value or "").strip()
+        if re.fullmatch(r"\d{1,2}/\d{1,2}/\d{4}", valor):
+            try:
+                dia = datetime.strptime(valor, "%d/%m/%Y")
+                bloques = _consultar_bloques(str(tracker.get_slot("tratamiento") or ""), str(tracker.get_slot("especialista") or ""), dia)
+                horas = list(dict.fromkeys(datetime.fromisoformat(b["inicio"]).strftime("%H:%M") for b in bloques))[:6]
+                dispatcher.utter_message(text=f"Para el {valor}, hay espacios desde: {', '.join(horas)}. Escriba la fecha y la hora que prefiere." if horas else "No hay espacios libres ese día. Indique otra fecha y hora.")
+            except (ValueError, RuntimeError, KeyError, TypeError, requests.RequestException):
+                logger.exception("disponibilidad_en_reserva_fallida")
+                dispatcher.utter_message(text="No pude revisar ese día ahora. Indique otra fecha y hora o contacte a recepción.")
+            return {"fecha_hora": None}
         try:
             fecha = datetime.strptime(valor, "%d/%m/%Y %H:%M")
         except ValueError:
@@ -218,6 +231,42 @@ class ValidateReservaForm(FormValidationAction):
             dispatcher.utter_message(text="Elige una fecha futura dentro de los próximos 12 meses.")
             return {"fecha_hora": None}
         return {"fecha_hora": valor}
+
+
+class ValidateDisponibilidadForm(ValidateReservaForm):
+    def name(self) -> str:
+        return "validate_disponibilidad_form"
+
+    def validate_fecha_hora(self, slot_value, dispatcher, tracker, domain):
+        valor = str(slot_value or "").strip()
+        ahora = datetime.now(ZoneInfo("America/Guayaquil")).replace(tzinfo=None)
+        texto = _normalizar(valor)
+        if texto in {"esta semana", "en esta semana"}:
+            return {"fecha_hora": "esta semana"}
+        dias = {"lunes": 0, "martes": 1, "miercoles": 2, "jueves": 3, "viernes": 4, "sabado": 5, "domingo": 6}
+        coincidencia = re.fullmatch(r"(?:(?:el|proximo|este|el proximo) )?(lunes|martes|miercoles|jueves|viernes|sabado|domingo)", texto)
+        if coincidencia:
+            salto = (dias[coincidencia.group(1)] - ahora.weekday()) % 7 or 7
+            return {"fecha_hora": (ahora + timedelta(days=salto)).strftime("%d/%m/%Y 00:00")}
+        if re.fullmatch(r"\d{1,2}/\d{1,2}/\d{4}", valor):
+            try:
+                fecha = datetime.strptime(valor, "%d/%m/%Y")
+            except ValueError:
+                fecha = None
+            if fecha and ahora.date() <= fecha.date() <= (ahora + timedelta(days=365)).date():
+                return {"fecha_hora": fecha.strftime("%d/%m/%Y 00:00")}
+        if valor.casefold() in {"hoy", "mañana", "manana"}:
+            fecha = ahora + timedelta(days=valor.casefold() != "hoy")
+            return {"fecha_hora": fecha.strftime("%d/%m/%Y 00:00")}
+        try:
+            fecha = datetime.strptime(valor, "%d/%m/%Y %H:%M")
+        except ValueError:
+            dispatcher.utter_message(text="Indíqueme un día como 12/12/2026, o una fecha y hora como 12/12/2026 10:00.")
+            return {"fecha_hora": None}
+        if fecha <= ahora or fecha > ahora + timedelta(days=365):
+            dispatcher.utter_message(text="Elija una fecha futura dentro de los próximos 12 meses.")
+            return {"fecha_hora": None}
+        return {"fecha_hora": fecha.strftime("%d/%m/%Y %H:%M")}
 
 
 class ActionRevisarReserva(Action):
@@ -500,19 +549,81 @@ class ActionConsultarDisponibilidad(Action):
 
     def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: dict) -> list[EventType]:
         try:
-            fecha_hora = datetime.strptime(str(tracker.get_slot("fecha_hora") or ""), "%d/%m/%Y %H:%M")
+            valor_fecha = str(tracker.get_slot("fecha_hora") or "").strip()
+            if valor_fecha == "esta semana":
+                ahora = datetime.now(ZoneInfo("America/Guayaquil"))
+                opciones = []
+                for desplazamiento in range(7 - ahora.weekday()):
+                    dia = (ahora + timedelta(days=desplazamiento)).replace(tzinfo=None)
+                    bloques_dia = _consultar_bloques(str(tracker.get_slot("tratamiento") or ""), str(tracker.get_slot("especialista") or ""), dia)
+                    opciones.extend(f"{dia:%d/%m} {datetime.fromisoformat(b['inicio']):%H:%M}" for b in bloques_dia[:2])
+                    if len(opciones) >= 6:
+                        break
+                dispatcher.utter_message(text=f"Esta semana encuentro estos horarios: {', '.join(opciones[:6])}. ¿Cuál prefiere?" if opciones else "No encuentro horarios libres esta semana. ¿Desea consultar otra fecha?")
+                return []
+            fecha_hora = datetime.strptime(valor_fecha, "%d/%m/%Y %H:%M")
             bloques = _consultar_bloques(str(tracker.get_slot("tratamiento") or ""), str(tracker.get_slot("especialista") or ""), fecha_hora)
             hora_pedida = fecha_hora.strftime("%H:%M")
             horas = sorted({datetime.fromisoformat(b["inicio"]).strftime("%H:%M") for b in bloques})
             coincidencias = [b for b in bloques if datetime.fromisoformat(b["inicio"]).strftime("%H:%M") == hora_pedida]
-            if coincidencias:
+            if hora_pedida == "00:00":
+                opciones = ", ".join(horas[:6])
+                dispatcher.utter_message(text=f"Para el {fecha_hora:%d/%m/%Y}, los primeros horarios libres son: {opciones}. ¿Cuál prefiere?" if opciones else "No hay horarios libres para ese día. ¿Desea consultar otra fecha?")
+            elif coincidencias:
                 nombres = ", ".join(dict.fromkeys(b["especialista"] for b in coincidencias[:3]))
-                dispatcher.utter_message(text=f"Ese horario aparece disponible en la agenda de {nombres}. Si deseas, puedo enviar una solicitud; la clínica debe confirmarla.")
+                dispatcher.utter_message(text=f"El {fecha_hora:%d/%m/%Y} a las {hora_pedida} aparece libre con {nombres}. ¿Desea solicitar la cita? Recepción debe confirmarla.")
             else:
                 opciones = ", ".join(horas[:6])
-                dispatcher.utter_message(text=f"Ese horario no aparece disponible. Horas que puedes consultar para esa fecha: {opciones or 'no hay bloques registrados'}. La reserva debe confirmarla la clínica.")
-        except (ValueError, RuntimeError, KeyError, TypeError, requests.RequestException):
-            dispatcher.utter_message(text="No pude comprobar la agenda. Inténtalo más tarde o pide atención a recepción.")
+                dispatcher.utter_message(text=f"Ese horario está ocupado. Opciones para el {fecha_hora:%d/%m/%Y}: {opciones}. ¿Desea una de ellas?" if opciones else "No hay horarios libres para esa fecha. ¿Desea consultar otro día?")
+        except ValueError as exc:
+            logger.info("disponibilidad_datos_invalidos: %s", exc)
+            dispatcher.utter_message(text=f"{exc} ¿Puede indicarme el dato correcto?")
+        except (RuntimeError, KeyError, TypeError, requests.RequestException):
+            logger.exception("disponibilidad_consulta_fallida")
+            dispatcher.utter_message(text="La agenda no está respondiendo ahora. Recepción puede verificar el horario por este canal.")
+        return []
+
+
+class ActionOrientarSintomas(Action):
+    """Orienta hacia una valoración del catálogo sin hacer diagnóstico."""
+
+    def name(self) -> str:
+        return "action_orientar_sintomas"
+
+    def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: dict) -> list[EventType]:
+        texto = _normalizar((tracker.latest_message or {}).get("text", ""))
+        if any(frase in texto for frase in ("no puedo respirar", "dificultad para respirar", "dificultad para tragar", "sangrado abundante", "no para de sangrar")):
+            dispatcher.utter_message(text="Esto necesita atención inmediata. Acuda a urgencias o llame al ECU 911; no espere una cita por chat.")
+            return []
+        if any(frase in texto for frase in ("fiebre", "cara hinchada", "rostro hinchado", "golpe", "se me salio un diente")):
+            dispatcher.utter_message(text="Lo que describe requiere valoración odontológica urgente. Contacte a recepción para el espacio más cercano; si empeora, acuda a urgencias.")
+            return []
+        rutas = (
+            (("muela del juicio", "cordal"), "Muelas del juicio", "Cirugía maxilofacial"),
+            (("sarro", "dientes sucios", "encías sangran", "encias sangran"), "Limpieza dental", "Odontología general"),
+            (("se me cayo una calza", "se me cayó una calza", "calza rota"), "Calzas", "Odontopediatría"),
+            (("me falta un diente", "me falta una pieza", "perdi una pieza"), "Implantes unitarios", "Implantología"),
+            (("dientes chuecos", "dientes torcidos", "dientes desalineados"), "Brackets convencionales", "Ortodoncia"),
+            (("amarillos", "manchados"), "Blanqueamiento dental", "Rehabilitación oral"),
+            (("dolor", "duele", "sensibilidad", "inflamada", "inflamadas"), "Diagnóstico general", "Odontología general"),
+        )
+        for expresiones, procedimiento, area in rutas:
+            if any(expresion in texto for expresion in expresiones):
+                dispatcher.utter_message(text=f"Para lo que describe, podemos consultar una valoración relacionada con {procedimiento} ({area}). El odontólogo decidirá el tratamiento indicado. ¿Desea solicitar una cita?")
+                return []
+        dispatcher.utter_message(text="Gracias por explicarme. Para orientarle mejor, ¿la molestia es dolor, sangrado, una pieza rota o una consulta estética?")
+        return []
+
+
+class ActionDisponibilidadDuranteReserva(Action):
+    def name(self) -> str:
+        return "action_disponibilidad_durante_reserva"
+
+    def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: dict) -> list[EventType]:
+        if not tracker.get_slot("especialista"):
+            dispatcher.utter_message(text="Puedo revisar los espacios libres después de elegir un profesional. También puede escribir «cualquiera».")
+        else:
+            dispatcher.utter_message(text="Ya tengo el profesional. Para revisar espacios libres, indique una fecha; luego elegiremos una hora para la solicitud.")
         return []
 
 

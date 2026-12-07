@@ -1,0 +1,50 @@
+[
+  {
+    "text": "me duele una muea desde anoche",
+    "intent": "describir_sintomas",
+    "intent_prediction": {
+      "name": "reportar_dolor",
+      "confidence": 0.8721798062324524
+    }
+  },
+  {
+    "text": "me falta una pieza y quiero saber qué opciones hay",
+    "intent": "describir_sintomas",
+    "intent_prediction": {
+      "name": "consultar_tratamientos",
+      "confidence": 0.664345920085907
+    }
+  },
+  {
+    "text": "buenas, me agenda una valoración dental",
+    "intent": "reservar_cita",
+    "intent_prediction": {
+      "name": "saludo",
+      "confidence": 0.5893247723579407
+    }
+  },
+  {
+    "text": "hola usted es un robot o una persona",
+    "intent": "preguntar_si_es_bot",
+    "intent_prediction": {
+      "name": "solicitar_asesor_humano",
+      "confidence": 0.9865995645523071
+    }
+  },
+  {
+    "text": "esto lo responde alguien de recepción",
+    "intent": "preguntar_si_es_bot",
+    "intent_prediction": {
+      "name": "solicitar_asesor_humano",
+      "confidence": 0.7867271900177002
+    }
+  },
+  {
+    "text": "cómo funciona una radiografía panorámica",
+    "intent": "explicar_tratamiento",
+    "intent_prediction": {
+      "name": "consultar_clinica",
+      "confidence": 0.9923986792564392
+    }
+  }
+]

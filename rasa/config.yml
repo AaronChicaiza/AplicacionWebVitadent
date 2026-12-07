@@ -8,10 +8,11 @@ pipeline:
 - name: CountVectorsFeaturizer
 - name: CountVectorsFeaturizer
   analyzer: char_wb
-  min_ngram: 1
-  max_ngram: 4
+  min_ngram: 2
+  max_ngram: 5
 - name: DIETClassifier
-  epochs: 100
+  epochs: 150
+  constrain_similarities: true
   entity_recognition: true
 - name: EntitySynonymMapper
 - name: FallbackClassifier
@@ -22,6 +23,6 @@ policies:
 - name: MemoizationPolicy
 - name: RulePolicy
 - name: TEDPolicy
-  max_history: 5
+  max_history: 8
   epochs: 100
 assistant_id: 20261126-234240-joint-cuckoo

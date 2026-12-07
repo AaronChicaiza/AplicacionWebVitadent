@@ -1,0 +1,68 @@
+version: "3.1"
+nlu:
+  - intent: describir_sintomas
+    examples: |
+      - ola se me rompio un diente comiendo
+      - tengo las encias q sangran al cepillarme
+      - me duele una muea desde anoche
+      - mi hijo tiene manchas cafés en los dientes
+      - me falta una pieza y quiero saber qué opciones hay
+      - al tomar algo frío me molesta una muela
+  - intent: emergencia
+    examples: |
+      - la cara se me hinchó mucho y tengo fiebre
+      - no puedo tragar por la hinchazón de la boca
+      - me golpeé y perdí un diente hoy
+  - intent: reservar_cita
+    examples: |
+      - kiero sacar un turno para la otra semana
+      - buenas, me agenda una valoración dental
+  - intent: consultar_disponibilidad
+    examples: |
+      - q hora libre tiene la doctora para sellantes
+      - hay algun espacio para limpieza este sábado
+      - tiene cupo Verónica el próximo lunes
+  - intent: reprogramar_cita
+    examples: |
+      - no puedo ir el jueves, puedo mover mi turno
+  - intent: cancelar_cita
+    examples: |
+      - quiero anular el turno que tenía mañana
+  - intent: consultar_clinica
+    examples: |
+      - ond queda la clínica en Pujilí
+      - cómo llego a VitaDent desde el centro
+  - intent: consultar_horarios_clinica
+    examples: |
+      - hasta q hora atienden los sábados
+  - intent: consultar_precios
+    examples: |
+      - q valor tiene una limpieza
+  - intent: preguntar_si_es_bot
+    examples: |
+      - hola usted es un robot o una persona
+      - esto lo responde alguien de recepción
+  - intent: explicar_tratamiento
+    examples: |
+      - cómo funciona una radiografía panorámica
+  - intent: consultar_especialistas
+    examples: |
+      - quienes son los doctores que atienden hoy
+  - intent: reclamo
+    examples: |
+      - nadie me contestó y estoy molesto
+  - intent: mensaje_fuera_de_alcance
+    examples: |
+      - recomiendame una pelicula para esta noche
+  - intent: afirmar
+    examples: |
+      - si claro de una
+  - intent: negar
+    examples: |
+      - nop gracias mejor no
+  - intent: agradecer
+    examples: |
+      - grax por la ayuda
+  - intent: despedida
+    examples: |
+      - listo chao hasta luego

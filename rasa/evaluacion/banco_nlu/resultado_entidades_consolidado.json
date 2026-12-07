@@ -1,0 +1,56 @@
+{
+  "codigo_cita": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1-score": 0.0,
+    "support": 1,
+    "confused_with": {}
+  },
+  "nombre": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 4,
+    "confused_with": {}
+  },
+  "tratamiento": {
+    "precision": 1.0,
+    "recall": 0.9655172413793104,
+    "f1-score": 0.9824561403508771,
+    "support": 116,
+    "confused_with": {}
+  },
+  "area": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 5,
+    "confused_with": {}
+  },
+  "especialista": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1-score": 1.0,
+    "support": 36,
+    "confused_with": {}
+  },
+  "micro avg": {
+    "precision": 1.0,
+    "recall": 0.9691358024691358,
+    "f1-score": 0.9843260188087775,
+    "support": 162
+  },
+  "macro avg": {
+    "precision": 0.8,
+    "recall": 0.7931034482758621,
+    "f1-score": 0.7964912280701755,
+    "support": 162
+  },
+  "weighted avg": {
+    "precision": 0.9938271604938271,
+    "recall": 0.9691358024691358,
+    "f1-score": 0.9812648906216158,
+    "support": 162
+  },
+  "accuracy": 0.9957591178965225
+}

@@ -53,3 +53,25 @@ stories:
           veronica
         intent: informar_especialista
       - action: action_consultar_catalogo
+
+  - story: Síntoma cotidiano solicita valoración
+    steps:
+      - user: |
+          se me cayó una calza
+        intent: describir_sintomas
+      - action: action_orientar_sintomas
+
+  - story: Pregunta si responde una persona
+    steps:
+      - user: |
+          estoy hablando con un robot
+        intent: preguntar_si_es_bot
+      - action: utter_soy_bot
+
+  - story: Pregunta de disponibilidad informal
+    steps:
+      - user: |
+          qué hora libre tiene la doctora
+        intent: consultar_disponibilidad
+      - action: disponibilidad_form
+      - active_loop: disponibilidad_form

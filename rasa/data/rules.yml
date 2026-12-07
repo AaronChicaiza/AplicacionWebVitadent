@@ -40,7 +40,17 @@ rules:
   - rule: Orientar por dolor sin diagnosticar
     steps:
       - intent: reportar_dolor
-      - action: utter_reportar_dolor
+      - action: action_orientar_sintomas
+
+  - rule: Orientar por síntomas sin diagnosticar
+    steps:
+      - intent: describir_sintomas
+      - action: action_orientar_sintomas
+
+  - rule: Explicar que es un asistente virtual
+    steps:
+      - intent: preguntar_si_es_bot
+      - action: utter_soy_bot
 
   - rule: Priorizar una emergencia
     steps:
@@ -257,6 +267,14 @@ rules:
       - action: utter_horarios_clinica
       - action: reserva_form
 
+  - rule: Preguntar por espacios libres durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: consultar_disponibilidad
+      - action: action_disponibilidad_durante_reserva
+      - action: reserva_form
+
   - rule: Consultar ubicación durante reserva
     condition:
       - active_loop: reserva_form
@@ -338,7 +356,23 @@ rules:
       - active_loop: reserva_form
     steps:
       - intent: reportar_dolor
-      - action: utter_reportar_dolor
+      - action: action_orientar_sintomas
+      - action: reserva_form
+
+  - rule: Orientar síntomas durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: describir_sintomas
+      - action: action_orientar_sintomas
+      - action: reserva_form
+
+  - rule: Aclarar identidad del bot durante reserva
+    condition:
+      - active_loop: reserva_form
+    steps:
+      - intent: preguntar_si_es_bot
+      - action: utter_soy_bot
       - action: reserva_form
 
   - rule: Proteger privacidad durante reserva

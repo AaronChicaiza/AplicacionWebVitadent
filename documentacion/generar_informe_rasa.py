@@ -116,9 +116,13 @@ def codigo(lineas: list[str]) -> Paragraph:
 
 def estadisticas() -> dict:
     base = ROOT / "rasa" / "evaluacion" / "banco_nlu"
-    anterior = json.loads((base / "resultado_base_modelo_actual.json").read_text(encoding="utf-8"))
-    actual = json.loads((base / "resultado_integrado_modelo_actual.json").read_text(encoding="utf-8"))
-    entidades = json.loads((base / "resultado_entidades_modelo_actual.json").read_text(encoding="utf-8"))
+    anterior = json.loads((base / "resultado_integrado_modelo_actual.json").read_text(encoding="utf-8"))
+    reporte_nuevo = base / "resultado_consolidado_modelo_actual.json"
+    actual = json.loads((reporte_nuevo if reporte_nuevo.exists() else base / "resultado_integrado_modelo_actual.json").read_text(encoding="utf-8"))
+    reporte_entidades = base / "resultado_entidades_consolidado.json"
+    entidades = json.loads((reporte_entidades if reporte_entidades.exists() else base / "resultado_entidades_modelo_actual.json").read_text(encoding="utf-8"))
+    dificiles = json.loads((base / "resultado_dificiles_30.json").read_text(encoding="utf-8"))
+    historias = json.loads((base / "resultado_historias_consolidadas.json").read_text(encoding="utf-8"))
     counts = {}
     for archivo in (ROOT / "rasa" / "data").glob("*.yml"):
         for bloque in yaml.safe_load(archivo.read_text(encoding="utf-8")).get("nlu", []):
@@ -132,6 +136,9 @@ def estadisticas() -> dict:
         "actual_acc": actual["accuracy"],
         "actual_f1": actual["macro avg"]["f1-score"],
         "entidades_f1_micro": entidades["micro avg"]["f1-score"],
+        "dificiles_acc": dificiles["accuracy"],
+        "historias": historias["conversation_accuracy"],
+        "acciones_core": historias["macro avg"]["support"],
         "intenciones": len(counts),
         "ejemplos": sum(counts.values()),
         "informar_especialista": counts.get("informar_especialista", 0),
@@ -157,7 +164,7 @@ def marco(canvas, doc):
     canvas.line(20 * mm, 16 * mm, ancho - 20 * mm, 16 * mm)
     canvas.setFont("Arial", 8)
     canvas.setFillColor(GRIS)
-    canvas.drawString(20 * mm, 11 * mm, "Documento técnico del proyecto - 4 de diciembre de 2026")
+    canvas.drawString(20 * mm, 11 * mm, "Documento técnico del proyecto - 7 de diciembre de 2026")
     canvas.drawRightString(ancho - 20 * mm, 11 * mm, f"Página {doc.page}")
     canvas.restoreState()
 
@@ -202,8 +209,8 @@ def generar() -> None:
 
     story += [h("3", "Datos de entrenamiento y preparación")]
     story += [p("Partimos del corpus operativo `rasa/data/nlu.yml`, que ya correspondía al dominio y las reglas activas. Se construyó un banco experimental de 938 frases en 32 etiquetas: 657 para entrenamiento y 281 para evaluación. Ese banco combina semillas y variantes sintéticas; por ello no se reemplazó el corpus operativo con sus etiquetas originales.")]
-    story += [p("El script `rasa/evaluacion/banco_nlu/integrar_modelo_actual.py` adaptó etiquetas al dominio vigente, retiró ejemplos duplicados o incompatibles y produjo `rasa/data/banco_integrado.yml` con 474 frases nuevas distribuidas en 28 intenciones existentes. Reservó 205 frases compatibles en `nlu_test_modelo_actual.yml` para evaluación sin coincidencias exactas con el entrenamiento.")]
-    story += [p(f"Actualmente los archivos `rasa/data/*.yml` contienen {s['ejemplos']} ejemplos etiquetados en {s['intenciones']} intenciones. La intención `informar_especialista` añade {s['informar_especialista']} ejemplos para nombres y variantes del equipo. La evaluación de 205 frases precede a esta intención y no mide por separado su rendimiento; se comprueba además con pruebas de conversación.")]
+    story += [p("Los bancos originales se conservaron en `rasa/evaluacion/banco_nlu/`. `rasa/evaluacion/consolidar_nlu.py` agrupa los ejemplos activos en un solo `rasa/data/nlu.yml`, con secciones de conversación, síntomas, citas e información. Los conjuntos reservados de 205 y 30 frases permanecen fuera de `rasa/data`, sin coincidencias exactas con el entrenamiento.")]
+    story += [p(f"El archivo activo contiene {s['ejemplos']} ejemplos en {s['intenciones']} intenciones; incluye especialistas, síntomas y errores de escritura controlados. Las pruebas NLU y de historias de diálogo miden funciones diferentes.")]
     story += [sub("Ejemplos de anotación y su función")]
     story += [tabla([
         ["Entrada de ejemplo", "Intención / entidad", "Uso"],
@@ -216,8 +223,8 @@ def generar() -> None:
     story += [p("Las frases anotadas son ejemplos para aprender patrones; las respuestas y los horarios reales se obtienen del dominio o de Django. Cambiar un horario o activar un especialista en el panel no requiere reentrenar el clasificador, pero añadir nuevas intenciones o vocabulario relevante sí puede requerirlo.")]
 
     story += [h("4", "Cómo se entrena Rasa")]
-    story += [p("`rasa/config.yml` declara idioma `es`. El tokenizador separa el texto; los featurizers aportan señales de palabras, caracteres y forma léxica; DIETClassifier aprende intenciones y entidades durante 100 épocas. `EntitySynonymMapper` unifica formas equivalentes y `FallbackClassifier` controla respuestas dudosas con umbral 0,55 y margen de ambigüedad 0,1.")]
-    story += [p("Para el diálogo, `MemoizationPolicy` reutiliza trayectorias conocidas, `RulePolicy` aplica reglas explícitas y `TEDPolicy` aprende secuencias de acciones con historia máxima de cinco turnos y 100 épocas. `rasa/domain.yml` define slots, formularios, respuestas y acciones; `rasa/data/rules.yml` determina cuándo pedir campos, informar, cancelar o derivar.")]
+    story += [p("`rasa/config.yml` declara idioma `es`. El tokenizador y los featurizers aportan señales de palabras, caracteres y forma léxica; DIETClassifier aprende intenciones y entidades durante 150 épocas, con n-gramas de caracteres de 2 a 5. `EntitySynonymMapper` unifica formas equivalentes y `FallbackClassifier` controla respuestas dudosas con umbral 0,55 y margen de ambigüedad 0,1.")]
+    story += [p("Para el diálogo, `MemoizationPolicy` reutiliza trayectorias conocidas, `RulePolicy` aplica reglas explícitas y `TEDPolicy` aprende secuencias de acciones con historia máxima de ocho turnos y 100 épocas. `rasa/domain.yml` define slots, formularios, respuestas y acciones; `rasa/data/rules.yml` determina cuándo pedir campos, informar, cancelar o derivar.")]
     story += [sub("Secuencia reproducible")]
     story += [codigo([
         "docker compose up -d --build",
@@ -235,6 +242,8 @@ def generar() -> None:
     story += [p("Rasa mantiene el estado del diálogo en Redis usando un identificador de remitente. El tracker registra la intención, las entidades, el formulario activo, el campo pendiente y los slots ya validados. La configuración actual del tracker incluye una expiración de 2.592.000 segundos (30 días); no representa memoria ilimitada.")]
     story += [p("En una reserva se solicitan nombre, identificación, tratamiento, especialista y fecha/hora. El bot puede responder preguntas informativas durante el formulario y después retomar el campo pendiente. `action_revisar_reserva` consulta disponibilidad y muestra un resumen. Solo cuando el usuario confirma, `action_confirmar_operacion` envía la solicitud a la API interna de Django.")]
     story += [p("Las acciones verifican nombres del catálogo activo, formato de fecha e identificación ecuatoriana. Una coincidencia de especialista debe contener palabras completas y ser única: `si` ya no puede confundirse con `Daysi`. El adaptador contextual consulta el equipo activo cuando el formulario espera un especialista y transforma un alias único, por ejemplo `veronica`, en una entidad explícita para Rasa. Las preguntas ajenas al campo siguen su ruta normal.")]
+    story += [p("El formulario de disponibilidad acepta un día, una fecha con hora, `hoy`, `mañana`, `esta semana` o un día de la semana. Las respuestas distinguen hora libre, hora ocupada, fecha sin bloques y error de consulta. En la reserva, una pregunta por espacios libres conserva los datos reunidos y pide el dato pendiente.")]
+    story += [p("La orientación por síntomas usa expresiones del lenguaje cotidiano para proponer una valoración relacionada con un tratamiento del catálogo; no establece un diagnóstico ni asigna un procedimiento definitivo. Ante dificultad para respirar o tragar, sangrado abundante o señales de urgencia, deriva a atención inmediata o recepción según el caso.")]
     story += [p("Si Django rechaza una reserva, la acción limpia la operación y todos los slots de la solicitud. Así, una nueva petición de `cita` empieza desde el nombre y no repite el resumen previo. La salida fuera de un formulario también responde y limpia el estado.")]
 
     story += [h("6", "Identidad, persistencia y seguridad")]
@@ -244,13 +253,13 @@ def generar() -> None:
 
     story += [h("7", "Evaluación observada y límites")]
     story += [tabla([
-        ["Medida", "Modelo anterior", "Modelo integrado actual"],
+        ["Medida", "Modelo integrado anterior", "Modelo consolidado actual"],
         ["Frases reservadas", "205", "205"],
         ["Exactitud de intención", f"{100*s['base_acc']:.1f} %", f"{100*s['actual_acc']:.1f} %"],
         ["F1 macro de intención", f"{s['base_f1']:.3f}", f"{s['actual_f1']:.3f}"],
     ], [76 * mm, 47 * mm, 47 * mm])]
-    story += [p(f"En las 162 entidades anotadas del mismo conjunto, el reporte de DIETClassifier arroja F1 micro {s['entidades_f1_micro']:.3f}; este promedio no describe el rendimiento de cada tipo de entidad. Las pruebas de Core pasaron 6 de 6 historias y 18 de 18 acciones previstas.")]
-    story += [p("Los reportes reproducibles están en `rasa/evaluacion/banco_nlu/resultado_*_modelo_actual.json`; los fallos clasificados se conservan en `errores_integrados.json`. La exactitud y el F1 proceden de frases reservadas del banco sintético, no de conversaciones reales. Hay clases con pocos ejemplos y frases de emergencia o privacidad que todavía se confunden. No puede afirmarse que el bot siempre identifique correctamente cada intención.")]
+    story += [p(f"En 30 mensajes difíciles separados, la exactitud de intención fue {100*s['dificiles_acc']:.1f} %. El reporte de entidades anotadas del conjunto de 205 frases arroja F1 micro {s['entidades_f1_micro']:.3f}; este promedio no describe el rendimiento de cada tipo de entidad. Core acertó {s['historias']['correct']} de {s['historias']['total']} historias y {s['acciones_core']} de {s['acciones_core']} acciones previstas. Las 10 pruebas unitarias de acciones pasaron.")]
+    story += [p("Los reportes reproducibles están en `rasa/evaluacion/banco_nlu/resultado_*_modelo_actual.json`; los errores del modelo nuevo se conservan en `errores_consolidado.json`. La exactitud y el F1 proceden de frases reservadas del banco sintético, no de conversaciones reales. Hay clases con pocos ejemplos y frases que todavía se confunden. No puede afirmarse que el bot siempre identifique correctamente cada intención.")]
     story += [p("Las verificaciones adicionales cubrieron datos y reglas de Rasa, historias de diálogo, pruebas unitarias de acciones, pruebas Django de identidad y canal, y conversaciones reales contra el servicio REST local. Estas pruebas comprueban flujos concretos; no sustituyen una evaluación prospectiva con pacientes ni pruebas del canal Meta en producción.")]
     story += [sub("Qué falta para una evaluación de tesis más sólida")]
     story += [item("Reunir mensajes reales consentidos, eliminar datos personales y anotar intención y entidades con criterios consistentes.")]
@@ -275,7 +284,7 @@ def generar() -> None:
         ["Ruta en el repositorio", "Contenido"],
         ["docker-compose.yml / rasa/Dockerfile", "Servicios, versiones, red y comandos de arranque"],
         ["rasa/config.yml / domain.yml", "Pipeline, políticas, slots, respuestas y acciones"],
-        ["rasa/data/nlu.yml / banco_integrado.yml", "Ejemplos NLU que entran al entrenamiento"],
+        ["rasa/data/nlu.yml", "Único archivo de ejemplos NLU activos, agrupado por tema"],
         ["rasa/data/rules.yml / tests/test_stories.yml", "Reglas y pruebas del diálogo"],
         ["rasa/actions/actions.py", "Validaciones y llamadas a la API de Django"],
         ["entrada_contextual.py / probar_bot.py", "Normalización contextual y cliente local"],
