@@ -18,6 +18,9 @@
 .week-appointment{position:absolute;left:4px;right:4px;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:0;overflow:hidden;padding:3px 6px;border-left:4px solid var(--specialist-accent);border-radius:4px;background:color-mix(in srgb,var(--specialist-accent) 18%,white);color:#203438;font-size:12px;line-height:14px}
 .week-appointment>strong{flex:none;font-size:11px;line-height:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .week-patient-name,.week-appointment small{display:block;flex:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.week-appointment a{color:inherit;text-decoration:none}
+.week-appointment a:hover,.week-appointment a:focus-visible{text-decoration:underline;text-underline-offset:2px}
+.week-appointment a:focus-visible{outline:2px solid #087d83;outline-offset:1px}
 .week-appointment small{color:#4b625e;font-size:11px;line-height:13px}
 .week-compact-line{display:none}
 .week-appointment--short{padding:0 4px;gap:0}
@@ -25,7 +28,7 @@
 .week-appointment--short small{font-size:10px;line-height:11px}
 .week-appointment--short .week-compact-line{display:flex;order:-1;flex:none;align-items:center;gap:4px;min-width:0;font-size:10px;line-height:11px;white-space:nowrap}
 .week-compact-line b{flex:none;font-size:10px;font-variant-numeric:tabular-nums}
-.week-compact-line span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.week-compact-line a{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .week-appointment-pending{border:1px dashed var(--specialist-accent);background:color-mix(in srgb,var(--specialist-accent) 11%,white)}
 .week-appointment:focus-visible{outline:2px solid #087d83;outline-offset:1px}
 @media(max-width:760px){.week-range{width:100%;margin:0}.week-agenda-scroll{max-height:70vh}}
