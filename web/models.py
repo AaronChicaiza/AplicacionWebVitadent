@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.core.validators import RegexValidator
 from django.db import models
+from django.utils import timezone
 from django.core.exceptions import ValidationError
 from uuid import uuid4
 from .validaciones import validar_identificacion_ecuador
@@ -161,6 +162,47 @@ class Cita(models.Model):
         if self.monto_total is None:
             return None
         return self.monto_total - (self.monto_ingreso or 0)
+
+
+class TarifaProcedimiento(models.Model):
+    nombre = models.CharField(max_length=100)
+    precio = models.DecimalField(max_digits=10, decimal_places=2)
+    activa = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["nombre", "precio"]
+        constraints = [models.UniqueConstraint(fields=["nombre", "precio"], name="tarifa_nombre_precio_unicos")]
+
+    def __str__(self):
+        return f"{self.nombre} · ${self.precio:.2f}"
+
+
+class ProcedimientoRealizado(models.Model):
+    cita = models.ForeignKey(Cita, on_delete=models.PROTECT, related_name="procedimientos_realizados")
+    tarifa = models.ForeignKey(TarifaProcedimiento, on_delete=models.PROTECT)
+    especialista = models.ForeignKey(Especialista, on_delete=models.PROTECT)
+    nombre = models.CharField(max_length=100)
+    precio_unitario = models.DecimalField(max_digits=10, decimal_places=2)
+    cantidad = models.PositiveSmallIntegerField()
+    registrado_en = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["nombre", "precio_unitario"]
+        constraints = [models.UniqueConstraint(fields=["cita", "tarifa"], name="procedimiento_unico_por_cita_tarifa")]
+
+    @property
+    def subtotal(self):
+        return self.precio_unitario * self.cantidad
+
+
+class PagoCita(models.Model):
+    cita = models.ForeignKey(Cita, on_delete=models.PROTECT, related_name="pagos")
+    monto = models.DecimalField(max_digits=10, decimal_places=2)
+    registrado_en = models.DateTimeField(default=timezone.now)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+
+    class Meta:
+        ordering = ["-registrado_en"]
 
 
 class Conversacion(models.Model):

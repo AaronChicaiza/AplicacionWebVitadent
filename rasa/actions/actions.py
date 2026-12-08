@@ -301,15 +301,43 @@ class ActionRevisarReserva(Action):
         if not opciones:
             dispatcher.utter_message(text="Ese horario no aparece disponible en la agenda actual. Indica otra fecha y hora para volver a consultar.")
             return [SlotSet("esperando_confirmacion", False), SlotSet("fecha_hora", None), ActiveLoop("reserva_form")]
-        correo = str(tracker.get_slot("correo") or "No indicado")
-        sucursal = str(tracker.get_slot("sucursal") or "Única sucursal configurada")
-        resumen = (
-            f"Revisa tu solicitud: {nombre}; tratamiento {tratamiento}; profesional {especialista}; "
-            f"fecha y hora {fecha}; sucursal {sucursal}; correo {correo}. "
-            "Si todo está correcto, responde sí para enviar la solicitud a recepción."
-        )
-        dispatcher.utter_message(response="utter_preguntar_confirmacion", resumen_solicitud=resumen)
-        return [SlotSet("accion_pendiente", "reservar"), SlotSet("esperando_confirmacion", True)]
+        telefono = _telefono_whatsapp(tracker)
+        if not 7 <= len(telefono) <= 15:
+            dispatcher.utter_message(text="No pude verificar el número de esta conversación. Recepción puede ayudarte a agendar.")
+            return _limpiar_operacion()
+        payload = {
+            "nombre": nombre,
+            "identificacion": identificacion,
+            "telefono": telefono,
+            "correo": tracker.get_slot("correo") or "",
+            "tratamiento": tratamiento,
+            "especialista": "" if especialista.casefold() == "cualquiera" else especialista,
+            "fecha_hora": fecha_dt.isoformat() + "-05:00",
+            "sucursal": tracker.get_slot("sucursal") or "",
+        }
+        ultimo_mensaje = tracker.latest_message or {}
+        intento = ultimo_mensaje.get("message_id") or ultimo_mensaje.get("timestamp") or (tracker.events[-1].get("timestamp") if tracker.events else None) or len(tracker.events)
+        base_key = json.dumps({"sender": tracker.sender_id, "intento": intento, **payload}, sort_keys=True, ensure_ascii=False)
+        payload["idempotency_key"] = hashlib.sha256(base_key.encode("utf-8")).hexdigest()
+        if not os.environ.get("VITADENT_RASA_TOKEN"):
+            dispatcher.utter_message(text="No pude conectar de forma segura con la agenda. Intenta más tarde o habla con recepción.")
+            return _limpiar_operacion()
+        try:
+            response = requests.post(f"{_base()}/api/interna/solicitudes/", json=payload, headers=_headers(), timeout=(3, 8), allow_redirects=False)
+            resultado = response.json()
+        except (requests.RequestException, ValueError):
+            dispatcher.utter_message(text="No pude confirmar si la cita quedó registrada. Consulta a recepción antes de repetirla.")
+            return _limpiar_operacion()
+        if response.status_code not in {200, 201}:
+            _respuesta_error(dispatcher, response)
+            if response.status_code == 409 and "horario" in str(resultado.get("error", "")).casefold():
+                return _limpiar_operacion() + [SlotSet("fecha_hora", None), ActiveLoop("reserva_form")]
+            return _limpiar_operacion() + _limpiar_datos_reserva()
+        if resultado.get("estado") != "Confirmada":
+            dispatcher.utter_message(text=f"La cita {resultado.get('codigo', '')} figura como {resultado.get('estado', 'no confirmada')}. No creé otra; pide ayuda a recepción si deseas agendar de nuevo.")
+            return _limpiar_operacion() + _limpiar_datos_reserva()
+        dispatcher.utter_message(text=f"Tu cita quedó agendada para el {fecha}, con {resultado.get('especialista', especialista)}. Código: {resultado['codigo']}. Trae tu cédula a la consulta.")
+        return _limpiar_operacion() + _limpiar_datos_reserva()
 
 
 class ActionRevisarCancelacion(Action):
@@ -420,7 +448,7 @@ class ActionConfirmarOperacion(Action):
             return eventos + _limpiar_datos_reserva() if accion == "reservar" else eventos
 
         if accion == "reservar":
-            dispatcher.utter_message(text=f"Solicitud registrada con el código {resultado['codigo']}. Todavía no es una cita confirmada; recepción verificará la disponibilidad y te responderá por WhatsApp.")
+            dispatcher.utter_message(text=f"Tu cita quedó agendada. Código: {resultado['codigo']}. Trae tu cédula a la consulta.")
         elif accion == "cancelar":
             dispatcher.utter_message(text=f"La cita {resultado['codigo']} quedó cancelada.")
         else:

@@ -9,7 +9,7 @@ from django.contrib.auth import get_user_model
 from django.db.models import Case, IntegerField, Q, Value, When
 
 from .datos_demo import ORDEN_AREAS_TRATAMIENTO, ORDEN_PARES_TRATAMIENTO
-from .models import Especialista, HorarioAtencion, Paciente, Sucursal, Tratamiento, Cita
+from .models import Especialista, HorarioAtencion, Paciente, Sucursal, Tratamiento, Cita, TarifaProcedimiento
 
 
 class EspecialistaGestionForm(forms.ModelForm):
@@ -63,6 +63,23 @@ class TratamientoGestionForm(forms.ModelForm):
         area_actual = getattr(self.instance, "area", "")
         if area_actual and area_actual not in ORDEN_AREAS_TRATAMIENTO:
             self.fields["area"].choices = [*self.fields["area"].choices, (area_actual, f"{area_actual} (inactiva)")]
+
+
+class TarifaGestionForm(forms.ModelForm):
+    class Meta:
+        model = TarifaProcedimiento
+        fields = ("nombre", "precio", "activa")
+        labels = {"nombre": "Procedimiento realizado", "precio": "Precio unitario (USD)", "activa": "Precio disponible"}
+        widgets = {
+            "nombre": forms.TextInput(attrs={"maxlength": 100}),
+            "precio": forms.NumberInput(attrs={"min": "0.01", "step": "0.01"}),
+        }
+
+    def clean_precio(self):
+        precio = self.cleaned_data["precio"]
+        if precio <= 0:
+            raise forms.ValidationError("El precio debe ser mayor que cero.")
+        return precio
 
 
 class PacienteGestionForm(forms.ModelForm):
@@ -139,24 +156,16 @@ class CitaGestionForm(forms.ModelForm):
 
     class Meta:
         model = Cita
-        fields = ("paciente", "tratamiento", "especialista", "sucursal", "fecha_hora_solicitada", "comentario", "monto_total", "monto_ingreso")
+        fields = ("paciente", "tratamiento", "especialista", "sucursal", "fecha_hora_solicitada", "comentario")
         labels = {
             "paciente": "Paciente",
             "tratamiento": "Tratamiento",
             "especialista": "Especialista",
             "sucursal": "Sucursal",
             "comentario": "Nota de la cita",
-            "monto_total": "Total acordado (USD)",
-            "monto_ingreso": "Pagado hasta ahora (USD)",
         }
         widgets = {
             "comentario": forms.Textarea(attrs={"rows": 3, "maxlength": 1000}),
-            "monto_total": forms.NumberInput(attrs={"min": 0, "step": "0.01", "placeholder": "0.00"}),
-            "monto_ingreso": forms.NumberInput(attrs={"min": 0, "step": "0.01", "placeholder": "0.00"}),
-        }
-        help_texts = {
-            "monto_total": "Importe acordado para esta cita. Déjalo vacío si aún no se conoce.",
-            "monto_ingreso": "Suma efectivamente recibida. El saldo se calcula automáticamente.",
         }
 
     def __init__(self, *args, **kwargs):
@@ -176,14 +185,4 @@ class CitaGestionForm(forms.ModelForm):
             fecha_cambio = not self.instance.pk or fecha.replace(second=0, microsecond=0) != self.instance.fecha_hora_solicitada.replace(second=0, microsecond=0)
             if fecha <= timezone.now() and fecha_cambio and self.instance.estado != Cita.Estado.ATENDIDA:
                 self.add_error("fecha_hora_solicitada", "Selecciona una fecha futura.")
-        total = datos.get("monto_total")
-        pagado = datos.get("monto_ingreso")
-        if total is not None and total < 0:
-            self.add_error("monto_total", "El total no puede ser negativo.")
-        if pagado is not None and pagado < 0:
-            self.add_error("monto_ingreso", "Lo pagado no puede ser negativo.")
-        if pagado is not None and total is None:
-            self.add_error("monto_total", "Indica el total acordado para calcular el saldo.")
-        elif total is not None and pagado is not None and pagado > total:
-            self.add_error("monto_ingreso", "Lo pagado no puede superar el total acordado.")
         return datos

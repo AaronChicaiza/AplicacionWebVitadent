@@ -27,7 +27,7 @@ from django.db.models.functions import TruncDate, TruncMonth, TruncWeek
 from django.utils import timezone
 
 from .datos_demo import ESPECIALISTAS, GRUPOS_TRATAMIENTOS, DESCRIPCIONES_PROCEDIMIENTOS, PROPOSITOS_PROCEDIMIENTOS, FUENTES_AREAS, ordenar_catalogo_tratamientos
-from .models import AccesoPersonal, Cita, CitaEvento, Conversacion, Especialista, EventoAuditoria, HorarioAtencion, MensajeConversacion, Paciente, Sucursal, Tratamiento
+from .models import AccesoPersonal, Cita, CitaEvento, Conversacion, Especialista, EventoAuditoria, HorarioAtencion, MensajeConversacion, Paciente, PagoCita, ProcedimientoRealizado, Sucursal, TarifaProcedimiento, Tratamiento
 from .agenda import bloque_disponible, bloques_disponibles
 from .politicas_citas import puede_cambiarse_por_bot
 from .serializers import OperacionCitaWhatsAppSerializer, SolicitudWhatsAppSerializer
@@ -39,6 +39,7 @@ from .forms_gestion import (
     HorarioGestionForm,
     PacienteGestionForm,
     SucursalGestionForm,
+    TarifaGestionForm,
     TratamientoGestionForm,
 )
 
@@ -143,10 +144,17 @@ def api_interna_crear_solicitud(request):
     if not formulario.is_valid():
         return JsonResponse({"error": "Los datos no pasaron la validación.", "detalles": formulario.errors}, status=400)
     valores = formulario.validated_data
+    def respuesta_repetida(cita):
+        if (cita.paciente.identificacion != valores["identificacion"]
+                or cita.tratamiento_id != valores["tratamiento_obj"].pk
+                or cita.fecha_hora_solicitada != valores["fecha_hora"]
+                or not misma_identidad_paciente(cita.paciente, valores["nombre"], valores["telefono"])):
+            return JsonResponse({"error": "La clave de operación ya corresponde a otra cita."}, status=409)
+        return JsonResponse({"codigo": cita.codigo, "estado": cita.get_estado_display(), "especialista": cita.especialista.nombre_completo if cita.especialista else "Por asignar"}, status=200)
     with transaction.atomic():
-        existente = Cita.objects.filter(idempotency_key=valores["idempotency_key"]).first()
+        existente = Cita.objects.select_related("paciente", "especialista").filter(idempotency_key=valores["idempotency_key"]).first()
         if existente:
-            return JsonResponse({"codigo": existente.codigo, "estado": existente.get_estado_display()}, status=200)
+            return respuesta_repetida(existente)
 
         especialista_solicitado = valores.get("especialista_obj")
         if especialista_solicitado:
@@ -154,6 +162,9 @@ def api_interna_crear_solicitud(request):
         else:
             # Bloquear los perfiles activos serializa solicitudes simultáneas "con cualquiera".
             candidatos = list(Especialista.objects.select_for_update().filter(activo=True).order_by("pk"))
+        existente = Cita.objects.select_related("paciente", "especialista").filter(idempotency_key=valores["idempotency_key"]).first()
+        if existente:
+            return respuesta_repetida(existente)
         duracion = valores["tratamiento_obj"].duracion_minutos or 30
         especialista_asignado = next((
             candidato for candidato in candidatos
@@ -178,12 +189,13 @@ def api_interna_crear_solicitud(request):
                 "tratamiento": valores["tratamiento_obj"],
                 "sucursal": valores.get("sucursal_obj"),
                 "fecha_hora_solicitada": valores["fecha_hora"],
+                "estado": Cita.Estado.CONFIRMADA,
             },
         )
         if creada:
-            CitaEvento.objects.create(cita=cita, accion=CitaEvento.Accion.SOLICITADA, motivo="Solicitud recibida por WhatsApp")
-            EventoAuditoria.objects.create(accion="solicitud_whatsapp_creada", tipo_objeto="Cita", identificador_objeto=str(cita.pk), detalles={"canal": "whatsapp"})
-    return JsonResponse({"codigo": cita.codigo, "estado": cita.get_estado_display()}, status=201 if creada else 200)
+            CitaEvento.objects.create(cita=cita, accion=CitaEvento.Accion.CONFIRMADA, motivo="Agendada automáticamente por el asistente")
+            EventoAuditoria.objects.create(accion="cita_asistente_confirmada", tipo_objeto="Cita", identificador_objeto=str(cita.pk), detalles={"canal": "whatsapp"})
+    return JsonResponse({"codigo": cita.codigo, "estado": cita.get_estado_display(), "especialista": especialista_asignado.nombre_completo}, status=201 if creada else 200)
 
 
 @csrf_exempt
@@ -502,16 +514,12 @@ def _renderizar_dashboard(request, perfil):
     hoy = timezone.localdate()
     inicio_semana = hoy - timedelta(days=hoy.weekday())
     inicio_mes = hoy.replace(day=1)
-    ingresos = Cita.objects.filter(
-        estado=Cita.Estado.ATENDIDA,
-        atendida_en__isnull=False,
-        monto_ingreso__isnull=False,
-    )
+    ingresos = PagoCita.objects.filter(cita__estado=Cita.Estado.ATENDIDA)
 
     def datos_por_periodo(truncador, desde, hasta):
-        filas = ingresos.filter(atendida_en__date__gte=desde, atendida_en__date__lte=hasta).annotate(
-            periodo=truncador("atendida_en", tzinfo=timezone.get_current_timezone())
-        ).values("periodo").annotate(total=Sum("monto_ingreso"))
+        filas = ingresos.filter(registrado_en__date__gte=desde, registrado_en__date__lte=hasta).annotate(
+            periodo=truncador("registrado_en", tzinfo=timezone.get_current_timezone())
+        ).values("periodo").annotate(total=Sum("monto"))
         datos = {}
         for fila in filas:
             periodo = fila["periodo"]
@@ -555,13 +563,16 @@ def _renderizar_dashboard(request, perfil):
     barras_semanales = barras(semanas, ingresos_semana)
     barras_mensuales = barras(meses, ingresos_mes)
 
-    atenciones = list(Cita.objects.filter(estado=Cita.Estado.ATENDIDA).values(
-        "tratamiento__nombre"
-    ).annotate(total=Count("pk")).order_by("-total", "tratamiento__nombre"))
+    citas_pagadas = Cita.objects.filter(estado=Cita.Estado.ATENDIDA, pagos__isnull=False).values("pk").distinct()
+    conteos = dict(ProcedimientoRealizado.objects.filter(cita__in=citas_pagadas).values("nombre").annotate(total=Sum("cantidad")).values_list("nombre", "total"))
+    # Los cobros anteriores al detalle por procedimientos conservan su conteo histórico.
+    for fila in Cita.objects.filter(pk__in=citas_pagadas, procedimientos_realizados__isnull=True).values("tratamiento__nombre").annotate(total=Count("pk", distinct=True)):
+        conteos[fila["tratamiento__nombre"]] = conteos.get(fila["tratamiento__nombre"], 0) + fila["total"]
+    atenciones = [{"nombre": nombre, "total": cantidad} for nombre, cantidad in sorted(conteos.items(), key=lambda item: (-item[1], item[0]))]
     colores = ["#77D1E9", "#DCF73A", "#4475A9", "#303030"]
     if len(atenciones) > 4:
         atenciones = atenciones[:3] + [{
-            "tratamiento__nombre": "Otros",
+            "nombre": "Otros",
             "total": sum(item["total"] for item in atenciones[3:]),
         }]
     total_atenciones = sum(item["total"] for item in atenciones)
@@ -585,7 +596,7 @@ def _renderizar_dashboard(request, perfil):
             arco_largo = 1 if barrido > 50 else 0
             ruta_svg = f"M 100 100 L {x_inicio:.2f} {y_inicio:.2f} A 96 96 0 {arco_largo} 1 {x_fin:.2f} {y_fin:.2f} Z"
         porciones.append({
-            "nombre": item["tratamiento__nombre"],
+            "nombre": item["nombre"],
             "cantidad": item["total"],
             "porcentaje": round(porcentaje, 1),
             "color": colores[indice % len(colores)],
@@ -614,10 +625,10 @@ def _renderizar_dashboard(request, perfil):
                 {"titulo": "Semanal", "barras": barras_semanales, "periodo": "Últimas 8 semanas"},
                 {"titulo": "Mensual", "barras": barras_mensuales, "periodo": "Últimos 6 meses"},
             ],
-            ingreso_hoy=ingresos.filter(atendida_en__date=hoy).aggregate(total=Sum("monto_ingreso"))["total"] or Decimal("0"),
-            ingreso_semana=ingresos.filter(atendida_en__date__gte=inicio_semana, atendida_en__date__lte=hoy).aggregate(total=Sum("monto_ingreso"))["total"] or Decimal("0"),
-            ingreso_mes=ingresos.filter(atendida_en__date__gte=inicio_mes, atendida_en__date__lte=hoy).aggregate(total=Sum("monto_ingreso"))["total"] or Decimal("0"),
-            ingresos_registrados=ingresos.filter(monto_ingreso__gt=0).count(),
+            ingreso_hoy=ingresos.filter(registrado_en__date=hoy).aggregate(total=Sum("monto"))["total"] or Decimal("0"),
+            ingreso_semana=ingresos.filter(registrado_en__date__gte=inicio_semana, registrado_en__date__lte=hoy).aggregate(total=Sum("monto"))["total"] or Decimal("0"),
+            ingreso_mes=ingresos.filter(registrado_en__date__gte=inicio_mes, registrado_en__date__lte=hoy).aggregate(total=Sum("monto"))["total"] or Decimal("0"),
+            ingresos_registrados=ingresos.count(),
             atenciones_realizadas=total_atenciones,
             tratamientos_mas_realizados=porciones,
         ),
@@ -695,7 +706,7 @@ def gestion_citas(request):
                     cambios.discard("fecha_hora_solicitada")
                 campos_agenda = {"paciente", "tratamiento", "especialista", "sucursal", "fecha_hora_solicitada"}
                 if cita_existente and cita_existente.estado == Cita.Estado.ATENDIDA and cambios & campos_agenda:
-                    messages.error(request, "En una cita atendida solo se pueden modificar la nota y los importes.")
+                    messages.error(request, "En una cita atendida solo se puede modificar la nota.")
                     return redirect("gestion_citas")
                 cita = form.save(commit=False)
                 if "fecha_hora_solicitada" not in cambios and fecha_previa:
@@ -727,7 +738,7 @@ def gestion_citas(request):
                         )
                         mensaje = f"Se actualizaron los datos de la cita {cita.codigo}."
                     else:
-                        mensaje = f"Se actualizaron la nota y los importes de la cita {cita.codigo}."
+                        mensaje = f"Se actualizó la nota de la cita {cita.codigo}."
                     _auditar_gestion(request, "crear_cita" if cita_previa is None else "editar_cita", cita)
                 messages.success(request, mensaje)
             else:
@@ -743,6 +754,9 @@ def gestion_citas(request):
                 else:
                     codigo = cita.codigo
                     identificador = cita.pk
+                    if cita.procedimientos_realizados.exists() or cita.pagos.exists():
+                        messages.error(request, "La cita tiene procedimientos o pagos registrados y debe conservarse en el historial.")
+                        return redirect("gestion_citas")
                     cita.eventos.all().delete()
                     cita.delete()
                     EventoAuditoria.objects.create(
@@ -779,7 +793,7 @@ def gestion_citas(request):
         else:
             messages.warning(request, "La acción no corresponde al estado actual de la cita.")
         return redirect("gestion_citas")
-    citas = Cita.objects.select_related("paciente", "tratamiento", "especialista", "sucursal")
+    citas = Cita.objects.select_related("paciente", "tratamiento", "especialista", "sucursal").prefetch_related("procedimientos_realizados", "pagos")
     estado = request.GET.get("estado", "")
     busqueda = request.GET.get("q", "").strip()[:100]
     if estado in Cita.Estado.values:
@@ -790,6 +804,8 @@ def gestion_citas(request):
     for cita in citas:
         if cita.especialista_id:
             _aplicar_color_agenda(cita.especialista)
+        cita.tiene_procedimientos = bool(cita.procedimientos_realizados.all())
+        cita.puede_registrar_pago = (cita.tiene_procedimientos and cita.estado in {Cita.Estado.CONFIRMADA, Cita.Estado.REPROGRAMADA, Cita.Estado.ATENDIDA} and cita.fecha_hora_solicitada <= timezone.now() and (cita.saldo_pendiente or 0) > 0)
     return render(
         request,
         "web/admin/citas.html",
@@ -927,6 +943,28 @@ def gestion_especialistas(request):
 def gestion_tratamientos(request):
     if request.method == "POST":
         accion = request.POST.get("accion", "")
+        if accion.startswith("tarifa_"):
+            tarifa = get_object_or_404(TarifaProcedimiento, pk=request.POST.get("registro_id")) if request.POST.get("registro_id") else None
+            if accion == "tarifa_eliminar" and tarifa:
+                tarifa_id = tarifa.pk
+                if ProcedimientoRealizado.objects.filter(tarifa=tarifa).exists():
+                    tarifa.activa = False
+                    tarifa.save(update_fields=["activa"])
+                    messages.success(request, "Precio desactivado; las atenciones previas conservan su valor.")
+                else:
+                    tarifa.delete()
+                    messages.success(request, "Precio eliminado exitosamente.")
+                EventoAuditoria.objects.create(actor=request.user, accion="tarifa_eliminada_o_desactivada", tipo_objeto="TarifaProcedimiento", identificador_objeto=str(tarifa_id))
+                return redirect("gestion_tratamientos")
+            if accion in {"tarifa_crear", "tarifa_editar"}:
+                form_tarifa = TarifaGestionForm(request.POST, instance=tarifa if accion == "tarifa_editar" else None)
+                if form_tarifa.is_valid():
+                    tarifa = form_tarifa.save()
+                    _auditar_gestion(request, accion, tarifa)
+                    messages.success(request, "Precio actualizado exitosamente." if accion == "tarifa_editar" else "Precio agregado exitosamente.")
+                else:
+                    messages.error(request, _resumen_errores_formulario(form_tarifa))
+                return redirect("gestion_tratamientos")
         tratamiento = get_object_or_404(Tratamiento, pk=request.POST.get("registro_id")) if request.POST.get("registro_id") else None
         if accion == "eliminar" and tratamiento:
             if tratamiento.citas.exists():
@@ -956,6 +994,8 @@ def gestion_tratamientos(request):
             seccion_activa="tratamientos",
             catalogo_tratamientos=ordenar_catalogo_tratamientos(Tratamiento.objects.filter(activo=True).annotate(total_citas=Count("citas"))),
             tratamiento_form=TratamientoGestionForm(),
+            tarifas_catalogo=TarifaProcedimiento.objects.order_by("nombre", "precio"),
+            tarifa_form=TarifaGestionForm(),
         ),
     )
 

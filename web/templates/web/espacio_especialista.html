@@ -28,9 +28,9 @@
 <div class="doctor-page-heading"><div><h1>Mi agenda</h1><p>Solicitudes y citas asociadas a tu perfil profesional.</p></div><span class="doctor-total">{{ citas_agenda_count }} asignadas</span></div>
 <section class="doctor-section" aria-labelledby="agenda-citas-heading">
   <div class="doctor-section-heading"><div><h2 id="agenda-citas-heading">Citas de mi agenda</h2><p>Solicitadas, confirmadas y atendidas asociadas a tu perfil.</p></div></div>
-  <div class="doctor-table-wrap"><table class="doctor-table"><thead><tr><th>Fecha y hora</th><th>Paciente</th><th>Motivo</th><th>Estado</th></tr></thead><tbody>
-    {% for cita in citas %}<tr><td data-label="Fecha y hora">{{ cita.fecha_hora_solicitada|date:'d/m/Y H:i' }}</td><td data-label="Paciente"><strong>{{ cita.paciente.nombre_completo }}</strong></td><td data-label="Motivo">{{ cita.tratamiento.nombre }}</td><td data-label="Estado"><span class="doctor-status">{{ cita.get_estado_display }}</span></td></tr>
-    {% empty %}<tr class="doctor-empty-row"><td colspan="4"><div class="doctor-empty"><h3>Tu agenda todavía está vacía</h3><p>Las citas aparecerán cuando recepción las asigne a tu perfil.</p></div></td></tr>{% endfor %}
+  <div class="doctor-table-wrap"><table class="doctor-table"><thead><tr><th>Fecha y hora</th><th>Paciente</th><th>Motivo</th><th>Estado</th><th>Tratamientos realizados</th></tr></thead><tbody>
+    {% for cita in citas %}<tr><td data-label="Fecha y hora">{{ cita.fecha_hora_solicitada|date:'d/m/Y H:i' }}</td><td data-label="Paciente"><strong>{{ cita.paciente.nombre_completo }}</strong></td><td data-label="Motivo">{{ cita.tratamiento.nombre }}</td><td data-label="Estado"><span class="doctor-status">{{ cita.get_estado_display }}</span></td><td data-label="Tratamientos">{% if cita.estado == 'confirmada' or cita.estado == 'reprogramada' or cita.estado == 'atendida' %}<a class="doctor-heading-link" href="{% url 'procedimientos_cita' cita.pk %}">Ver y registrar →</a>{% else %}—{% endif %}</td></tr>
+    {% empty %}<tr class="doctor-empty-row"><td colspan="5"><div class="doctor-empty"><h3>Tu agenda todavía está vacía</h3><p>Las citas aparecerán cuando recepción las asigne a tu perfil.</p></div></td></tr>{% endfor %}
   </tbody></table></div>
 </section>
 {% endif %}

@@ -52,3 +52,10 @@ def test_otra_persona_con_misma_identificacion_no_renombra_citas_previas():
     paciente.refresh_from_db()
     assert paciente.nombre_completo == "Aaron Chicaiza"
     assert Cita.objects.get().paciente_id == paciente.pk
+    assert Cita.objects.get().estado == Cita.Estado.CONFIRMADA
+    respuesta_repetida = cliente.post(
+        reverse("api_interna_crear_solicitud"), data=json.dumps(datos),
+        content_type="application/json", HTTP_AUTHORIZATION="Bearer token-prueba",
+    )
+    assert respuesta_repetida.status_code == 200
+    assert Cita.objects.count() == 1

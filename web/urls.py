@@ -3,6 +3,7 @@ from django.contrib.auth.views import LogoutView
 
 from . import views
 from . import api
+from . import vistas_procedimientos
 
 urlpatterns = [
     path("healthz/", views.healthz, name="healthz"),
@@ -36,6 +37,8 @@ urlpatterns = [
     # Panel de administración
     path("gestion/", views.gestion_inicio, name="gestion_inicio"),
     path("gestion/citas/", views.gestion_citas, name="gestion_citas"),
+    path("gestion/citas/<int:pk>/pago/", vistas_procedimientos.registrar_pago_cita, name="registrar_pago_cita"),
+    path("gestion/citas/<int:pk>/cobros/", vistas_procedimientos.detalle_cobros_cita, name="detalle_cobros_cita"),
     path("gestion/pacientes/", views.gestion_pacientes, name="gestion_pacientes"),
     path("gestion/agenda/", views.gestion_agenda, name="gestion_agenda"),
     path("gestion/especialistas/", views.gestion_especialistas, name="gestion_especialistas"),
@@ -50,5 +53,6 @@ urlpatterns = [
     path("doctor/", views.espacio_especialista, name="espacio_especialista"),
     path("doctor/pacientes/", views.espacio_especialista, name="especialista_pacientes"),
     path("doctor/agenda/", views.espacio_especialista, name="especialista_agenda"),
+    path("doctor/citas/<int:pk>/tratamientos/", vistas_procedimientos.procedimientos_cita, name="procedimientos_cita"),
     path("doctor/dashboard/", views.especialista_dashboard, name="especialista_dashboard"),
 ]

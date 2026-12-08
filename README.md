@@ -7,16 +7,16 @@ Aplicación web Django en español para el sitio público y la gestión odontol�
 - El paciente no crea una cuenta. Desde el sitio público pasa al WhatsApp oficial de VitaDent.
 - Meta WhatsApp Cloud API recibe el mensaje en el webhook firmado y lo entrega al asistente Rasa.
 - Rasa interpreta la intención y el contexto con DIETClassifier. Las acciones solicitan al API interno de Django catálogos, disponibilidad, registro, consulta, cancelación y reprogramación.
-- Django valida los datos, aplica las reglas de negocio y guarda pacientes, citas, mensajes y auditoría. Las solicitudes de cita quedan en estado **Solicitada** para revisión y confirmación de recepción; no se presentan como una cita confirmada.
+- Django valida identidad, catálogo y disponibilidad bajo bloqueo de la agenda. Cuando todo coincide, el asistente guarda la cita como **Confirmada** y devuelve su código sin esperar un clic de administración. Si falla la validación, no agenda.
 - Administración puede revisar y responder conversaciones desde Gestión → WhatsApp. La respuesta manual requiere las credenciales de Meta y está sujeta a las ventanas y políticas de mensajería de WhatsApp.
 - El sistema no ofrece diagnósticos ni recomendaciones clínicas automatizadas.
 
 ## Roles y seguridad
 
-- Administración gestiona solicitudes, catálogo, especialistas, horarios, pacientes, conversaciones y auditoría.
+- Administración gestiona citas, catálogo, precios internos, especialistas, pacientes, conversaciones y auditoría. Las citas creadas manualmente siguen requiriendo confirmación.
 - La agenda agrupa horarios por especialista y usa los colores solicitados. La duración editable de cada tratamiento admite 15 minutos como mínimo y pasos de 15; vacía usa 30 minutos predeterminados.
-- El dashboard agregado de ingresos y tratamientos está disponible solo en el espacio profesional de Verónica Martínez. El acceso raíz administrativo abre solicitudes de cita.
-- Las migraciones `0010_vitadent_catalog_duration_rules` y `0011_catalogo_tratamientos_por_area` cargan el catálogo oficial en el orden acordado. `Extracciones` puede repetirse en áreas distintas; el admin, los selectores de citas y las páginas públicas consultan la misma lista. Ejecuta `python manage.py migrate` después de actualizar el proyecto.
+- Cada especialista registra en su agenda los procedimientos realmente realizados y suma unidades por cada opción de precio. Administración registra después los pagos recibidos, incluidos abonos parciales; el saldo queda visible. Solo esos pagos alimentan el dashboard de Verónica Martínez, que muestra ingresos por fecha de cobro y cantidades de procedimientos. El acceso raíz administrativo abre citas.
+- Las migraciones `0010` y `0011` cargan el catálogo público; `0015` a `0017` crean el detalle de procedimientos, las opciones de precio indicadas por VitaDent y conservan los cobros anteriores. `Extracciones` puede repetirse en áreas distintas; el admin, los selectores de citas y las páginas públicas consultan la misma lista. Ejecuta `python manage.py migrate` después de actualizar el proyecto.
 - Las secciones de gestión usan DataTables en español para buscar, ordenar y paginar. Los catálogos incluyen exportación; pacientes y citas no se exportan para proteger datos personales. Crear, editar y eliminar se hace dentro del panel, con formularios modales y confirmación.
 - Los registros relacionados con citas o historial se desactivan o se conservan en vez de borrarse físicamente.
 - Cada especialista inicia sesión con su cuenta propia y ve solo las citas asignadas a su perfil.
@@ -48,7 +48,7 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-El puerto PostgreSQL de Compose se publica únicamente en `127.0.0.1:5432`. Dentro de Docker Compose, la aplicación usa el hostname `db`; fuera de Compose usa `POSTGRES_HOST=127.0.0.1`. SQLite solo se habilita explícitamente para pruebas aisladas mediante `DJANGO_DATABASE_ENGINE=sqlite`; no es la base predeterminada ni se usa en producción. Para habilitar una cuenta de especialista, vincula su usuario con su perfil en Django Admin y configura horarios semanales antes de ofrecer disponibilidad.
+Dentro de Docker Compose, la aplicación usa el hostname `db`; fuera de Compose usa `POSTGRES_HOST=127.0.0.1` si publicas el puerto correspondiente. SQLite solo se habilita explícitamente para pruebas aisladas mediante `DJANGO_DATABASE_ENGINE=sqlite`; no es la base predeterminada ni se usa en producción. Para habilitar una cuenta de especialista, vincula su usuario con su perfil desde Gestión → Especialistas. La disponibilidad depende del horario general de la clínica y de las citas ya ocupadas; no requiere horarios fijos por doctor.
 
 ## WhatsApp y Rasa
 
@@ -58,7 +58,7 @@ Rasa 3.6 y sus acciones corren en Python 3.10, separado del Django en Python 3.1
 
 ## Configuración antes de producción
 
-Configura una `DJANGO_SECRET_KEY` aleatoria de al menos 50 caracteres, `DJANGO_DEBUG=False`, hosts permitidos, credenciales únicas de PostgreSQL, Redis privado, HTTPS y secretos oficiales de Meta/Rasa. En PostgreSQL, las migraciones crean el esquema limpio; `cargar_catalogo_vitadent` añade el catálogo permitido. No migres datos personales reales. No publiques `.env`, la base de datos, claves ni datos de pacientes. La clínica debe configurar horarios semanales reales de los especialistas, sucursales, políticas de confirmación/cancelación y credenciales de Meta. Los mensajes de reserva siguen siendo solicitudes hasta que recepción confirme. Sin los valores oficiales de Meta el webhook puede validarse en pruebas simuladas, pero WhatsApp no está conectado en producción. No hay proveedor de correo ni recordatorios programados.
+Configura una `DJANGO_SECRET_KEY` aleatoria de al menos 50 caracteres, `DJANGO_DEBUG=False`, hosts permitidos, credenciales únicas de PostgreSQL, Redis privado, HTTPS y secretos oficiales de Meta/Rasa. En PostgreSQL, las migraciones crean el esquema limpio; `cargar_catalogo_vitadent` añade el catálogo permitido. No publiques `.env`, la base de datos, claves ni datos de pacientes. La clínica debe validar el catálogo de precios, el horario general, las sucursales, las políticas de cancelación y las credenciales de Meta. El bot confirma directamente una cita si la identidad y el horario son válidos; los casos no verificables pasan a recepción. Sin los valores oficiales de Meta el webhook puede validarse en pruebas simuladas, pero WhatsApp no está conectado en producción. No hay proveedor de correo ni recordatorios programados.
 
 ## Verificación del proyecto
 
@@ -69,4 +69,4 @@ Configura una `DJANGO_SECRET_KEY` aleatoria de al menos 50 caracteres, `DJANGO_D
 - Verificar esquema API: `python manage.py spectacular --validate --file NUL` (Windows).
 - Verificar Compose: `docker compose config --quiet`.
 
-Las pruebas existentes cubren el rechazo de solicitudes internas sin token, firmas Meta, validación de campos, privacidad de citas por especialista y acceso del personal a la bandeja de WhatsApp. Los bloques de disponibilidad se calculan desde los horarios activos en intervalos de 15 minutos y consideran solicitudes pendientes y citas confirmadas. Cada reserva vuelve a comprobar el horario dentro de una transacción que bloquea el perfil del especialista, y los cambios de estado revisan de nuevo la agenda. El modelo DIETClassifier necesita el corpus anotado de 300 mensajes y una evaluación reproducible antes de reportar F1; las metas de la tesis no son resultados medidos.
+Las pruebas cubren el rechazo de solicitudes internas sin token, firmas Meta, validación de campos, privacidad de citas por especialista, acceso del personal a WhatsApp, suma de procedimientos, pagos parciales y dashboard. Los bloques de disponibilidad usan intervalos de 15 minutos y consideran solicitudes pendientes y citas confirmadas. Cada reserva vuelve a comprobar el horario dentro de una transacción que bloquea el perfil del especialista. El modelo DIETClassifier requiere evaluación reproducible antes de reportar F1; las metas de la tesis no son resultados medidos.

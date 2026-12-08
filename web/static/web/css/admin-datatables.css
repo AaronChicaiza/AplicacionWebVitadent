@@ -56,7 +56,7 @@
 @media(max-width:700px){.admin-table-shell{padding:14px 12px}.admin-table-toolbar{align-items:flex-start;flex-direction:column}.admin-crud-form .form-row{grid-template-columns:1fr}.admin-modal .modal-body{padding:16px}.admin-panel .dt-layout-row{gap:9px}.admin-panel .dt-layout-cell{width:100%}.admin-panel .dt-search{width:100%}.admin-panel .dt-search input{width:min(100%,220px)}}
 
 /* Citas: conserva el ancho de las columnas y permite desplazamiento horizontal en pantallas estrechas. */
-#tabla-citas { width: 1080px !important; min-width: 1080px; table-layout: fixed; }
+#tabla-citas { width: 1140px !important; min-width: 1140px; table-layout: fixed; }
 .cita-table-responsive { display: block; width: 100%; overflow-x: auto; }
 #tabla-citas th, #tabla-citas td { min-width: 0; overflow-wrap: anywhere; padding-left: 8px; padding-right: 8px; }
 #tabla-citas td { white-space: normal; word-break: normal; }
@@ -71,7 +71,7 @@
 #tabla-citas .cita-col-nota { width: 105px; }
 #tabla-citas .cita-col-pago { width: 155px; }
 #tabla-citas .cita-col-estado { width: 90px; }
-#tabla-citas .cita-col-acciones { width: 125px; }
+#tabla-citas .cita-col-acciones { width: 185px; }
 #tabla-citas .patient-contact, #tabla-citas .patient-appointment-code { display: block; margin-top: 3px; white-space: normal; }
 #tabla-citas .patient-appointment-code { color: #526663; font-weight: 600; }
 #tabla-citas .schedule-specialist-label { white-space: normal; }
@@ -96,11 +96,11 @@
   #tabla-citas th:nth-child(5), #tabla-citas td:nth-child(5) { width: 105px !important; }
   #tabla-citas th:nth-child(6), #tabla-citas td:nth-child(6) { width: 155px !important; }
   #tabla-citas th:nth-child(7), #tabla-citas td:nth-child(7) { width: 90px !important; }
-  #tabla-citas th:nth-child(8), #tabla-citas td:nth-child(8) { width: 125px !important; }
+  #tabla-citas th:nth-child(8), #tabla-citas td:nth-child(8) { width: 185px !important; }
 }
 @media (max-width: 650px) {
   .cita-table-responsive { overflow-x: auto !important; }
-  #tabla-citas { display: table !important; width: 1080px !important; min-width: 1080px !important; white-space: normal; }
+  #tabla-citas { display: table !important; width: 1140px !important; min-width: 1140px !important; white-space: normal; }
   #tabla-citas thead { display: table-header-group !important; }
   #tabla-citas tbody { display: table-row-group !important; width: auto; }
   #tabla-citas tr { display: table-row !important; width: auto; padding: 0; }
@@ -108,3 +108,9 @@
   #tabla-citas .cita-action-button span { display: inline !important; }
   #tabla-citas .cita-action-button { width: auto; }
 }
+#tabla-citas .cita-payment-form{display:grid;gap:4px;width:100%;padding-top:7px;border-top:1px solid #e0e9e5}
+#tabla-citas .cita-payment-form label{margin:0;color:#365a54;font-size:10px;font-weight:700}
+#tabla-citas .cita-payment-form>div{display:flex;align-items:center;gap:4px;min-width:0}
+#tabla-citas .cita-payment-form>div>span{color:#46655f}
+#tabla-citas .cita-payment-form input{width:64px;min-width:0;height:31px;padding:3px 5px;border:1px solid #b9cbc4;border-radius:4px;font-variant-numeric:tabular-nums}
+#tabla-citas .cita-payment-form button{min-width:0;white-space:nowrap}
