@@ -441,16 +441,20 @@ def mi_perfil(request):
     if request.method == "POST":
         if request.POST.get("accion") == "foto":
             archivo = request.FILES.get("foto")
-            if not archivo or archivo.size > 2 * 1024 * 1024:
+            extensiones_permitidas = {"jpg", "jpeg", "png", "webp"}
+            extension = (archivo.name.rsplit(".", 1)[-1].lower() if archivo and "." in archivo.name else "")
+            if not archivo or archivo.size <= 0 or archivo.size > 2 * 1024 * 1024 or extension not in extensiones_permitidas:
                 messages.error(request, "Selecciona una imagen JPG, PNG o WebP de hasta 2 MB.")
             else:
                 try:
                     imagen = Image.open(archivo)
+                    if imagen.format not in {"JPEG", "PNG", "WEBP"}:
+                        raise ValueError("Formato no permitido")
+                    if imagen.width * imagen.height > 20_000_000:
+                        raise ValueError("Imagen demasiado grande")
                     imagen.verify()
                     archivo.seek(0)
                     imagen = ImageOps.exif_transpose(Image.open(archivo)).convert("RGB")
-                    if imagen.width * imagen.height > 20_000_000:
-                        raise ValueError("Imagen demasiado grande")
                     imagen.thumbnail((600, 600))
                     salida = BytesIO()
                     imagen.save(salida, format="JPEG", quality=86, optimize=True)
