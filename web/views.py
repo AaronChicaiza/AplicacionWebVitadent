@@ -3,6 +3,7 @@ import hmac
 import re
 import math
 import unicodedata
+from io import BytesIO
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from urllib.parse import quote
@@ -10,12 +11,14 @@ from urllib.parse import quote
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.contrib import messages
-from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
+from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm, PasswordResetForm
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.views import LoginView
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse, HttpResponseForbidden, JsonResponse
+from django.http import FileResponse, HttpResponse, HttpResponseForbidden, JsonResponse, Http404
+from django.core.files.base import ContentFile
+from PIL import Image, ImageOps, UnidentifiedImageError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.core.paginator import Paginator
 from django.urls import reverse_lazy
@@ -424,6 +427,78 @@ def cambiar_clave_inicial(request):
             return redirect("gestion_inicio")
         return redirect("espacio_especialista")
     return render(request, "web/cambiar_clave.html", contexto_base(formulario_clave=formulario))
+
+
+@login_required(login_url="acceso_personal")
+def mi_perfil(request):
+    perfil = getattr(request.user, "perfil_especialista", None)
+    if not request.user.is_staff and (not perfil or not perfil.activo):
+        raise PermissionDenied("No hay un perfil activo para esta cuenta.")
+    acceso, _ = AccesoPersonal.objects.get_or_create(
+        usuario=request.user, defaults={"cambio_clave_obligatorio": False}
+    )
+    formulario = PasswordChangeForm(request.user, request.POST if request.POST.get("accion") == "clave" else None)
+    if request.method == "POST":
+        if request.POST.get("accion") == "foto":
+            archivo = request.FILES.get("foto")
+            if not archivo or archivo.size > 2 * 1024 * 1024:
+                messages.error(request, "Selecciona una imagen JPG, PNG o WebP de hasta 2 MB.")
+            else:
+                try:
+                    imagen = Image.open(archivo)
+                    imagen.verify()
+                    archivo.seek(0)
+                    imagen = ImageOps.exif_transpose(Image.open(archivo)).convert("RGB")
+                    if imagen.width * imagen.height > 20_000_000:
+                        raise ValueError("Imagen demasiado grande")
+                    imagen.thumbnail((600, 600))
+                    salida = BytesIO()
+                    imagen.save(salida, format="JPEG", quality=86, optimize=True)
+                    anterior = acceso.foto.name
+                    acceso.foto.save(f"perfil-{request.user.pk}.jpg", ContentFile(salida.getvalue()), save=True)
+                    if anterior and anterior != acceso.foto.name:
+                        acceso.foto.storage.delete(anterior)
+                    messages.success(request, "Foto actualizada exitosamente.")
+                except (UnidentifiedImageError, OSError, ValueError):
+                    messages.error(request, "La imagen no es válida. Usa JPG, PNG o WebP.")
+            return redirect("mi_perfil")
+        if request.POST.get("accion") == "clave" and formulario.is_valid():
+            usuario = formulario.save()
+            update_session_auth_hash(request, usuario)
+            messages.success(request, "Contraseña actualizada exitosamente.")
+            return redirect("mi_perfil")
+    plantilla = "web/admin/perfil.html" if request.user.is_staff else "web/doctor/perfil.html"
+    return render(request, plantilla, contexto_base(
+        perfil=perfil, acceso=acceso, formulario_clave=formulario,
+        puede_ver_dashboard=_es_veronica_martinez(perfil) if perfil else False,
+        seccion_especialista="perfil", seccion_activa="perfil",
+    ))
+
+
+@login_required(login_url="acceso_personal")
+def foto_perfil(request):
+    acceso = getattr(request.user, "acceso_personal", None)
+    if not acceso or not acceso.foto:
+        raise Http404
+    respuesta = FileResponse(acceso.foto.open("rb"), content_type="image/jpeg")
+    respuesta["Cache-Control"] = "private, no-store"
+    return respuesta
+
+
+def recuperar_clave(request):
+    formulario = PasswordResetForm(request.POST or None)
+    disponible = bool(settings.EMAIL_HOST and settings.DEFAULT_FROM_EMAIL)
+    enviado = False
+    if request.method == "POST" and disponible and formulario.is_valid():
+        formulario.save(
+            request=request, use_https=request.is_secure(),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            email_template_name="web/correo_recuperacion.txt",
+        )
+        enviado = True
+    return render(request, "web/recuperar_clave.html", contexto_base(
+        formulario=formulario, recuperacion_disponible=disponible, enviado=enviado,
+    ))
 
 
 def redirigir_segun_rol(usuario):

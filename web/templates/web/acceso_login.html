@@ -36,6 +36,7 @@
         </div>
         <button class="access-submit" id="login-submit" type="submit"><span>Iniciar sesión</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <p class="access-form-note">Los pacientes pueden solicitar citas sin crear una cuenta.</p>
+        <a class="access-back" href="{% url 'recuperar_clave' %}">¿Olvidaste tu contraseña?</a>
       </form>
       <a class="access-back" href="{% url 'inicio' %}"><span aria-hidden="true">←</span> Volver al sitio VitaDent</a>
     </section>

@@ -29,6 +29,8 @@ class LimiteSolicitudesMiddleware:
             if usuario:
                 huella = hashlib.sha256(usuario.encode("utf-8")).hexdigest()[:24]
                 ventanas.append((f"login-user:{huella}:{ahora // 900}", 5, 900))
+        if request.path == "/acceso/recuperar/" and request.method == "POST":
+            ventanas.append((f"password-reset:{huella_ip}:{ahora // 900}", 5, 900))
         if request.path == "/api/whatsapp/webhook/":
             ventanas.append((f"webhook:{huella_ip}:{ahora // 60}", 120, 60))
             tipo_ruta, limite_cabecera, duracion = "webhook", 120, 60

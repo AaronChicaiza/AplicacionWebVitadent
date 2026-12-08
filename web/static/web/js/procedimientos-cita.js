@@ -1,5 +1,27 @@
 (() => {
   const form = document.getElementById('form-procedimientos');
+  const search = document.getElementById('buscar-tratamiento');
+  if (search) {
+    const cards = [...document.querySelectorAll('.procedures-card')];
+    const clear = document.getElementById('limpiar-busqueda');
+    const count = document.getElementById('resultado-busqueda');
+    const empty = document.getElementById('sin-resultados-tratamiento');
+    const filter = () => {
+      const query = search.value.trim().toLocaleLowerCase('es');
+      let visible = 0;
+      cards.forEach(card => {
+        const matches = card.querySelector('h3').textContent.toLocaleLowerCase('es').includes(query);
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      });
+      clear.hidden = !query;
+      count.textContent = query ? `${visible} ${visible === 1 ? 'tratamiento encontrado' : 'tratamientos encontrados'}` : `${cards.length} tratamientos disponibles`;
+      empty.hidden = visible !== 0;
+    };
+    search.addEventListener('input', filter);
+    clear.addEventListener('click', () => { search.value = ''; search.focus(); filter(); });
+    filter();
+  }
   if (!form) return;
   const money = value => '$' + value.toFixed(2);
   const update = () => {

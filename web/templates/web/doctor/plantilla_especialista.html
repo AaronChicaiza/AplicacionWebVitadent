@@ -23,8 +23,9 @@
   <link rel="stylesheet" href="{% static 'web/css/doctor-panel.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/admin-dashboard.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/vitadent-brand-panels.css' %}">
-  <link rel="stylesheet" href="{% static 'web/css/procedimientos-cita.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/procedimientos-cita.css' %}?v=20261207-3">
   <link rel="stylesheet" href="{% static 'web/css/agenda-semanal.css' %}?v=20261207-5">
+  <link rel="stylesheet" href="{% static 'web/css/vitadent-ui-polish.css' %}">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap">
 </head>
 <body class="admin-body doctor-body">
@@ -46,14 +47,14 @@
           {% if puede_ver_dashboard %}<li class="{% if seccion_especialista == 'dashboard' %}active{% endif %}"><a href="{% url 'especialista_dashboard' %}" {% if seccion_especialista == 'dashboard' %}aria-current="page"{% endif %}><i class="ti-bar-chart" aria-hidden="true"></i><span>Dashboard de clínica</span></a></li>{% endif %}
         </ul>
       </nav></div></div>
-      <div class="sidebar-footer"><span class="profile-mark">VD</span><div><strong>{{ perfil.nombre_completo }}</strong><small>{{ perfil.especialidad }}</small></div></div>
+      <a class="sidebar-footer profile-link" href="{% url 'mi_perfil' %}" aria-label="Abrir mi perfil">{% if request.user.acceso_personal.foto %}<img class="profile-mark profile-photo" src="{% url 'foto_perfil' %}" alt="">{% else %}<span class="profile-mark">VD</span>{% endif %}<div><strong>{{ perfil.nombre_completo }}</strong><small>Editar perfil</small></div></a>
     </aside>
     <div class="main-content">
       <header class="header-area"><div class="header-inner">
         <button class="nav-btn" type="button" aria-label="Contraer o mostrar el menú"><span></span><span></span><span></span></button>
         <div class="header-context"><span class="context-dot"></span><span>VitaDent</span><span class="context-divider">/</span><span>Espacio profesional</span></div>
-        <a class="public-site-link" href="{% url 'acceso_personal' %}">Portal del personal <i class="ti-arrow-top-right" aria-hidden="true"></i></a>
-        <form method="post" action="{% url 'salir_personal' %}">{% csrf_token %}<button class="public-site-link" type="submit">Cerrar sesión</button></form>
+        <a class="public-site-link doctor-action-button" href="{% url 'acceso_personal' %}"><i class="ti-id-badge" aria-hidden="true"></i><span>Portal personal</span></a>
+        <form class="header-logout-form" method="post" action="{% url 'salir_personal' %}">{% csrf_token %}<button class="public-site-link doctor-action-button doctor-action-logout" type="submit"><i class="ti-power-off" aria-hidden="true"></i><span>Cerrar sesión</span></button></form>
       </div></header>
       <div class="page-title-area"><div class="breadcrumbs-area"><p>VITADENT <span>/</span> PERFIL DE ESPECIALISTA</p></div></div>
       <main class="main-content-inner" id="doctor-content">{% block contenido_especialista %}{% endblock %}</main>
@@ -63,6 +64,6 @@
   <script src="{% static 'vendor/srtdash/assets/js/bootstrap.bundle.min.js' %}" defer></script>
   <script src="{% static 'vendor/srtdash/assets/js/metismenujs.min.js' %}" defer></script>
   <script src="{% static 'vendor/srtdash/assets/js/scripts.js' %}" defer></script>
-  <script src="{% static 'web/js/procedimientos-cita.js' %}" defer></script>
+  <script src="{% static 'web/js/procedimientos-cita.js' %}?v=20261207-2" defer></script>
 </body>
 </html>

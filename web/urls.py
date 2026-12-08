@@ -1,5 +1,6 @@
 from django.urls import path
-from django.contrib.auth.views import LogoutView
+from django.contrib.auth.views import LogoutView, PasswordResetConfirmView
+from django.urls import reverse_lazy
 
 from . import views
 from . import api
@@ -32,6 +33,10 @@ urlpatterns = [
     path("acceso/", views.acceso_personal, name="acceso_personal"),
     path("acceso/ingresar/", views.AccesoDjangoView.as_view(), name="ingresar_personal"),
     path("acceso/cambiar-clave/", views.cambiar_clave_inicial, name="cambiar_clave_inicial"),
+    path("acceso/mi-perfil/", views.mi_perfil, name="mi_perfil"),
+    path("acceso/mi-foto/", views.foto_perfil, name="foto_perfil"),
+    path("acceso/recuperar/", views.recuperar_clave, name="recuperar_clave"),
+    path("acceso/restablecer/<uidb64>/<token>/", PasswordResetConfirmView.as_view(template_name="web/restablecer_clave.html", success_url=reverse_lazy("acceso_personal")), name="password_reset_confirm"),
     path("acceso/salir/", LogoutView.as_view(), name="salir_personal"),
 
     # Panel de administración

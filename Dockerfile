@@ -13,6 +13,7 @@ RUN DJANGO_DEBUG=True \
     POSTGRES_DB=build_only REDIS_URL=redis://127.0.0.1:6379/0 \
     python manage.py collectstatic --noinput
 RUN addgroup --system app && adduser --system --ingroup app app \
+    && mkdir -p /app/media \
     && chown -R app:app /app
 USER app
 EXPOSE 8000

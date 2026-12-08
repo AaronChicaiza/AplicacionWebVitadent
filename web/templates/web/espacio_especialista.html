@@ -2,7 +2,7 @@
 {% block titulo %}{% if seccion_especialista == 'pacientes' %}Mis pacientes{% elif seccion_especialista == 'agenda_general' %}Agenda general{% elif seccion_especialista == 'agenda' %}Mi agenda{% else %}Resumen profesional{% endif %} · VitaDent{% endblock %}
 {% block contenido_especialista %}
 {% if seccion_especialista == 'resumen' %}
-<div class="doctor-page-heading"><div><h1>Resumen profesional</h1><p>{{ perfil.nombre_completo }} · {{ perfil.especialidad }}</p></div><a class="doctor-heading-link" href="{% url 'especialista_agenda' %}">Ver mi agenda <span aria-hidden="true">→</span></a></div>
+<div class="doctor-page-heading"><div><h1>Resumen profesional</h1><p>{{ perfil.nombre_completo }} · {{ perfil.especialidad }}</p></div><a class="doctor-heading-link doctor-action-button" href="{% url 'especialista_agenda' %}"><i class="ti-calendar" aria-hidden="true"></i><span>Ver mi agenda</span><i class="ti-arrow-right" aria-hidden="true"></i></a></div>
 <section class="doctor-summary" aria-label="Resumen profesional">
   <div class="doctor-stat"><span>Pacientes asignados</span><strong>{{ total_pacientes }}</strong><small>Vinculados a tu perfil</small></div>
   <div class="doctor-stat"><span>Citas por revisar</span><strong>{{ citas_solicitadas }}</strong><small>Solicitudes pendientes</small></div>

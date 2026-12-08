@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="{% static 'vendor/datatables/sweetalert2.min.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/admin-datatables.css' %}?v=20261126-6">
   <link rel="stylesheet" href="{% static 'web/css/vitadent-brand-panels.css' %}?v=20261203-2">
+  <link rel="stylesheet" href="{% static 'web/css/vitadent-ui-polish.css' %}">
   {% block estilos_gestion %}{% endblock %}
 </head>
 <body class="admin-body">
@@ -57,7 +58,7 @@
           <li class="{% if seccion_activa == 'auditoria' %}active{% endif %}"><a href="{% url 'gestion_auditoria' %}" {% if seccion_activa == 'auditoria' %}aria-current="page"{% endif %}><i class="ti-clipboard" aria-hidden="true"></i><span>Auditoría</span></a></li>
         </ul>
       </nav></div></div>
-      <div class="sidebar-footer"><span class="profile-mark">VD</span><div><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Administración</small></div></div>
+      <a class="sidebar-footer profile-link" href="{% url 'mi_perfil' %}" aria-label="Abrir mi perfil">{% if request.user.acceso_personal.foto %}<img class="profile-mark profile-photo" src="{% url 'foto_perfil' %}" alt="">{% else %}<span class="profile-mark">VD</span>{% endif %}<div><strong>{{ request.user.get_full_name|default:request.user.username }}</strong><small>Administración · Editar perfil</small></div></a>
     </aside>
     <div class="main-content">
       <header class="header-area">

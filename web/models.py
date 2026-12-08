@@ -315,6 +315,7 @@ class AccesoPersonal(models.Model):
         related_name="acceso_personal",
     )
     cambio_clave_obligatorio = models.BooleanField(default=True)
+    foto = models.FileField(upload_to="perfiles/", blank=True)
     creado_en = models.DateTimeField(auto_now_add=True)
 
     class Meta:
