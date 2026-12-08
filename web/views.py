@@ -857,8 +857,12 @@ def gestion_pacientes(request):
 
 @staff_member_required(login_url="acceso_personal")
 def gestion_agenda(request):
+    agenda = _datos_agenda(request.GET.get("fecha"), general=True)
+    return render(request, "web/admin/agenda.html", contexto_base(seccion_activa="agenda", **agenda))
+
+
+def _datos_agenda(fecha_texto="", especialista_id=None, general=False):
     from datetime import time
-    fecha_texto = request.GET.get("fecha", "")
     try:
         dia = date.fromisoformat(fecha_texto) if fecha_texto else timezone.localdate()
     except ValueError:
@@ -866,11 +870,16 @@ def gestion_agenda(request):
     inicio = timezone.make_aware(datetime.combine(dia, time.min))
     fin = inicio + timedelta(days=1)
     especialistas = list(Especialista.objects.filter(activo=True))
+    if especialista_id is not None:
+        especialistas = [especialista for especialista in especialistas if especialista.pk == especialista_id]
     prioridades = {nombre: indice for indice, nombre in enumerate(COLORES_AGENDA_ESPECIALISTAS)}
     for especialista in especialistas:
         _aplicar_color_agenda(especialista)
     especialistas.sort(key=lambda item: (prioridades.get(_clave_color_especialista(item.nombre_completo), len(prioridades)), item.nombre_completo))
-    citas = list(Cita.objects.filter(fecha_hora_solicitada__gte=inicio, fecha_hora_solicitada__lt=fin, especialista__activo=True, estado__in=[Cita.Estado.SOLICITADA, Cita.Estado.CONFIRMADA, Cita.Estado.REPROGRAMADA, Cita.Estado.ATENDIDA]).select_related("paciente", "tratamiento", "especialista"))
+    consulta = Cita.objects.filter(fecha_hora_solicitada__gte=inicio, fecha_hora_solicitada__lt=fin, especialista__activo=True, estado__in=[Cita.Estado.SOLICITADA, Cita.Estado.CONFIRMADA, Cita.Estado.REPROGRAMADA, Cita.Estado.ATENDIDA])
+    if especialista_id is not None:
+        consulta = consulta.filter(especialista_id=especialista_id)
+    citas = list(consulta.select_related("paciente", "tratamiento", "especialista"))
     # Es el horario general de la clínica, no una disponibilidad fija del profesional.
     if dia.weekday() < 5:
         hora_inicial, hora_final = 9, 20
@@ -891,7 +900,50 @@ def gestion_agenda(request):
         cita.minuto_inicio = (local.hour - hora_inicial) * 60 + local.minute
         cita.alto_minutos = cita.tratamiento.duracion_minutos or 30
         cita.hora_fin_agenda = timezone.localtime(cita.fecha_hora_solicitada + timedelta(minutes=cita.alto_minutos)).strftime("%H:%M")
-    return render(request, "web/admin/agenda.html", contexto_base(seccion_activa="agenda", fecha_agenda=dia, horas_agenda=horas, horario_general=horario_general, especialistas_agenda=especialistas, citas_agenda=citas))
+    return {
+        "fecha_agenda": dia,
+        "horas_agenda": horas,
+        "horario_general": horario_general,
+        "especialistas_agenda": especialistas,
+        "citas_agenda": citas,
+        "agenda_general": general,
+    }
+
+
+def _datos_agenda_semanal(perfil, fecha_texto=""):
+    from datetime import time
+    try:
+        elegida = date.fromisoformat(fecha_texto) if fecha_texto else timezone.localdate()
+    except ValueError:
+        elegida = timezone.localdate()
+    lunes = elegida - timedelta(days=elegida.weekday())
+    inicio = timezone.make_aware(datetime.combine(lunes, time.min))
+    fin = inicio + timedelta(days=7)
+    horas = list(range(8, 20))
+    nombres_dias = ("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
+    dias = [{"nombre": nombres_dias[i], "fecha": lunes + timedelta(days=i)} for i in range(7)]
+    citas = list(Cita.objects.filter(
+        especialista=perfil,
+        especialista__activo=True,
+        fecha_hora_solicitada__gte=inicio,
+        fecha_hora_solicitada__lt=fin,
+        estado__in=[Cita.Estado.SOLICITADA, Cita.Estado.CONFIRMADA, Cita.Estado.REPROGRAMADA, Cita.Estado.ATENDIDA],
+    ).select_related("paciente", "tratamiento", "especialista"))
+    _aplicar_color_agenda(perfil)
+    for cita in citas:
+        local = timezone.localtime(cita.fecha_hora_solicitada)
+        cita.dia_agenda = local.weekday()
+        cita.minuto_inicio = (local.hour - 8) * 60 + local.minute
+        cita.alto_minutos = cita.tratamiento.duracion_minutos or 30
+        cita.hora_fin_agenda = timezone.localtime(cita.fecha_hora_solicitada + timedelta(minutes=cita.alto_minutos)).strftime("%H:%M")
+    return {
+        "fecha_agenda": elegida,
+        "semana_desde": lunes,
+        "horas_agenda": horas,
+        "dias_agenda": dias,
+        "citas_agenda": citas,
+        "horario_general": "Lunes a viernes · 09:00–19:30 · Sábado · 08:00–15:30 · Domingo · atención especial",
+    }
 
 
 @staff_member_required(login_url="acceso_personal")
@@ -1121,13 +1173,23 @@ def espacio_especialista(request):
         "espacio_especialista": "resumen",
         "especialista_pacientes": "pacientes",
         "especialista_agenda": "agenda",
+        "especialista_agenda_general": "agenda_general",
     }.get(request.resolver_match.url_name, "resumen")
+    contexto_agenda = {}
+    if seccion == "agenda":
+        contexto_agenda = _datos_agenda_semanal(perfil, request.GET.get("fecha", ""))
+    elif seccion == "agenda_general":
+        contexto_agenda = _datos_agenda(
+            request.GET.get("fecha", ""),
+            especialista_id=None,
+            general=True,
+        )
     return render(request, "web/espacio_especialista.html", contexto_base(
         perfil=perfil,
         seccion_especialista=seccion,
         puede_ver_dashboard=_es_veronica_martinez(perfil),
         citas=citas,
-        citas_agenda_count=citas.count(),
+        citas_agenda_count=len(contexto_agenda.get("citas_agenda", citas)),
         citas_proximas=citas.filter(estado__in=[Cita.Estado.CONFIRMADA, Cita.Estado.REPROGRAMADA], fecha_hora_solicitada__gte=timezone.now())[:5],
         pacientes=Paciente.objects.filter(citas__especialista=perfil, citas__estado__in=estados_activos).annotate(
             total_citas=Count("citas", filter=Q(citas__especialista=perfil, citas__estado__in=estados_activos)),
@@ -1136,5 +1198,6 @@ def espacio_especialista(request):
         total_pacientes=citas.values("paciente_id").distinct().count(),
         citas_solicitadas=citas.filter(estado=Cita.Estado.SOLICITADA).count(),
         citas_atendidas=citas.filter(estado=Cita.Estado.ATENDIDA).count(),
+        **contexto_agenda,
 
     ))

@@ -24,6 +24,7 @@
   <link rel="stylesheet" href="{% static 'web/css/admin-dashboard.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/vitadent-brand-panels.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/procedimientos-cita.css' %}">
+  <link rel="stylesheet" href="{% static 'web/css/agenda-semanal.css' %}?v=20261207-4">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap">
 </head>
 <body class="admin-body doctor-body">
@@ -41,6 +42,7 @@
           <li class="{% if seccion_especialista == 'resumen' %}active{% endif %}"><a href="{% url 'espacio_especialista' %}" {% if seccion_especialista == 'resumen' %}aria-current="page"{% endif %}><i class="ti-dashboard" aria-hidden="true"></i><span>Resumen</span></a></li>
           <li class="{% if seccion_especialista == 'pacientes' %}active{% endif %}"><a href="{% url 'especialista_pacientes' %}" {% if seccion_especialista == 'pacientes' %}aria-current="page"{% endif %}><i class="ti-user" aria-hidden="true"></i><span>Mis pacientes</span></a></li>
           <li class="{% if seccion_especialista == 'agenda' %}active{% endif %}"><a href="{% url 'especialista_agenda' %}" {% if seccion_especialista == 'agenda' %}aria-current="page"{% endif %}><i class="ti-calendar" aria-hidden="true"></i><span>Mi agenda</span></a></li>
+          <li class="{% if seccion_especialista == 'agenda_general' %}active{% endif %}"><a href="{% url 'especialista_agenda_general' %}" {% if seccion_especialista == 'agenda_general' %}aria-current="page"{% endif %}><i class="ti-view-grid" aria-hidden="true"></i><span>Agenda general</span></a></li>
           {% if puede_ver_dashboard %}<li class="{% if seccion_especialista == 'dashboard' %}active{% endif %}"><a href="{% url 'especialista_dashboard' %}" {% if seccion_especialista == 'dashboard' %}aria-current="page"{% endif %}><i class="ti-bar-chart" aria-hidden="true"></i><span>Dashboard de clínica</span></a></li>{% endif %}
         </ul>
       </nav></div></div>

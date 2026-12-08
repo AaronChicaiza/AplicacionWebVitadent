@@ -53,6 +53,7 @@ urlpatterns = [
     path("doctor/", views.espacio_especialista, name="espacio_especialista"),
     path("doctor/pacientes/", views.espacio_especialista, name="especialista_pacientes"),
     path("doctor/agenda/", views.espacio_especialista, name="especialista_agenda"),
+    path("doctor/agenda-general/", views.espacio_especialista, name="especialista_agenda_general"),
     path("doctor/citas/<int:pk>/tratamientos/", vistas_procedimientos.procedimientos_cita, name="procedimientos_cita"),
     path("doctor/dashboard/", views.especialista_dashboard, name="especialista_dashboard"),
 ]

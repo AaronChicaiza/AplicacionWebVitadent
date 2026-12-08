@@ -1,5 +1,5 @@
 {% extends 'web/doctor/plantilla_especialista.html' %}
-{% block titulo %}{% if seccion_especialista == 'pacientes' %}Mis pacientes{% elif seccion_especialista == 'agenda' %}Mi agenda{% else %}Resumen profesional{% endif %} · VitaDent{% endblock %}
+{% block titulo %}{% if seccion_especialista == 'pacientes' %}Mis pacientes{% elif seccion_especialista == 'agenda_general' %}Agenda general{% elif seccion_especialista == 'agenda' %}Mi agenda{% else %}Resumen profesional{% endif %} · VitaDent{% endblock %}
 {% block contenido_especialista %}
 {% if seccion_especialista == 'resumen' %}
 <div class="doctor-page-heading"><div><h1>Resumen profesional</h1><p>{{ perfil.nombre_completo }} · {{ perfil.especialidad }}</p></div><a class="doctor-heading-link" href="{% url 'especialista_agenda' %}">Ver mi agenda <span aria-hidden="true">→</span></a></div>
@@ -25,6 +25,13 @@
   </tbody></table></div>
 </section>
 {% else %}
+{% if seccion_especialista == 'agenda' or seccion_especialista == 'agenda_general' %}
+<div class="doctor-page-heading"><div><h1>{% if seccion_especialista == 'agenda_general' %}Agenda general{% else %}Mi agenda{% endif %}</h1><p>{% if seccion_especialista == 'agenda_general' %}Citas de todos los especialistas en el horario de atención de VitaDent.{% else %}Citas asignadas a {{ perfil.nombre_completo }}.{% endif %}</p></div><span class="doctor-total">{{ citas_agenda_count }} citas en mi perfil</span></div>
+{% if seccion_especialista == 'agenda' %}{% include 'web/doctor/agenda_semanal.html' %}{% else %}<form class="filter-row doctor-agenda-filter" method="get"><label>Fecha <input type="date" name="fecha" value="{{ fecha_agenda|date:'Y-m-d' }}"></label><button class="admin-primary" type="submit">Ver agenda</button></form>
+<p class="agenda-general-hours">{{ horario_general }}</p>
+{% include 'web/_agenda_calendario.html' %}
+{% endif %}
+{% else %}
 <div class="doctor-page-heading"><div><h1>Mi agenda</h1><p>Solicitudes y citas asociadas a tu perfil profesional.</p></div><span class="doctor-total">{{ citas_agenda_count }} asignadas</span></div>
 <section class="doctor-section" aria-labelledby="agenda-citas-heading">
   <div class="doctor-section-heading"><div><h2 id="agenda-citas-heading">Citas de mi agenda</h2><p>Solicitadas, confirmadas y atendidas asociadas a tu perfil.</p></div></div>
@@ -33,5 +40,6 @@
     {% empty %}<tr class="doctor-empty-row"><td colspan="5"><div class="doctor-empty"><h3>Tu agenda todavía está vacía</h3><p>Las citas aparecerán cuando recepción las asigne a tu perfil.</p></div></td></tr>{% endfor %}
   </tbody></table></div>
 </section>
+{% endif %}
 {% endif %}
 {% endblock %}

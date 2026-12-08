@@ -79,7 +79,7 @@ def procedimientos_cita(request, pk):
         return redirect("procedimientos_cita", pk=pk)
     return render(request, "web/doctor/procedimientos_cita.html", contexto_base(
         perfil=perfil, seccion_especialista="agenda", puede_ver_dashboard=_es_veronica_martinez(perfil),
-        cita=cita, catalogo_precios=catalogo_agrupado(cita), editable=editable,
+        cita=cita, ahora=timezone.now(), catalogo_precios=catalogo_agrupado(cita), editable=editable,
         lineas=cita.procedimientos_realizados.all(),
     ))
 
