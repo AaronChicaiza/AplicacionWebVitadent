@@ -26,7 +26,7 @@
   <link rel="stylesheet" href="{% static 'vendor/datatables/sweetalert2.min.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/admin-datatables.css' %}?v=20261126-6">
   <link rel="stylesheet" href="{% static 'web/css/vitadent-brand-panels.css' %}?v=20261203-2">
-  <link rel="stylesheet" href="{% static 'web/css/vitadent-ui-polish.css' %}?v=20261208-1">
+  <link rel="stylesheet" href="{% static 'web/css/vitadent-ui-polish.css' %}?v=20261208-2">
   {% block estilos_gestion %}{% endblock %}
 </head>
 <body class="admin-body">
@@ -65,8 +65,8 @@
         <div class="header-inner">
           <button class="nav-btn" type="button" aria-label="Contraer o mostrar el menú"><span></span><span></span><span></span></button>
           <div class="header-context"><span class="context-dot"></span><span>Gestión VitaDent</span></div>
-          <a class="public-site-link admin-header-action admin-header-public" href="{% url 'inicio' %}"><i class="ti-world" aria-hidden="true"></i><span>Ver sitio público</span><i class="ti-arrow-top-right" aria-hidden="true"></i></a>
-          <form class="admin-header-logout-form" method="post" action="{% url 'salir_personal' %}">{% csrf_token %}<button class="public-site-link admin-header-action admin-header-logout" type="submit"><i class="ti-power-off" aria-hidden="true"></i><span>Salir</span></button></form>
+          <a class="public-site-link doctor-action-button admin-header-action admin-header-public" href="{% url 'inicio' %}"><i class="ti-world" aria-hidden="true"></i><span>Ver sitio público</span><i class="ti-arrow-top-right" aria-hidden="true"></i></a>
+          <form class="admin-header-logout-form" method="post" action="{% url 'salir_personal' %}">{% csrf_token %}<button class="public-site-link doctor-action-button doctor-action-logout admin-header-action admin-header-logout" type="submit"><i class="ti-power-off" aria-hidden="true"></i><span>Cerrar sesión</span></button></form>
         </div>
       </header>
       <div class="page-title-area"><div class="breadcrumbs-area"><p>VitaDent <span>/</span> Administración</p></div></div>

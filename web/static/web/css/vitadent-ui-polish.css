@@ -25,12 +25,12 @@
 
 /* Acciones del encabezado administrativo: versión con mayor contraste VitaDent. */
 .admin-body .header-area .header-inner{gap:12px}
-.admin-header-action{display:inline-flex!important;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:0 16px!important;border:1px solid transparent;border-radius:9px;background:#087e85;color:#fff!important;font-family:inherit;font-size:13px;font-weight:700;line-height:1.2;text-decoration:none!important;white-space:nowrap;box-shadow:0 3px 9px #075c6326;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
+.admin-body .header-area .header-inner .admin-header-action,.admin-body .header-area .header-inner form .admin-header-action{display:inline-flex!important;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:0 15px!important;border:1px solid transparent!important;border-radius:6px;background:#087e85;color:#fff!important;font-family:inherit;font-size:13px;font-weight:700;line-height:1.2;text-decoration:none!important;white-space:nowrap;box-shadow:0 3px 8px #075c6326;transition:background .18s ease,transform .18s ease,box-shadow .18s ease}
 .admin-header-action:hover{transform:translateY(-1px);box-shadow:0 6px 14px #075c6333}
 .admin-header-action:focus-visible{outline:3px solid #c5e900;outline-offset:3px}
 .admin-header-public{background:#087e85;color:#fff!important}
 .admin-header-public:hover{background:#05646b}
 .admin-header-logout-form{margin:0}
-.admin-header-logout{border-color:#b62935;background:#bd3540;color:#fff!important;cursor:pointer}
-.admin-header-logout:hover{background:#982630}
+.admin-body .header-area .header-inner form .admin-header-logout{border-color:#b62935!important;background:#c64049;color:#fff!important;cursor:pointer}
+.admin-body .header-area .header-inner form .admin-header-logout:hover{border-color:#a92f38!important;background:#a92f38;color:#fff!important}
 @media(max-width:575px){.admin-header-action{min-height:38px;padding:0 10px!important;gap:6px;font-size:12px}.admin-header-public .ti-world{display:none}}
