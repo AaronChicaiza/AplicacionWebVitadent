@@ -65,6 +65,7 @@ def procedimientos_cita(request, pk):
             if total > Decimal("99999999.99"):
                 messages.error(request, "El importe supera el máximo permitido.")
                 return redirect("procedimientos_cita", pk=pk)
+            era_edicion = cita.procedimientos_realizados.exists()
             cita.procedimientos_realizados.all().delete()
             ProcedimientoRealizado.objects.bulk_create([
                 ProcedimientoRealizado(
@@ -74,8 +75,8 @@ def procedimientos_cita(request, pk):
             ])
             cita.monto_total = total
             cita.save(update_fields=["monto_total"])
-            EventoAuditoria.objects.create(actor=request.user, accion="procedimientos_registrados", tipo_objeto="Cita", identificador_objeto=str(cita.pk), detalles={"lineas": len(seleccion), "total": str(total)})
-        messages.success(request, "Tratamientos y total guardados exitosamente. Administración puede registrar el pago.")
+            EventoAuditoria.objects.create(actor=request.user, accion="procedimientos_actualizados" if era_edicion else "procedimientos_registrados", tipo_objeto="Cita", identificador_objeto=str(cita.pk), detalles={"lineas": len(seleccion), "total": str(total)})
+        messages.success(request, "Tratamientos actualizados exitosamente." if era_edicion else "Tratamientos guardados exitosamente. Administración puede registrar el pago.")
         return redirect("procedimientos_cita", pk=pk)
     return render(request, "web/doctor/procedimientos_cita.html", contexto_base(
         perfil=perfil, seccion_especialista="agenda", puede_ver_dashboard=_es_veronica_martinez(perfil),

@@ -1,4 +1,18 @@
 (() => {
+  document.querySelectorAll('.doctor-alert').forEach(notice => {
+    if (!window.Swal) return;
+    const type = notice.dataset.type.split(' ')[0];
+    window.Swal.fire({toast: true, position: 'top-end', icon: type === 'success' ? 'success' : type === 'error' ? 'error' : 'info', title: notice.textContent.trim(), showConfirmButton: false, timer: 4500, timerProgressBar: true});
+    notice.hidden = true;
+  });
+  document.querySelectorAll('form[data-confirm-action]').forEach(actionForm => {
+    actionForm.addEventListener('submit', async event => {
+      if (!window.Swal || actionForm.dataset.confirmed === 'true' || !actionForm.checkValidity()) return;
+      event.preventDefault();
+      const result = await window.Swal.fire({title: actionForm.dataset.confirmAction, icon: 'question', showCancelButton: true, confirmButtonText: 'Sí, guardar', cancelButtonText: 'Volver', confirmButtonColor: '#087e85'});
+      if (result.isConfirmed) {actionForm.dataset.confirmed = 'true'; actionForm.requestSubmit();}
+    });
+  });
   const form = document.getElementById('form-procedimientos');
   const search = document.getElementById('buscar-tratamiento');
   if (search) {

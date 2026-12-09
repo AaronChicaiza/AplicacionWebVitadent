@@ -11,6 +11,7 @@
 .procedures-no-results{padding:26px;border:1px dashed #bfd3cc;color:#526963;text-align:center}
 .procedures-card[hidden],.procedures-no-results[hidden]{display:none!important}
 .doctor-action-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:0 14px;border:1px solid #c6d8d2;border-radius:5px;background:#fff;color:#17636a;font:600 12px/1.1 Arial,sans-serif;text-decoration:none;transition:background-color .15s,border-color .15s,transform .15s}
+.doctor-alert{padding:12px 15px;margin-bottom:14px;background:#e9f5ec;color:#215c36;border:1px solid #b8d9c2}.doctor-alert[data-type^="error"]{background:#fff0ed;color:#963b32;border-color:#edc1b8}.doctor-alert[hidden]{display:none!important}
 .doctor-action-button i{font-size:14px}
 .doctor-action-button:hover{border-color:#90beb4;background:#edf7f4;color:#104e53;transform:translateY(-1px)}
 .doctor-action-button:focus-visible,.procedures-search-field button:focus-visible{outline:2px solid #087d83;outline-offset:2px}

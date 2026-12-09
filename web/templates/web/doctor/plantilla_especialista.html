@@ -23,9 +23,10 @@
   <link rel="stylesheet" href="{% static 'web/css/doctor-panel.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/admin-dashboard.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/vitadent-brand-panels.css' %}">
-  <link rel="stylesheet" href="{% static 'web/css/procedimientos-cita.css' %}?v=20261207-3">
+  <link rel="stylesheet" href="{% static 'web/css/procedimientos-cita.css' %}?v=20261208-1">
   <link rel="stylesheet" href="{% static 'web/css/agenda-semanal.css' %}?v=20261207-5">
   <link rel="stylesheet" href="{% static 'web/css/vitadent-ui-polish.css' %}">
+  <link rel="stylesheet" href="{% static 'vendor/datatables/sweetalert2.min.css' %}">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800&display=swap">
 </head>
 <body class="admin-body doctor-body">
@@ -57,13 +58,14 @@
         <form class="header-logout-form" method="post" action="{% url 'salir_personal' %}">{% csrf_token %}<button class="public-site-link doctor-action-button doctor-action-logout" type="submit"><i class="ti-power-off" aria-hidden="true"></i><span>Cerrar sesión</span></button></form>
       </div></header>
       <div class="page-title-area"><div class="breadcrumbs-area"><p>VITADENT <span>/</span> PERFIL DE ESPECIALISTA</p></div></div>
-      <main class="main-content-inner" id="doctor-content">{% block contenido_especialista %}{% endblock %}</main>
+      <main class="main-content-inner" id="doctor-content">{% if messages %}<div class="doctor-alerts" aria-live="polite">{% for message in messages %}<div class="doctor-alert" data-type="{{ message.tags|default:'info' }}" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}{% block contenido_especialista %}{% endblock %}</main>
       <footer class="footer-area"><span>VitaDent · Espacio profesional</span><span>Datos limitados según el perfil autenticado</span></footer>
     </div>
   </div>
   <script src="{% static 'vendor/srtdash/assets/js/bootstrap.bundle.min.js' %}" defer></script>
   <script src="{% static 'vendor/srtdash/assets/js/metismenujs.min.js' %}" defer></script>
   <script src="{% static 'vendor/srtdash/assets/js/scripts.js' %}" defer></script>
-  <script src="{% static 'web/js/procedimientos-cita.js' %}?v=20261207-2" defer></script>
+  <script src="{% static 'vendor/datatables/sweetalert2.all.min.js' %}"></script>
+  <script src="{% static 'web/js/procedimientos-cita.js' %}?v=20261208-1" defer></script>
 </body>
 </html>
