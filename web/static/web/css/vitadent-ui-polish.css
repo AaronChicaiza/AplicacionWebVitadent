@@ -14,15 +14,15 @@
 .profile-form button:hover{background:#05646b}.profile-form small{color:#526963}
 .profile-error{color:#a82e38!important}.profile-notice{padding:12px 15px;margin:0 0 18px;border:1px solid #b4d9c2;background:#eaf8ef;color:#245c35}
 .reset-panel{max-width:530px;margin:60px auto;padding:35px;border:1px solid #d8e8e3;border-radius:12px;background:#fff}
-.floating-whatsapp{position:fixed;right:clamp(18px,3vw,38px);bottom:clamp(18px,3vw,34px);z-index:50;display:grid;place-items:center;width:62px;height:62px;padding:0;border:3px solid #fff;border-radius:50%;background:#16a765;color:#fff!important;text-decoration:none!important;box-shadow:0 5px 18px #103e2e38,0 1px 4px #103e2e20;transition:transform .18s ease,background .18s ease,box-shadow .18s ease}
-.floating-whatsapp:hover{background:#128c55;transform:translateY(-3px);box-shadow:0 9px 22px #103e2e42}.floating-whatsapp:focus-visible{outline:3px solid #c5e900;outline-offset:4px}
-.floating-whatsapp svg{display:block;width:34px;height:34px}
+.floating-whatsapp{position:fixed;right:clamp(18px,3vw,38px);bottom:clamp(18px,3vw,34px);z-index:50;display:grid;place-items:center;width:66px;height:66px;padding:0;border:0;border-radius:50%;background:transparent;color:#fff!important;text-decoration:none!important;transition:transform .18s ease}
+.floating-whatsapp:hover{transform:translateY(-3px)}.floating-whatsapp:focus-visible{outline:3px solid #c5e900;outline-offset:3px}
+.floating-whatsapp img{display:block;width:100%;height:100%;object-fit:contain}
 .floating-whatsapp span{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .hero-actions .btn,.cta-card .btn{border-radius:8px;box-shadow:0 5px 15px #007f8930;transition:transform .18s ease,box-shadow .18s ease}
 .hero-actions .btn:hover,.cta-card .btn:hover{transform:translateY(-2px);box-shadow:0 9px 22px #007f8940}
 .hero-actions .btn-outline{border:2px solid #087e85;background:#e8f7f5;color:#0a5b61}
 .svc-link{font-weight:800;text-decoration:underline;text-decoration-color:#b7da19;text-decoration-thickness:2px;text-underline-offset:5px}
-@media(max-width:760px){.profile-layout{grid-template-columns:1fr}.floating-whatsapp{width:58px;height:58px;padding:0}.floating-whatsapp svg{width:32px;height:32px}}
+@media(max-width:760px){.profile-layout{grid-template-columns:1fr}.floating-whatsapp{width:58px;height:58px;padding:0}}
 
 /* Acciones del encabezado administrativo: versión con mayor contraste VitaDent. */
 .admin-body .header-area .header-inner{gap:12px}

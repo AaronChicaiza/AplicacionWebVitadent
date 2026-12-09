@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="{% static 'vendor/pearl/css/style.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/vitadent-pearl.css' %}">
   <link rel="stylesheet" href="{% static 'web/css/roles-chat.css' %}">
-  <link rel="stylesheet" href="{% static 'web/css/vitadent-ui-polish.css' %}?v=20261208-3">
+  <link rel="stylesheet" href="{% static 'web/css/vitadent-ui-polish.css' %}?v=20261208-4">
   {% block css_extra %}{% endblock %}
 </head>
 <body>
@@ -37,7 +37,7 @@
     <div class="mobile-contact"><p><strong>Horario general</strong></p><p>Lun–vie 09h00–19h30<br>Sáb 08h00–15h30</p><p>La atención dominical se confirma según fecha.</p></div>
   </div></div>
   <main id="contenido">{% block contenido %}{% endblock %}</main>
-  {% if '/acceso/' not in request.path %}<a class="floating-whatsapp" href="{% url 'asistente_citas' %}" aria-label="Iniciar conversación por WhatsApp para agendar una cita"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.5 3.5A11.5 11.5 0 0 0 2.7 17.3L1 23l5.8-1.6A11.5 11.5 0 1 0 20.5 3.5ZM12.2 21a9.5 9.5 0 0 1-4.9-1.4l-.4-.2-3.5 1 1-3.4-.2-.4A9.5 9.5 0 1 1 12.2 21Zm5.2-7.1c-.3-.2-1.7-.8-2-1s-.5-.2-.7.1-.8 1-.9 1.2-.3.2-.6.1a7.8 7.8 0 0 1-2.3-1.4 8.4 8.4 0 0 1-1.6-2c-.2-.3 0-.5.1-.6l.5-.6.3-.5a.6.6 0 0 0 0-.6L9.3 6.5c-.2-.2-.5-.4-.7-.4h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.3 3.2 1.5 3.5a12.7 12.7 0 0 0 4.8 4.9 4.9 0 0 0 2.2.5c.9 0 2.1-.9 2.4-1.8.3-.8.3-1.5.2-1.7s-.3-.3-.6-.5Z"/></svg><span>Agendar cita</span></a>{% endif %}
+  {% if '/acceso/' not in request.path %}<a class="floating-whatsapp" href="{% url 'asistente_citas' %}" aria-label="Iniciar conversación para agendar una cita"><img src="{% static 'web/img/whatsapp-logo-referencia.png' %}" alt="" aria-hidden="true"><span>Agendar cita</span></a>{% endif %}
   <footer class="footer"><div class="container footer-grid">
     <div class="footer-about"><a class="brand vitadent-brand footer-brand" href="{% url 'inicio' %}"><img src="{% static 'web/img/vitadent-logo.png' %}" alt="VitaDent · Inteligencia odontológica"></a><p>Atención odontológica y acompañamiento profesional para cada etapa de tu salud oral.</p></div>
     <div><h5>Explora</h5><ul class="footer-links"><li><a href="{% url 'tratamientos' %}">Tratamientos</a></li><li><a href="{% url 'especialistas' %}">Especialistas</a></li><li><a href="{% url 'asistente_citas' %}">Asistente de citas</a></li></ul></div>
