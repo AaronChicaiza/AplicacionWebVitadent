@@ -43,3 +43,61 @@
 .profile-preview[hidden], .profile-placeholder[hidden] { display: none !important; }
 @media (max-width: 760px) { .location-layout { grid-template-columns: 1fr; } .location-map, .location-map iframe { min-height: 350px; } }
 .tone-santiago { background: #fff4b8 !important; color: #27322d; }
+
+/* Acciones de contenido: botones VitaDent, distintos de los enlaces de navegación. */
+.svc-link,.btn-ghost,.treatment-back-link,.footer-chat-link,
+.doctor-section-heading>a,.doctor-heading-link:not(.doctor-action-button),
+.panel-header>a,.table-action,.cita-table-responsive td>a{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;
+  padding:9px 15px;border:1px solid #087e85;border-radius:8px;background:#087e85;
+  color:#fff!important;font-size:13px;font-weight:700;line-height:1.35;text-decoration:none!important;
+  box-shadow:0 3px 7px #075c631a;transition:background-color .18s ease,box-shadow .18s ease;
+}
+.svc-link:hover,.btn-ghost:hover,.treatment-back-link:hover,.footer-chat-link:hover,
+.doctor-section-heading>a:hover,.doctor-heading-link:not(.doctor-action-button):hover,
+.panel-header>a:hover,.table-action:hover,.cita-table-responsive td>a:hover{background:#05636b;color:#fff;box-shadow:0 5px 12px #075c6326}
+.svc-link:focus-visible,.btn-ghost:focus-visible,.doctor-section-heading>a:focus-visible,.table-action:focus-visible{outline:3px solid #a6ca10;outline-offset:3px}
+.admin-primary{border-color:#087e85!important;border-radius:8px!important;background:#087e85!important;color:#fff!important;box-shadow:0 3px 7px #075c631a}
+.doctor-section-heading{flex-wrap:wrap}
+.agenda-mobile{display:none}
+.agenda-scroll{max-height:68vh}
+.week-agenda-scroll{max-height:70vh}
+.agenda-mobile-group{margin:0 0 8px;border:1px solid #d4e3df;border-radius:10px;background:#fff;overflow:hidden}
+.agenda-mobile-group>summary{display:flex;align-items:center;gap:9px;min-height:52px;padding:12px;cursor:pointer;list-style:none;border-top:3px solid var(--specialist-accent,#087e85);background:color-mix(in srgb,var(--specialist-accent,#087e85) 10%,white);color:#183a3d}
+.agenda-mobile-group>summary::-webkit-details-marker{display:none}
+.agenda-mobile-group>summary::after{content:'+';font-size:20px;line-height:1;flex:none}
+.agenda-mobile-group[open]>summary::after{content:'−'}
+.agenda-mobile-group>summary strong{min-width:0;overflow-wrap:break-word;font-size:13px;line-height:1.4}
+.agenda-mobile-group>summary time{font-weight:500}
+.agenda-mobile-count{margin-left:auto;font-size:11px;white-space:nowrap;color:#365954}
+.agenda-mobile-list{padding:0 12px}
+.agenda-mobile-appointment{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid #e1ebe7;font-size:13px;line-height:1.4}
+.agenda-mobile-appointment>time{color:#086b72;font-size:11px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.agenda-mobile-appointment strong,.agenda-mobile-patient{display:block;color:#163c40;font-weight:700;overflow-wrap:break-word}
+.agenda-mobile-patient{text-decoration:underline;text-underline-offset:3px}
+.agenda-mobile-appointment p{margin:3px 0;color:#486761;font-size:12px;overflow-wrap:break-word}
+.agenda-mobile-status{color:#386258;font-size:11px;white-space:nowrap}
+.agenda-mobile-empty{margin:0;padding:12px 0;color:#486761;font-size:12px}
+.agenda-mobile-professional{display:flex;align-items:center;justify-content:center;gap:9px;padding:14px 10px;margin:0 0 12px;font-size:16px;border-radius:9px;background:color-mix(in srgb,var(--specialist-accent,#087e85) 12%,white)}
+@media(max-width:850px){
+  .admin-body .page-container{padding-left:0!important}
+  .admin-body .main-content{margin-left:0!important;min-width:0;width:100%}
+  .admin-body .sidebar-menu{width:min(80vw,280px)!important;left:0!important;z-index:1000;transform:translateX(0);transition:transform .2s ease}
+  .admin-body .sbar_collapsed .sidebar-menu{transform:translateX(-100%);visibility:hidden}
+  .admin-body .page-container:not(.sbar_collapsed) .nav-btn{position:fixed;top:12px;right:12px;left:auto;z-index:1001;background:#fff;width:38px;height:38px;border-radius:6px}
+  .admin-body .header-area{height:auto!important;min-height:64px}
+  .admin-body .header-inner{display:grid!important;grid-template-columns:28px minmax(0,1fr) minmax(0,1fr);height:auto!important;min-width:0;gap:8px!important;padding:12px!important}
+  .admin-body .header-inner>.public-site-link{margin:0!important;justify-self:stretch}
+  .admin-body .header-inner>form{justify-self:stretch}
+  .admin-body .header-inner>form button{width:100%}
+  .admin-body .header-context{display:none}
+  .admin-body .header-inner .public-site-link{min-width:0!important;padding:8px!important;gap:5px!important;font-size:11px!important;min-height:38px;white-space:nowrap}
+  .admin-body .header-inner form{margin:0}
+  .agenda-desktop{display:none!important}
+  .agenda-mobile{display:block;width:100%;min-width:0}
+  .week-range{width:100%;margin:0;font-size:11px}
+  .filter-row{flex-wrap:wrap;gap:10px}
+  .filter-row label{min-width:0;max-width:100%}
+  .doctor-agenda-filter input{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.svc-link,.btn-ghost,.doctor-section-heading>a{transition:none}}

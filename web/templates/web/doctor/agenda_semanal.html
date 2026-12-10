@@ -1,11 +1,20 @@
 {% load static %}
 <form class="filter-row doctor-agenda-filter" method="get"><label>Semana de la fecha <input type="date" name="fecha" value="{{ fecha_agenda|date:'Y-m-d' }}"></label><button class="admin-primary" type="submit">Ver semana</button><span class="week-range">Semana del {{ semana_desde|date:'d/m/Y' }} al {{ dias_agenda.6.fecha|date:'d/m/Y' }}</span></form>
 <p class="agenda-general-hours">{{ horario_general }}</p>
-<section class="admin-panel week-agenda-panel {{ perfil.clase_color_agenda }}" aria-label="Agenda semanal de {{ perfil.nombre_completo }}"><div class="week-agenda-scroll"><div class="week-agenda-grid" data-hours="{{ horas_agenda|length }}">
+<section class="admin-panel week-agenda-panel agenda-desktop {{ perfil.clase_color_agenda }}" aria-label="Agenda semanal de {{ perfil.nombre_completo }}"><div class="week-agenda-scroll"><div class="week-agenda-grid" data-hours="{{ horas_agenda|length }}">
   <div class="week-specialist-heading"><span class="specialist-label-dot" aria-hidden="true"></span><h2>{{ perfil.nombre_completo }}</h2></div>
   <div class="week-agenda-corner">Hora</div>{% for dia in dias_agenda %}<div class="week-agenda-day"><strong>{{ dia.nombre }}</strong><span>{{ dia.fecha|date:'d/m' }}</span></div>{% endfor %}
   <div class="week-agenda-time-rail">{% for hora in horas_agenda %}<div>{{ hora|stringformat:'02d' }}:00</div>{% endfor %}</div>
   {% for dia in dias_agenda %}<div class="week-agenda-lane" aria-label="{{ dia.nombre }} {{ dia.fecha|date:'d/m' }}">{% for cita in citas_agenda %}{% if cita.dia_agenda == forloop.parentloop.counter0 %}<article class="week-appointment{% if cita.estado == 'solicitada' %} week-appointment-pending{% endif %}" data-top="{{ cita.minuto_inicio }}" data-duration="{{ cita.alto_minutos }}" title="{{ cita.fecha_hora_solicitada|date:'H:i' }}–{{ cita.hora_fin_agenda }} · {{ cita.get_estado_display }} · {{ cita.paciente.nombre_completo }} · {{ cita.tratamiento.nombre }}"><strong>{{ cita.fecha_hora_solicitada|date:'H:i' }}–{{ cita.hora_fin_agenda }}</strong><a class="week-patient-name" href="{% url 'procedimientos_cita' cita.pk %}" aria-label="Ver tratamientos de {{ cita.paciente.nombre_completo }} para la cita del {{ cita.fecha_hora_solicitada|date:'d/m/Y H:i' }}">{{ cita.paciente.nombre_completo }}</a><small>{{ cita.tratamiento.nombre }}</small><span class="week-compact-line"><b>{{ cita.fecha_hora_solicitada|date:'H:i' }}</b><a href="{% url 'procedimientos_cita' cita.pk %}" aria-label="Ver tratamientos de {{ cita.paciente.nombre_completo }} para la cita del {{ cita.fecha_hora_solicitada|date:'d/m/Y H:i' }}">{{ cita.paciente.nombre_completo }}</a></span></article>{% endif %}{% endfor %}</div>{% endfor %}
 </div></div></section>
+<section class="agenda-mobile {{ perfil.clase_color_agenda }}" aria-label="Agenda semanal compacta">
+  <h2 class="agenda-mobile-professional"><span class="specialist-label-dot" aria-hidden="true"></span>{{ perfil.nombre_completo }}</h2>
+  {% for dia in dias_agenda %}<details class="agenda-mobile-group" {% if dia.citas_moviles %}open{% endif %}>
+    <summary><strong>{{ dia.nombre }} <time>{{ dia.fecha|date:'d/m' }}</time></strong><span class="agenda-mobile-count">{{ dia.citas_moviles|length }} citas</span></summary>
+    <div class="agenda-mobile-list">{% for cita in dia.citas_moviles %}
+      <article class="agenda-mobile-appointment"><time>{{ cita.fecha_hora_solicitada|date:'H:i' }}–{{ cita.hora_fin_agenda }}</time><div><a class="agenda-mobile-patient" href="{% url 'procedimientos_cita' cita.pk %}">{{ cita.paciente.nombre_completo }}</a><p>{{ cita.tratamiento.nombre }}</p><span class="agenda-mobile-status">{{ cita.get_estado_display }}</span></div></article>
+    {% empty %}<p class="agenda-mobile-empty">Sin citas para este día.</p>{% endfor %}</div>
+  </details>{% endfor %}
+</section>
 {% if not citas_agenda %}<p class="agenda-empty-note">No tienes citas asignadas durante esta semana.</p>{% endif %}
 <script src="{% static 'web/js/agenda-semanal.js' %}?v=20261207-4" defer></script>

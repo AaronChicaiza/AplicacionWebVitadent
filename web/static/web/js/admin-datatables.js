@@ -1,4 +1,13 @@
 document.addEventListener('DOMContentLoaded', function () {
+  const mobilePanel = window.matchMedia('(max-width: 850px)');
+  const collapseMobileMenu = () => {
+    if (!mobilePanel.matches) return;
+    document.querySelector('.page-container')?.classList.add('sbar_collapsed');
+    document.querySelector('.nav-btn')?.setAttribute('aria-expanded', 'false');
+    document.querySelector('.sidebar-menu')?.setAttribute('aria-hidden', 'true');
+  };
+  collapseMobileMenu();
+  mobilePanel.addEventListener('change', collapseMobileMenu);
   const horariosSugeridos = document.getElementById('horarios-sugeridos');
   if (horariosSugeridos) {
     for (let minutoDelDia = 8 * 60; minutoDelDia <= 20 * 60; minutoDelDia += 15) {

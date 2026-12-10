@@ -1,4 +1,5 @@
 .admin-table-shell{padding:18px 20px 14px}
+#tabla-citas .status{white-space:nowrap;overflow-wrap:normal;word-break:normal;flex-shrink:0}
 .datatable-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
 .datatable-scroll:focus-visible{outline:2px solid #087d83;outline-offset:2px}
 .datatable-scroll table[data-datatable]{display:table!important;width:100%;min-width:680px;table-layout:auto}

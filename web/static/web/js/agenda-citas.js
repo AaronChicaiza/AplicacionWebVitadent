@@ -4,7 +4,7 @@ if (grid) {
   grid.style.setProperty('--agenda-doctors', String(doctors));
   const hours = Math.max(1, Number(grid.dataset.hours));
   // Una hora compacta mantiene legibles los bloques de 15 minutos.
-  const hourSize = 80;
+  const hourSize = 64;
   grid.style.setProperty('--agenda-hour-size', `${hourSize}px`);
   grid.style.setProperty('--agenda-hours', String(hours));
   document.querySelectorAll('.agenda-appointment').forEach((item) => {

@@ -72,7 +72,7 @@ body.admin-body { background: var(--vd-paper); color: var(--vd-charcoal); font-f
 .admin-body .admin-title-row a.agenda-manage-link:hover { color: #fff; }
 .agenda-general-hours { margin: 0 0 10px; color: #365c5b; font-size: 12px; font-weight: 700; }
 .agenda-empty-note { margin: 10px 0 0; color: #526663; font-size: 12px; text-align: center; }
-.agenda-grid { display: grid; grid-template-columns: 58px repeat(var(--agenda-doctors, 8), minmax(130px, 1fr)); width: 100%; min-width: 1100px; }
+.agenda-grid { display: grid; grid-template-columns: 58px repeat(var(--agenda-doctors, 8), minmax(110px, 1fr)); width: 100%; min-width: 1048px; }
 .agenda-corner, .agenda-doctor { position: sticky; top: 0; z-index: 2; min-height: 46px; padding: 7px 5px; background: #fff; border-bottom: 1px solid var(--vd-line); font-weight: 700; }
 .agenda-doctor { display: flex; align-items: center; gap: 8px; background: color-mix(in srgb, var(--specialist-accent) 12%, white); border-top: 4px solid var(--specialist-accent); }
 .agenda-time-rail { color: #526969; font-variant-numeric: tabular-nums; }

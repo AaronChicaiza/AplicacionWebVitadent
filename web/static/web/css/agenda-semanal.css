@@ -1,4 +1,4 @@
-.week-agenda-panel{--week-hour-height:104px;--week-heading-height:52px}
+.week-agenda-panel{--week-hour-height:96px;--week-heading-height:46px}
 .week-specialist-heading{grid-column:1/-1;position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:11px;height:var(--week-heading-height);padding:9px 18px;border-top:4px solid var(--specialist-accent);border-bottom:1px solid var(--vd-line,#dce6e1);background:color-mix(in srgb,var(--specialist-accent) 12%,white);color:var(--vd-charcoal,#303030);text-align:center}
 .week-specialist-heading .specialist-label-dot{width:13px;height:13px;flex:0 0 13px}
 .week-specialist-heading h2{margin:0;color:inherit;text-align:center;font-size:17px;font-weight:700;line-height:1.25}
@@ -15,13 +15,13 @@
 .week-agenda-time-rail{position:sticky;left:0;z-index:2;background:#f7faf8;color:#536a65;font-size:11px;font-variant-numeric:tabular-nums}
 .week-agenda-time-rail>div{height:var(--week-hour-height);padding:5px 8px;border-top:1px solid #dce6e1}
 .week-agenda-lane{position:relative;height:calc(var(--week-hour-height)*var(--week-hours,12));border-left:1px solid #dce6e1;background:repeating-linear-gradient(to bottom,#fff 0,#fff calc(var(--week-hour-height) - 1px),#dce6e1 calc(var(--week-hour-height) - 1px),#dce6e1 var(--week-hour-height))}
-.week-appointment{position:absolute;left:4px;right:4px;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:0;overflow:hidden;padding:3px 6px;border-left:4px solid var(--specialist-accent);border-radius:4px;background:color-mix(in srgb,var(--specialist-accent) 18%,white);color:#203438;font-size:12px;line-height:14px}
-.week-appointment>strong{flex:none;font-size:11px;line-height:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.week-appointment{position:absolute;left:4px;right:4px;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:0;overflow:hidden;padding:2px 5px;border-left:4px solid var(--specialist-accent);border-radius:4px;background:color-mix(in srgb,var(--specialist-accent) 18%,white);color:#203438;font-size:11px;line-height:12px}
+.week-appointment>strong{flex:none;font-size:10px;line-height:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .week-patient-name,.week-appointment small{display:block;flex:none;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .week-appointment a{color:inherit;text-decoration:none}
 .week-appointment a:hover,.week-appointment a:focus-visible{text-decoration:underline;text-underline-offset:2px}
 .week-appointment a:focus-visible{outline:2px solid #087d83;outline-offset:1px}
-.week-appointment small{color:#4b625e;font-size:11px;line-height:13px}
+.week-appointment small{color:#4b625e;font-size:10px;line-height:11px}
 .week-compact-line{display:none}
 .week-appointment--short{padding:0 4px;gap:0}
 .week-appointment--short>strong,.week-appointment--short>.week-patient-name{display:none}

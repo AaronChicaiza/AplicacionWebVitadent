@@ -969,10 +969,19 @@ def _datos_agenda(fecha_texto="", especialista_id=None, general=False):
         "fecha_agenda": dia,
         "horas_agenda": horas,
         "horario_general": horario_general,
-        "especialistas_agenda": especialistas,
+        "especialistas_agenda": _agrupar_citas_moviles(especialistas, citas),
         "citas_agenda": citas,
         "agenda_general": general,
     }
+
+
+def _agrupar_citas_moviles(especialistas, citas):
+    for especialista in especialistas:
+        especialista.citas_moviles = sorted(
+            (cita for cita in citas if cita.especialista_id == especialista.pk),
+            key=lambda cita: cita.fecha_hora_solicitada,
+        )
+    return especialistas
 
 
 def _datos_agenda_semanal(perfil, fecha_texto=""):
@@ -1005,7 +1014,10 @@ def _datos_agenda_semanal(perfil, fecha_texto=""):
         "fecha_agenda": elegida,
         "semana_desde": lunes,
         "horas_agenda": horas,
-        "dias_agenda": dias,
+        "dias_agenda": [{**dia, "citas_moviles": sorted(
+            (cita for cita in citas if cita.dia_agenda == indice),
+            key=lambda cita: cita.fecha_hora_solicitada,
+        )} for indice, dia in enumerate(dias)],
         "citas_agenda": citas,
         "horario_general": "Lunes a viernes · 09:00–19:30 · Sábado · 08:00–15:30 · Domingo · atención especial",
     }
