@@ -327,6 +327,7 @@ actions:
   - action_consultar_disponibilidad
   - action_orientar_sintomas
   - action_disponibilidad_durante_reserva
+  - action_llm_fallback
 
 session_config:
   session_expiration_time: 60

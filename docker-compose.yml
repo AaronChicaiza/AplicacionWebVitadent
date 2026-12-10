@@ -52,6 +52,9 @@ services:
       WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
       WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
       WHATSAPP_GRAPH_API_VERSION: ${WHATSAPP_GRAPH_API_VERSION:-v25.0}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OPENAI_TIMEOUT_SECONDS: ${OPENAI_TIMEOUT_SECONDS:-12}
       EMAIL_HOST: ${EMAIL_HOST:-}
       EMAIL_PORT: ${EMAIL_PORT:-587}
       EMAIL_USE_TLS: ${EMAIL_USE_TLS:-True}
@@ -79,16 +82,21 @@ services:
       context: .
       dockerfile: rasa/Dockerfile
     restart: unless-stopped
-    command: ["sh", "-c", "rasa train --fixed-model-name vitadent && rasa run --enable-api --credentials credentials.yml --endpoints endpoints.yml --model models/vitadent.tar.gz --port 5005 --interface 0.0.0.0"]
+    command: ["sh", "-c", "if [ ! -s models/vitadent.tar.gz ]; then rasa train --fixed-model-name vitadent; fi; exec rasa run --enable-api --credentials credentials.yml --endpoints endpoints.yml --model models/vitadent.tar.gz --port 5005 --interface 0.0.0.0"]
     environment:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       VITADENT_RASA_TOKEN: ${VITADENT_RASA_TOKEN:-}
       VITADENT_DJANGO_INTERNAL_URL: http://web:8000
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OPENAI_TIMEOUT_SECONDS: ${OPENAI_TIMEOUT_SECONDS:-12}
     depends_on:
       redis: {condition: service_healthy}
       actions: {condition: service_started}
+    volumes:
+      - rasa_models:/app/rasa/models
     networks: [privada]
 
   actions:
@@ -100,12 +108,16 @@ services:
     environment:
       VITADENT_RASA_TOKEN: ${VITADENT_RASA_TOKEN:-}
       VITADENT_DJANGO_INTERNAL_URL: http://web:8000
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OPENAI_TIMEOUT_SECONDS: ${OPENAI_TIMEOUT_SECONDS:-12}
     networks: [privada]
 
 volumes:
   postgres_data:
   redis_data:
   profile_media:
+  rasa_models:
 
 networks:
   privada:

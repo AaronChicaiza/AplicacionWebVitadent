@@ -17,12 +17,17 @@ Aplicación web Django en español para el sitio público y la gestión odontol�
 - La agenda agrupa horarios por especialista y usa los colores solicitados. La duración editable de cada tratamiento admite 15 minutos como mínimo y pasos de 15; vacía usa 30 minutos predeterminados.
 - Cada especialista registra en su agenda los procedimientos realmente realizados y suma unidades por cada opción de precio. Administración registra después los pagos recibidos, incluidos abonos parciales; el saldo queda visible. Solo esos pagos alimentan el dashboard de Verónica Martínez, que muestra ingresos por fecha de cobro y cantidades de procedimientos. El acceso raíz administrativo abre citas.
 - Las migraciones `0010` y `0011` cargan el catálogo público; `0015` a `0017` crean el detalle de procedimientos, las opciones de precio indicadas por VitaDent y conservan los cobros anteriores. `Extracciones` puede repetirse en áreas distintas; el admin, los selectores de citas y las páginas públicas consultan la misma lista. Ejecuta `python manage.py migrate` después de actualizar el proyecto.
+- Las migraciones `0019` y `0020` guardan las descripciones, propósitos y rutas de imágenes de los tratamientos en PostgreSQL, normalizan los nombres del equipo y agregan a Santiago Salazar con etiqueta amarilla. Su especialidad queda vacía hasta que la clínica la confirme.
 - Las secciones de gestión usan DataTables en español para buscar, ordenar y paginar. Los catálogos incluyen exportación; pacientes y citas no se exportan para proteger datos personales. Crear, editar y eliminar se hace dentro del panel, con formularios modales y confirmación.
 - Los registros relacionados con citas o historial se desactivan o se conservan en vez de borrarse físicamente.
 - Cada especialista inicia sesión con su cuenta propia y ve solo las citas asignadas a su perfil.
 - Django valida campos y catálogos en servidor; usa ORM parametrizado, protección CSRF en formularios, Argon2 para contraseñas, limitación de solicitudes, permisos por rol y registros de auditoría.
 - El webhook comprueba la firma SHA-256 de Meta. Las rutas internas de Rasa exigen `VITADENT_RASA_TOKEN`.
 - Mensajes y conversaciones pueden purgarse con `python manage.py purgar_conversaciones`; la retención predeterminada está configurada en 30 días.
+
+## Editar el contenido público
+
+Los textos de presentación, enlaces y disposición de imágenes se editan en `web/templates/web/inicio.html`, `tratamientos.html`, `detalle_area_tratamiento.html`, `especialistas.html` y `ubicacion.html`. El nombre y la especialidad de cada profesional, así como las áreas, nombres, descripciones, propósitos y rutas de ilustraciones de los tratamientos, se consultan de PostgreSQL. Esos datos se editan en el panel de administración; la plantilla los muestra mediante variables Django. `web/datos_demo.py` y `cargar_catalogo_vitadent` solo conservan el catálogo inicial para instalaciones nuevas y no sustituyen ni sobrescriben cambios hechos en la base.
 
 ## Ejecutar Django localmente
 
@@ -54,7 +59,7 @@ Dentro de Docker Compose, la aplicación usa el hostname `db`; fuera de Compose 
 
 Las variables necesarias están enumeradas en `.env.example`: número público, token de verificación, secreto de aplicación, token de acceso, identificador del número y token interno Rasa. El webhook que se registra en Meta es `https://<dominio-publico>/api/whatsapp/webhook/`; requiere HTTPS y la configuración de la aplicación y número empresarial de VitaDent.
 
-Rasa 3.6 y sus acciones corren en Python 3.10, separado del Django en Python 3.12. Completa `.env` con una contraseña PostgreSQL y un `VITADENT_RASA_TOKEN` aleatorios antes de iniciar todo el stack: `docker compose up --build`. Compose migra la base antes de iniciar Django. Expone Django en `127.0.0.1:8000`, PostgreSQL en `127.0.0.1:5432`; Rasa, acciones y Redis permanecen en la red privada del proyecto. Los datos persisten en volúmenes `postgres_data` y `redis_data`.
+Rasa 3.6 y sus acciones corren en Python 3.10, separado del Django en Python 3.12. Completa `.env` con una contraseña PostgreSQL y un `VITADENT_RASA_TOKEN` aleatorios antes de iniciar todo el stack: `docker compose up --build`. Compose migra la base antes de iniciar Django. Django se expone solo en `127.0.0.1:8000`; PostgreSQL, Rasa, acciones y Redis permanecen en la red privada del proyecto. Los datos persisten en volúmenes `postgres_data`, `redis_data` y `rasa_models`. Rasa entrena al primer arranque si no hay un modelo guardado; los reinicios posteriores cargan el modelo existente. Para actualizarlo tras cambios de NLU o reglas, ejecuta `docker compose run --rm rasa rasa train --fixed-model-name vitadent` y luego `docker compose restart rasa`. El archivo `rasa/models/vitadent.tar.gz` está excluido de Git; transfiere el artefacto o vuelve a entrenar en un servidor nuevo.
 
 ## Configuración antes de producción
 

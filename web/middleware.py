@@ -71,9 +71,10 @@ class CabecerasSeguridadMiddleware:
         respuesta = self.get_response(request)
         respuesta["Content-Security-Policy"] = (
             "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; "
-            "object-src 'none'; img-src 'self' data:; font-src 'self' data:; "
+            "object-src 'none'; img-src 'self' data:; "
             "style-src 'self' https://fonts.googleapis.com; "
-            "font-src 'self' data: https://fonts.gstatic.com; script-src 'self'; connect-src 'self'"
+            "font-src 'self' data: https://fonts.gstatic.com; frame-src https://www.google.com https://maps.google.com; "
+            "script-src 'self'; connect-src 'self'"
         )
         respuesta["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         respuesta["X-Frame-Options"] = "DENY"

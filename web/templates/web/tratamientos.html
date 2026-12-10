@@ -9,14 +9,13 @@
     {% for grupo in grupos_tratamientos %}
       <article class="treatment-category" id="{{ grupo.id }}">
         <a class="treatment-category-link" href="{% url 'detalle_area_tratamiento' grupo.id %}" aria-label="Ver procedimientos de {{ grupo.nombre }}">
-          <img class="treatment-category-image" src="{% static grupo.imagen %}" alt="{{ grupo.alt }}" loading="lazy">
+          <img class="treatment-category-image" src="{% static 'web/img/areas/' %}{{ grupo.id }}.webp" alt="{{ grupo.nombre }}" loading="lazy">
           <span class="treatment-category-content"><span class="treatment-category-heading">{{ grupo.nombre }}<span aria-hidden="true">↗</span></span><span class="treatment-category-count">{{ grupo.procedimientos|length }} procedimientos</span></span>
         </a>
-        <ul class="treatment-items treatment-category-list">{% for procedimiento in grupo.procedimientos %}<li>{{ procedimiento }}</li>{% endfor %}</ul>
+        <ul class="treatment-items treatment-category-list">{% for procedimiento in grupo.procedimientos %}<li>{{ procedimiento.nombre }}</li>{% endfor %}</ul>
       </article>
     {% endfor %}
   </div>
-  <p class="treatment-photo-note">Fotografías ilustrativas; las personas y espacios no corresponden a pacientes ni personal de VitaDent.</p>
 </div></section>
 <section class="section"><div class="container cta-card"><div><h2>¿Tienes dudas sobre un tratamiento?</h2><p>El asistente puede orientarte para iniciar tu solicitud de cita.</p></div><a class="btn btn-primary btn-lg" href="{% url 'asistente_citas' %}">Conversar para agendar <span aria-hidden="true">↗</span></a></div></section>
 {% endblock %}

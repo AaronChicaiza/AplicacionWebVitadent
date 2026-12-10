@@ -24,6 +24,7 @@
         <li><a href="{% url 'inicio' %}" {% if request.path == '/' %}aria-current="page"{% endif %}>Inicio</a></li>
         <li><a href="{% url 'tratamientos' %}" {% if '/tratamientos/' in request.path %}aria-current="page"{% endif %}>Tratamientos</a></li>
         <li><a href="{% url 'especialistas' %}" {% if request.path == '/equipo/' %}aria-current="page"{% endif %}>Especialistas</a></li>
+        <li><a href="{% url 'ubicacion' %}" {% if request.path == '/ubicacion/' %}aria-current="page"{% endif %}>Ubicación</a></li>
         <li><a href="{% url 'acceso_personal' %}">Personal</a></li>
       </ul></nav>
       <div class="nav-cta">
@@ -33,17 +34,17 @@
   </header>
   <div class="mobile-menu" id="mobile-menu" data-mobile-menu><div class="mobile-panel">
     <div class="mobile-head"><a class="brand vitadent-brand" href="{% url 'inicio' %}" aria-label="VitaDent, inicio"><img src="{% static 'web/img/vitadent-logo.png' %}" alt="VitaDent"></a><button class="mobile-close" type="button" data-nav-close aria-label="Cerrar menú">&times;</button></div>
-    <a class="m-link" href="{% url 'inicio' %}">Inicio</a><a class="m-link" href="{% url 'tratamientos' %}">Tratamientos</a><a class="m-link" href="{% url 'especialistas' %}">Especialistas</a><a class="m-link" href="{% url 'acceso_personal' %}">Acceso del personal</a>
+    <a class="m-link" href="{% url 'inicio' %}">Inicio</a><a class="m-link" href="{% url 'tratamientos' %}">Tratamientos</a><a class="m-link" href="{% url 'especialistas' %}">Especialistas</a><a class="m-link" href="{% url 'ubicacion' %}">Ubicación</a><a class="m-link" href="{% url 'acceso_personal' %}">Acceso del personal</a>
     <div class="mobile-contact"><p><strong>Horario general</strong></p><p>Lun–vie 09h00–19h30<br>Sáb 08h00–15h30</p><p>La atención dominical se confirma según fecha.</p></div>
   </div></div>
   <main id="contenido">{% block contenido %}{% endblock %}</main>
   {% if '/acceso/' not in request.path %}<a class="floating-whatsapp" href="{% url 'asistente_citas' %}" aria-label="Iniciar conversación para agendar una cita"><img src="{% static 'web/img/whatsapp-logo-referencia.png' %}" alt="" aria-hidden="true"><span>Agendar cita</span></a>{% endif %}
   <footer class="footer"><div class="container footer-grid">
     <div class="footer-about"><a class="brand vitadent-brand footer-brand" href="{% url 'inicio' %}"><img src="{% static 'web/img/vitadent-logo.png' %}" alt="VitaDent · Inteligencia odontológica"></a><p>Atención odontológica y acompañamiento profesional para cada etapa de tu salud oral.</p></div>
-    <div><h5>Explora</h5><ul class="footer-links"><li><a href="{% url 'tratamientos' %}">Tratamientos</a></li><li><a href="{% url 'especialistas' %}">Especialistas</a></li><li><a href="{% url 'asistente_citas' %}">Asistente de citas</a></li></ul></div>
+    <div><h5>Explora</h5><ul class="footer-links"><li><a href="{% url 'tratamientos' %}">Tratamientos</a></li><li><a href="{% url 'especialistas' %}">Especialistas</a></li><li><a href="{% url 'ubicacion' %}">Ubicación</a></li><li><a href="{% url 'asistente_citas' %}">Asistente de citas</a></li></ul></div>
     <div><h5>Visítanos</h5><ul class="footer-links"><li>{{ direccion_clinica }}</li><li>Lun–vie · 09h00–19h30</li><li>Sábados · 08h00–15h30</li></ul></div>
-    <div><h5>Atención</h5><p>Para solicitar una cita, inicia una conversación con el asistente virtual. La disponibilidad se confirma con la clínica.</p><a class="footer-chat-link" href="{% url 'asistente_citas' %}">Abrir asistente <span aria-hidden="true">↗</span></a></div>
-  </div><div class="container footer-bottom"><span>© {% now "Y" %} VitaDent</span><a href="{% url 'acceso_personal' %}">Acceso del personal</a><span>Información basada en los datos proporcionados por la clínica.</span></div></footer>
+    <div><h5>Atención</h5><p>Para solicitar una cita, inicia una conversación con el asistente virtual.</p><a class="footer-chat-link" href="{% url 'asistente_citas' %}">Abrir asistente <span aria-hidden="true">↗</span></a></div>
+  </div><div class="container footer-bottom"><span>© {% now "Y" %} VitaDent</span><a href="{% url 'acceso_personal' %}">Acceso del personal</a></div></footer>
   <script src="{% static 'vendor/pearl/js/main.js' %}" defer></script>
   <script src="{% static 'web/js/site.js' %}" defer></script>
   {% block scripts_extra %}{% endblock %}

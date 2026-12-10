@@ -1,15 +1,4 @@
-"""Datos usados como respaldo mientras se aplica la migración de VitaDent."""
-
-ESPECIALISTAS = [
-    {"nombre": "Dra. Verónica Martínez", "especialidad": "Rehabilitación oral y ortodoncia", "iniciales": "VM", "tono": "lime"},
-    {"nombre": "Dra. Daniela Delgado", "especialidad": "Ortodoncia", "iniciales": "DD", "tono": "dark"},
-    {"nombre": "Dra. Odalis Monar", "especialidad": "Ortodoncia", "iniciales": "OM", "tono": "rose"},
-    {"nombre": "Dra. Karen Iza", "especialidad": "Odontología general", "iniciales": "KI", "tono": "orange"},
-    {"nombre": "Dra. Mishel Guamán", "especialidad": "Endodoncia", "iniciales": "MG", "tono": "purple"},
-    {"nombre": "Dr. Adrián Quinatoa", "especialidad": "Cirugía maxilofacial", "iniciales": "AQ", "tono": "red"},
-    {"nombre": "Dr. Wilson Moya", "especialidad": "Rehabilitación oral", "iniciales": "WM", "tono": "cyan"},
-    {"nombre": "Dra. Daysi Amores", "especialidad": "Odontología general", "iniciales": "DA", "tono": "blue"},
-]
+"""Catálogo inicial histórico para migraciones y cargas manuales; la aplicación consulta PostgreSQL."""
 
 GRUPOS_TRATAMIENTOS = [
     {"nombre": "Rayos-X", "id": "rayos-x", "imagen": "web/img/areas/rayos-x.webp", "alt": "Paciente en equipo de radiografía panorámica dental durante la preparación del estudio", "procedimientos": ["Panorámica", "Periapical", "Lateral de cráneo", "Carpal"]},

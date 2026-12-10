@@ -481,7 +481,7 @@ rules:
   - rule: Responder mensaje no entendido
     steps:
       - intent: nlu_fallback
-      - action: utter_fallback
+      - action: action_llm_fallback
 
   - rule: Transferir reserva a recepción
     condition:

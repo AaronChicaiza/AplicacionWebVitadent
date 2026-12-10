@@ -1,0 +1,9 @@
+{% extends 'web/plantilla_publica.html' %}
+{% block titulo %}Ubicación · VitaDent{% endblock %}
+{% block contenido %}
+<section class="page-hero"><div class="container"><p class="crumbs"><a href="{% url 'inicio' %}">Inicio</a> › Ubicación</p><h1>Encuéntranos en Pujilí</h1><p>{{ direccion_clinica }}</p></div></section>
+<section class="section"><div class="container location-layout">
+  <div class="location-map"><iframe title="Ubicación de VitaDent en Google Maps" src="https://www.google.com/maps?q=28W2%2BJV%20Pujil%C3%AD%2C%20Ecuador&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
+  <div class="location-info"><h2>VitaDent</h2><p>{{ direccion_clinica }}</p><p>Código de ubicación: 28W2+JV Pujilí</p><a class="btn btn-primary" href="https://www.google.com/maps/search/?api=1&query=28W2%2BJV%20Pujil%C3%AD%2C%20Ecuador" target="_blank" rel="noopener noreferrer">Abrir indicaciones en Google Maps ↗</a></div>
+</div></section>
+{% endblock %}

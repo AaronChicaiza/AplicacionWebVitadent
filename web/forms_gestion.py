@@ -6,9 +6,8 @@ solo controla la presentación y nunca sustituye estas comprobaciones.
 
 from django import forms
 from django.contrib.auth import get_user_model
-from django.db.models import Case, IntegerField, Q, Value, When
+from django.db.models import Q
 
-from .datos_demo import ORDEN_AREAS_TRATAMIENTO, ORDEN_PARES_TRATAMIENTO
 from .models import Especialista, HorarioAtencion, Paciente, Sucursal, Tratamiento, Cita, TarifaProcedimiento
 
 
@@ -42,28 +41,27 @@ class EspecialistaGestionForm(forms.ModelForm):
 
 
 class TratamientoGestionForm(forms.ModelForm):
-    area = forms.ChoiceField(choices=[(area, area) for area in ORDEN_AREAS_TRATAMIENTO], label="Área o especialidad")
+    area = forms.CharField(max_length=100, label="Área o especialidad")
 
     class Meta:
         model = Tratamiento
-        fields = ("nombre", "area", "duracion_minutos", "activo")
+        fields = ("nombre", "area", "descripcion", "proposito", "imagen", "duracion_minutos", "activo")
         labels = {
             "nombre": "Tratamiento",
             "area": "Área o especialidad",
+            "descripcion": "¿Qué es?",
+            "proposito": "¿Para qué sirve?",
+            "imagen": "Ruta de la ilustración",
             "duracion_minutos": "Duración de la cita (minutos)",
             "activo": "Disponible en el catálogo",
         }
         widgets = {
             "nombre": forms.TextInput(attrs={"maxlength": 140}),
+            "descripcion": forms.Textarea(attrs={"rows": 3}),
+            "proposito": forms.Textarea(attrs={"rows": 3}),
+            "imagen": forms.TextInput(attrs={"maxlength": 240}),
             "duracion_minutos": forms.NumberInput(attrs={"min": 15, "max": 32760, "step": 15}),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        area_actual = getattr(self.instance, "area", "")
-        if area_actual and area_actual not in ORDEN_AREAS_TRATAMIENTO:
-            self.fields["area"].choices = [*self.fields["area"].choices, (area_actual, f"{area_actual} (inactiva)")]
-
 
 class TarifaGestionForm(forms.ModelForm):
     class Meta:
@@ -170,8 +168,7 @@ class CitaGestionForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        orden_catalogo = Case(*[When(nombre=nombre, area=area, then=Value(indice)) for indice, (nombre, area) in enumerate(ORDEN_PARES_TRATAMIENTO)], default=Value(len(ORDEN_PARES_TRATAMIENTO)), output_field=IntegerField())
-        self.fields["tratamiento"].queryset = Tratamiento.objects.filter(Q(activo=True) | Q(pk=self.instance.tratamiento_id)).order_by(orden_catalogo)
+        self.fields["tratamiento"].queryset = Tratamiento.objects.filter(Q(activo=True) | Q(pk=self.instance.tratamiento_id)).order_by("area", "nombre")
         self.fields["especialista"].queryset = Especialista.objects.filter(Q(activo=True) | Q(pk=self.instance.especialista_id)).order_by("nombre_completo")
         self.fields["sucursal"].queryset = Sucursal.objects.filter(Q(activa=True) | Q(pk=self.instance.sucursal_id)).order_by("nombre")
         self.fields["especialista"].required = False

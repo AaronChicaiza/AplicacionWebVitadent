@@ -11,14 +11,14 @@
       <p class="hero-sub">Conoce las áreas de atención y el equipo VitaDent. Agenda tu cita por WhatsApp con ayuda del asistente virtual.</p>
       <div class="hero-actions"><a class="btn btn-primary btn-lg" href="{% url 'asistente_citas' %}">Agendar por WhatsApp <span aria-hidden="true">↗</span></a><a class="btn btn-outline btn-lg" href="{% url 'tratamientos' %}">Ver tratamientos</a></div>
       <div class="trust-row vitadent-facts" aria-label="Información de la clínica">
-        <div class="trust"><div class="num">09</div><div class="lbl">Profesionales</div></div>
-        <div class="trust"><div class="num">08</div><div class="lbl">Áreas de atención</div></div>
+        <div class="trust"><div class="num">{{ especialistas|length }}</div><div class="lbl">Profesionales</div></div>
+        <div class="trust"><div class="num">{{ grupos_tratamientos|length }}</div><div class="lbl">Áreas de atención</div></div>
         <div class="trust"><div class="num">L–S</div><div class="lbl">Atención con cita</div></div>
         <div class="trust"><div class="num">VD</div><div class="lbl">Asistente virtual</div></div>
       </div>
     </div>
     <div class="hero-form">
-      <div class="hero-photo-card"><img src="{% static 'vendor/pearl/img/treat-emergency.jpg' %}" alt="Imagen ilustrativa de un consultorio odontológico"><div class="hero-photo-shade"></div><div class="hero-photo-caption"><span class="hero-photo-mark">✳</span><div><strong>Atención odontológica</strong><span>Conoce las áreas y el equipo de VitaDent</span></div></div><span class="hero-photo-note">Imagen ilustrativa</span></div>
+      <div class="hero-photo-card"><img src="{% static 'vendor/pearl/img/treat-emergency.jpg' %}" alt="Consultorio odontológico"><div class="hero-photo-shade"></div><div class="hero-photo-caption"><span class="hero-photo-mark">✳</span><div><strong>Atención odontológica</strong><span>Conoce las áreas y el equipo de VitaDent</span></div></div></div>
     </div>
   </div>
 </section>
@@ -26,22 +26,21 @@
   <div class="section-head center"><span class="eyebrow">Áreas de atención</span><h2>El cuidado adecuado para cada necesidad.</h2><p>Explora los servicios que constan en la información de VitaDent. La indicación de tratamiento se define con un profesional.</p></div>
   <div class="svc-grid treatment-catalog home-treatment-catalog">
     {% for grupo in grupos_tratamientos %}
-    <article class="treatment-category" id="inicio-{{ grupo.id }}"><img class="treatment-category-image" src="{% static grupo.imagen %}" alt="{{ grupo.alt }}" loading="lazy"><div class="treatment-category-content"><h3>{{ grupo.nombre }}</h3><ul class="treatment-items">{% for procedimiento in grupo.procedimientos %}<li>{{ procedimiento }}</li>{% endfor %}</ul><a class="svc-link" href="{% url 'detalle_area_tratamiento' grupo.id %}">Ver área <span aria-hidden="true">→</span></a></div></article>
+    <article class="treatment-category" id="inicio-{{ grupo.id }}"><img class="treatment-category-image" src="{% static 'web/img/areas/' %}{{ grupo.id }}.webp" alt="{{ grupo.nombre }}" loading="lazy"><div class="treatment-category-content"><h3>{{ grupo.nombre }}</h3><ul class="treatment-items">{% for procedimiento in grupo.procedimientos %}<li>{{ procedimiento.nombre }}</li>{% endfor %}</ul><a class="svc-link" href="{% url 'detalle_area_tratamiento' grupo.id %}">Ver área <span aria-hidden="true">→</span></a></div></article>
     {% endfor %}
   </div>
   <div class="section-action"><a class="btn btn-ghost" href="{% url 'tratamientos' %}">Ver todas las áreas de atención <span aria-hidden="true">↗</span></a></div>
-  <p class="image-disclaimer-text">Imágenes ilustrativas; las personas y espacios no corresponden a VitaDent.</p>
 </div></section>
 <section class="section"><div class="container why-grid">
-  <div class="why-media"><img src="{% static 'vendor/pearl/img/why-clinic.jpg' %}" alt="Imagen ilustrativa de un espacio de atención odontológica"><div class="float-card"><span class="fc-ico">✳</span><div><strong>Atención con cita</strong><span>Horario general de VitaDent</span></div></div><span class="image-disclaimer">Imagen ilustrativa</span></div>
+  <div class="why-media"><img src="{% static 'vendor/pearl/img/why-clinic.jpg' %}" alt="Espacio de atención odontológica"><div class="float-card"><span class="fc-ico">✳</span><div><strong>Atención con cita</strong><span>Horario general de VitaDent</span></div></div></div>
   <div><span class="eyebrow">Cómo empezar</span><h2>Un primer paso sencillo para coordinar tu atención.</h2><p class="lead">Escribe por WhatsApp al asistente. Te orientará y recopilará los datos necesarios para enviar una solicitud.</p>
-    <ul class="why-list"><li class="why-item"><span class="wi-ico">01</span><div><h4>Inicia por WhatsApp</h4><p>No necesitas crear una cuenta para solicitar una cita.</p></div></li><li class="why-item"><span class="wi-ico">02</span><div><h4>Indica tu motivo de consulta</h4><p>El asistente te orientará con las áreas y especialistas registrados.</p></div></li><li class="why-item"><span class="wi-ico">03</span><div><h4>La clínica confirma disponibilidad</h4><p>La agenda se coordina según los horarios reales del profesional.</p></div></li></ul>
+    <ul class="why-list"><li class="why-item"><span class="wi-ico">01</span><div><h4>Inicia por WhatsApp</h4><p>No necesitas crear una cuenta para solicitar una cita.</p></div></li><li class="why-item"><span class="wi-ico">02</span><div><h4>Indica tu motivo de consulta</h4><p>El asistente te orientará con las áreas y especialistas registrados.</p></div></li><li class="why-item"><span class="wi-ico">03</span><div><h4>Elige un horario disponible</h4><p>Si los datos y el horario son válidos, la cita queda agendada en el sistema.</p></div></li></ul>
     <a class="svc-link" href="{% url 'asistente_citas' %}">Agendar cita por WhatsApp <span aria-hidden="true">→</span></a>
   </div>
 </div></section>
-<section class="section section-tint" id="team"><div class="container"><div class="section-head center"><span class="eyebrow">Equipo VitaDent</span><h2>Profesionales de distintas especialidades.</h2><p>Los datos corresponden al equipo indicado en el manual de la clínica. Las fotografías institucionales están pendientes.</p></div>
-  <div class="team-grid team-preview-grid">{% for especialista in especialistas|slice:":3" %}<article class="team-card"><div class="team-photo team-initials tone-{{ especialista.tono }}"><span>{{ especialista.iniciales }}</span><small>Foto institucional pendiente</small></div><div class="team-body"><span class="team-role">{{ especialista.especialidad }}</span><h3>{{ especialista.nombre }}</h3></div></article>{% endfor %}</div>
-  <div class="section-action"><a class="btn btn-ghost" href="{% url 'especialistas' %}">Conocer a los 9 especialistas <span aria-hidden="true">↗</span></a></div>
+<section class="section section-tint" id="team"><div class="container"><div class="section-head center"><span class="eyebrow">Equipo VitaDent</span><h2>Profesionales de distintas especialidades.</h2></div>
+  <div class="team-grid team-preview-grid">{% for especialista in especialistas|slice:":3" %}<article class="team-card"><div class="team-photo team-initials tone-{{ especialista.tono }}"><span>{{ especialista.iniciales }}</span></div><div class="team-body">{% if especialista.especialidad %}<span class="team-role">{{ especialista.especialidad }}</span>{% endif %}<h3>{{ especialista.nombre }}</h3></div></article>{% endfor %}</div>
+  <div class="section-action"><a class="btn btn-ghost" href="{% url 'especialistas' %}">Conocer a los especialistas <span aria-hidden="true">↗</span></a></div>
 </div></section>
 <section class="section cta-band"><div class="container cta-card"><div><span class="eyebrow">Tu próximo paso</span><h2>Conversemos sobre tu cita.</h2><p>El asistente virtual te atenderá por WhatsApp.</p></div><a class="btn btn-white btn-lg" href="{% url 'asistente_citas' %}">Abrir WhatsApp <span aria-hidden="true">↗</span></a></div></section>
 {% endblock %}

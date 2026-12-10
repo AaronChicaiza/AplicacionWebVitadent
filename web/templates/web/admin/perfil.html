@@ -1,3 +1,9 @@
 {% extends 'web/admin/plantilla_gestion.html' %}
 {% block titulo %}Mi perfil · VitaDent{% endblock %}
-{% block contenido_gestion %}{% include 'web/perfil_contenido.html' %}{% endblock %}
+{% block contenido_gestion %}
+<div class="profile-page"><h1>Mi perfil</h1><p>Administra tu foto y tu contraseña.</p><div class="profile-layout">
+  <section class="profile-card"><h2>Foto de perfil</h2><img class="profile-preview" id="foto-vista-previa" src="{% if acceso.foto %}{% url 'foto_perfil' %}{% endif %}" alt="Vista previa de tu foto" {% if not acceso.foto %}hidden{% endif %}><div class="profile-preview profile-placeholder" id="foto-sin-imagen" {% if acceso.foto %}hidden{% endif %}>VD</div><form method="post" enctype="multipart/form-data" class="profile-form">{% csrf_token %}<input type="hidden" name="accion" value="foto"><label for="id_foto">Elegir foto</label><input id="id_foto" name="foto" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required><small>JPG, PNG o WebP · máximo 2 MB.</small><button type="submit">Guardar foto</button></form></section>
+  <section class="profile-card"><h2>Cambiar contraseña</h2><form method="post" class="profile-form">{% csrf_token %}<input type="hidden" name="accion" value="clave">{% for campo in formulario_clave %}<label for="{{ campo.id_for_label }}">{{ campo.label }}</label>{{ campo }}{% if campo.errors %}<small class="profile-error">{{ campo.errors|striptags }}</small>{% endif %}{% endfor %}<button type="submit">Actualizar contraseña</button></form></section>
+</div></div>
+{% endblock %}
+{% block scripts_gestion %}{% load static %}<script src="{% static 'web/js/perfil.js' %}" defer></script>{% endblock %}

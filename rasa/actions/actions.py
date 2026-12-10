@@ -14,7 +14,7 @@ from rasa_sdk import Action, FormValidationAction, Tracker
 from rasa_sdk.events import ActiveLoop, EventType, SlotSet
 from rasa_sdk.executor import CollectingDispatcher
 
-from actions.datos_clinica import AREAS, PROPOSITOS_PROCEDIMIENTOS
+from actions.llm import generar_respuesta_llm
 
 logger = logging.getLogger(__name__)
 
@@ -481,8 +481,7 @@ class ActionListarAreas(Action):
 
     def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: dict) -> list[EventType]:
         try:
-            activos = {_normalizar(item["area"]) for item in _catalogo_activo("tratamientos")}
-            nombres = [area["nombre"] for area in AREAS if _normalizar(area["nombre"]) in activos]
+            nombres = list(dict.fromkeys(item["area"] for item in _catalogo_activo("tratamientos")))
             dispatcher.utter_message(text=f"Áreas de VitaDent: {', '.join(nombres)}. ¿Cuál deseas consultar?" if nombres else "No hay áreas activas en este momento.")
         except (requests.RequestException, RuntimeError, ValueError, TypeError, KeyError):
             dispatcher.utter_message(text="No pude consultar las áreas de la clínica. Inténtalo más tarde.")
@@ -497,13 +496,14 @@ class ActionListarArea(Action):
         nombre = _entidad_actual(tracker, "area") or str(tracker.get_slot("area") or "")
         if _normalizar(nombre) == "endodoncias":
             nombre = "Endodoncia"
-        area = next((item for item in AREAS if _normalizar(item["nombre"]) == _normalizar(nombre)), None)
-        if not area:
-            dispatcher.utter_message(text="Indica el área que deseas consultar, por ejemplo, Rayos-X u odontopediatría.")
-            return []
         try:
-            activos = [item["nombre"] for item in _catalogo_activo("tratamientos") if _normalizar(item["area"]) == _normalizar(area["nombre"])]
-            dispatcher.utter_message(text=f"En {area['nombre']} ofrecemos: {', '.join(activos)}. Puedes preguntarme para qué sirve un procedimiento." if activos else f"No hay procedimientos activos en {area['nombre']}.")
+            catalogo = _catalogo_activo("tratamientos")
+            area = next((item["area"] for item in catalogo if _normalizar(item["area"]) == _normalizar(nombre)), None)
+            if not area:
+                dispatcher.utter_message(text="Indica un área activa de VitaDent para consultar sus tratamientos.")
+                return []
+            activos = [item["nombre"] for item in catalogo if item["area"] == area]
+            dispatcher.utter_message(text=f"En {area} ofrecemos: {', '.join(activos)}. Puedes preguntarme para qué sirve un procedimiento." if activos else f"No hay procedimientos activos en {area}.")
         except (requests.RequestException, RuntimeError, ValueError, TypeError, KeyError):
             dispatcher.utter_message(text="No pude consultar esa área. Inténtalo más tarde.")
         return []
@@ -516,18 +516,17 @@ class ActionExplicarTratamiento(Action):
     def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: dict) -> list[EventType]:
         mensaje = str(tracker.latest_message.get("text") or "").strip()
         nombre = _entidad_actual(tracker, "tratamiento")
-        if not nombre:
-            nombre = next((item for item in PROPOSITOS_PROCEDIMIENTOS if _normalizar(item) == _normalizar(mensaje)), "")
-        nombre = nombre or str(tracker.get_slot("ultimo_tratamiento") or "")
-        if not nombre:
-            dispatcher.utter_message(text="Dime qué procedimiento quieres conocer; por ejemplo, panorámica, limpieza dental o implantes unitarios.")
-            return []
+        nombre = nombre or str(tracker.get_slot("ultimo_tratamiento") or "") or mensaje
         try:
             activos = _catalogo_activo("tratamientos")
         except (requests.RequestException, RuntimeError, ValueError, TypeError, KeyError):
             dispatcher.utter_message(text="No pude verificar el catálogo actual. Inténtalo más tarde.")
             return []
         procedimiento = next((item for item in activos if _normalizar(item["nombre"]) == _normalizar(nombre)), None)
+        if not procedimiento:
+            mensaje_normalizado = _normalizar(mensaje)
+            coincidencias = [item for item in activos if _normalizar(item["nombre"]) in mensaje_normalizado]
+            procedimiento = max(coincidencias, key=lambda item: len(item["nombre"]), default=None)
         if not procedimiento:
             dispatcher.utter_message(text="No encontré ese procedimiento en el catálogo activo. Puedes pedirme la lista de tratamientos.")
             return []
@@ -538,7 +537,7 @@ class ActionExplicarTratamiento(Action):
         respuesta_breve = entidad_completa or _normalizar(mensaje) == _normalizar(procedimiento["nombre"])
         if (tracker.active_loop or {}).get("name") == "reserva_form" and tracker.get_slot("requested_slot") == "tratamiento" and respuesta_breve:
             return [SlotSet("tratamiento", procedimiento["nombre"]), SlotSet("ultimo_tratamiento", procedimiento["nombre"])]
-        proposito = PROPOSITOS_PROCEDIMIENTOS.get(procedimiento["nombre"])
+        proposito = procedimiento.get("proposito")
         texto = f"{procedimiento['nombre']}: {proposito} La indicación para tu caso requiere valoración profesional." if proposito else f"{procedimiento['nombre']} está disponible en VitaDent. Para explicarte su indicación en tu caso, solicita una valoración profesional."
         dispatcher.utter_message(text=texto)
         return [SlotSet("ultimo_tratamiento", procedimiento["nombre"])]
@@ -675,3 +674,23 @@ class ActionFinalizarConversacion(Action):
     def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: dict) -> list[EventType]:
         dispatcher.utter_message(text="De acuerdo, terminamos esta conversación. Puedes escribirme cuando quieras.")
         return _limpiar_operacion() + _limpiar_datos_reserva()
+
+
+class ActionLLMFallback(Action):
+    """Responde solo ante baja confianza y sin alterar operaciones activas."""
+
+    def name(self) -> str:
+        return "action_llm_fallback"
+
+    def run(self, dispatcher: CollectingDispatcher, tracker: Tracker, domain: dict) -> list[EventType]:
+        if (tracker.active_loop or {}).get("name"):
+            dispatcher.utter_message(text="Estoy completando la solicitud activa. Indica el dato solicitado o escribe «salir» para cancelarla.")
+            return []
+
+        mensaje = str((tracker.latest_message or {}).get("text") or "").strip()
+        intent = (tracker.latest_message or {}).get("intent") or {}
+        confianza = intent.get("confidence")
+        contexto = f"confianza NLU={confianza}" if confianza is not None else "mensaje sin intención confiable"
+        respuesta = generar_respuesta_llm(mensaje, contexto)
+        dispatcher.utter_message(text=respuesta or "Puedo ayudarle con citas, tratamientos y datos de VitaDent. ¿Qué desea consultar?")
+        return []

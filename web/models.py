@@ -31,7 +31,7 @@ class Especialista(models.Model):
         blank=True,
     )
     nombre_completo = models.CharField(max_length=120, blank=True, unique=True)
-    especialidad = models.CharField(max_length=100)
+    especialidad = models.CharField(max_length=100, blank=True)
     activo = models.BooleanField(default=True)
 
     class Meta:
@@ -61,6 +61,9 @@ class Sucursal(models.Model):
 class Tratamiento(models.Model):
     nombre = models.CharField(max_length=140)
     area = models.CharField(max_length=100)
+    descripcion = models.TextField(blank=True)
+    proposito = models.TextField(blank=True)
+    imagen = models.CharField(max_length=240, blank=True)
     duracion_minutos = models.PositiveSmallIntegerField(
         null=True,
         blank=True,

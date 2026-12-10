@@ -29,7 +29,7 @@ from django.db.models import Count, Max, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import TruncDate, TruncMonth, TruncWeek
 from django.utils import timezone
 
-from .datos_demo import ESPECIALISTAS, GRUPOS_TRATAMIENTOS, DESCRIPCIONES_PROCEDIMIENTOS, PROPOSITOS_PROCEDIMIENTOS, FUENTES_AREAS, ordenar_catalogo_tratamientos
+from django.utils.text import slugify
 from .models import AccesoPersonal, Cita, CitaEvento, Conversacion, Especialista, EventoAuditoria, HorarioAtencion, MensajeConversacion, Paciente, PagoCita, ProcedimientoRealizado, Sucursal, TarifaProcedimiento, Tratamiento
 from .agenda import bloque_disponible, bloques_disponibles
 from .politicas_citas import puede_cambiarse_por_bot
@@ -48,28 +48,19 @@ from .forms_gestion import (
 
 
 def contexto_base(**adicionales):
-    """Prepara la información compartida por las vistas del prototipo."""
-    catalogo = list(Especialista.objects.filter(activo=True))
-    if catalogo:
-        tonos = ["a", "b", "c", "d"]
-        especialistas_contexto = [{
-            "nombre": item.nombre_completo,
-            "especialidad": item.especialidad,
-            "iniciales": "".join(parte[0] for parte in item.nombre_completo.replace("Dra.", "").replace("Dr.", "").strip().split()[:2]).upper(),
-            "tono": tonos[indice % len(tonos)],
-        } for indice, item in enumerate(catalogo)]
-    else:
-        especialistas_contexto = ESPECIALISTAS
-    tratamientos_db = list(Tratamiento.objects.filter(activo=True))
-    pares_activos = {(item.nombre, item.area) for item in tratamientos_db}
-    if tratamientos_db:
-        tratamientos_contexto = [
-            {**grupo, "procedimientos": [nombre for nombre in grupo["procedimientos"] if (nombre, grupo["nombre"]) in pares_activos]}
-            for grupo in GRUPOS_TRATAMIENTOS
-            if any((nombre, grupo["nombre"]) in pares_activos for nombre in grupo["procedimientos"])
-        ]
-    else:
-        tratamientos_contexto = GRUPOS_TRATAMIENTOS
+    """Consulta el catálogo actual de PostgreSQL para las páginas públicas."""
+    catalogo = list(Especialista.objects.filter(activo=True).order_by("nombre_completo"))
+    especialistas_contexto = [{
+        "nombre": item.nombre_completo,
+        "especialidad": item.especialidad,
+        "iniciales": "".join(parte[0] for parte in item.nombre_completo.split()[:2]).upper(),
+        "tono": _clave_color_especialista(item.nombre_completo) or "blue",
+    } for item in catalogo]
+    tratamientos_contexto = []
+    for item in Tratamiento.objects.filter(activo=True).order_by("area", "nombre"):
+        if not tratamientos_contexto or tratamientos_contexto[-1]["nombre"] != item.area:
+            tratamientos_contexto.append({"nombre": item.area, "id": slugify(item.area), "procedimientos": []})
+        tratamientos_contexto[-1]["procedimientos"].append(item)
     contexto = {
         "especialistas": especialistas_contexto,
         "grupos_tratamientos": tratamientos_contexto,
@@ -100,22 +91,17 @@ def detalle_area_tratamiento(request, area_id):
         raise Http404("Área de tratamientos no disponible")
     contexto["grupo"] = {
         **grupo,
-        "fuentes": FUENTES_AREAS.get(area_id, []),
-        "detalles": [
-            {
-                "nombre": nombre,
-                "descripcion": DESCRIPCIONES_PROCEDIMIENTOS[nombre],
-                "proposito": PROPOSITOS_PROCEDIMIENTOS[nombre],
-                "imagen": f"web/img/procedimientos/{area_id}-{indice:02}.svg",
-            }
-            for indice, nombre in enumerate(grupo["procedimientos"], start=1)
-        ],
+        "detalles": grupo["procedimientos"],
     }
     return render(request, "web/detalle_area_tratamiento.html", contexto)
 
 
 def especialistas(request):
     return render(request, "web/especialistas.html", contexto_base())
+
+
+def ubicacion(request):
+    return render(request, "web/ubicacion.html", contexto_base())
 
 
 def asistente_citas(request):
@@ -249,7 +235,7 @@ def api_interna_catalogo_rasa(request, tipo):
     if not _token_rasa_valido(request):
         return JsonResponse({"error": "No autorizado."}, status=401)
     if tipo == "tratamientos":
-        resultados = list(Tratamiento.objects.filter(activo=True).order_by("nombre").values("id", "nombre", "area")[:100])
+        resultados = list(Tratamiento.objects.filter(activo=True).order_by("nombre").values("id", "nombre", "area", "proposito")[:100])
     elif tipo == "especialistas":
         resultados = list(Especialista.objects.filter(activo=True).order_by("nombre_completo").values("id", "nombre_completo", "especialidad")[:100])
     elif tipo == "sucursales":
@@ -892,7 +878,7 @@ def gestion_citas(request):
             seccion_activa="citas", citas=citas, estado_filtro=estado, busqueda=busqueda,
             estados_cita=Cita.Estado.choices, ahora=timezone.now(), cita_form=CitaGestionForm(),
             pacientes_catalogo=Paciente.objects.order_by("nombre_completo"),
-            tratamientos_catalogo=ordenar_catalogo_tratamientos(Tratamiento.objects.filter(activo=True)),
+            tratamientos_catalogo=Tratamiento.objects.filter(activo=True).order_by("area", "nombre"),
             especialistas_catalogo=Especialista.objects.filter(activo=True).order_by("nombre_completo"),
             sucursales_catalogo=Sucursal.objects.filter(activa=True).order_by("nombre"),
         ),
@@ -1123,7 +1109,7 @@ def gestion_tratamientos(request):
         "web/admin/tratamientos.html",
         contexto_base(
             seccion_activa="tratamientos",
-            catalogo_tratamientos=ordenar_catalogo_tratamientos(Tratamiento.objects.filter(activo=True).annotate(total_citas=Count("citas"))),
+            catalogo_tratamientos=Tratamiento.objects.filter(activo=True).annotate(total_citas=Count("citas")).order_by("area", "nombre"),
             tratamiento_form=TratamientoGestionForm(),
             tarifas_catalogo=TarifaProcedimiento.objects.order_by("nombre", "precio"),
             tarifa_form=TarifaGestionForm(),

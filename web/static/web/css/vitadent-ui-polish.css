@@ -35,3 +35,11 @@
 .admin-body .header-area .header-inner form .admin-header-logout{border-color:#b62935!important;background:#c64049;color:#fff!important;cursor:pointer}
 .admin-body .header-area .header-inner form .admin-header-logout:hover{border-color:#a92f38!important;background:#a92f38;color:#fff!important}
 @media(max-width:575px){.admin-header-action{min-height:38px;padding:0 10px!important;gap:6px;font-size:12px}.admin-header-public .ti-world{display:none}}
+.location-layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr); gap: 2rem; align-items: start; }
+.location-map { min-height: 440px; border-radius: 18px; overflow: hidden; background: #e8f2ef; box-shadow: 0 12px 30px rgba(6, 44, 47, .12); }
+.location-map iframe { display: block; width: 100%; min-height: 440px; border: 0; }
+.location-info { padding: 2rem; background: #f0f8f5; border-radius: 18px; }
+.location-info p { margin: 1rem 0 2rem; }
+.profile-preview[hidden], .profile-placeholder[hidden] { display: none !important; }
+@media (max-width: 760px) { .location-layout { grid-template-columns: 1fr; } .location-map, .location-map iframe { min-height: 350px; } }
+.tone-santiago { background: #fff4b8 !important; color: #27322d; }

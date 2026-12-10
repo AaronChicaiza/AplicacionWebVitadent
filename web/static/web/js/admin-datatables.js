@@ -81,6 +81,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.querySelectorAll('table[data-datatable]').forEach(function (table) {
     if (!window.DataTable) return;
+    const emptyRow = table.querySelector('tbody tr:only-child td[colspan]');
+    if (emptyRow) emptyRow.closest('tr').remove();
     const actionColumn = Number(table.dataset.actionColumn || -1);
     const exportOptions = { columns: function (index) { return index !== actionColumn; } };
     const buttons = table.dataset.export === 'none' ? [] : [
@@ -126,8 +128,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
-  document.querySelectorAll('[data-edit-record]').forEach(function (button) {
-    button.addEventListener('click', function () {
+  document.addEventListener('click', function (event) {
+      const button = event.target.closest('[data-edit-record]');
+      if (!button) return;
       const modalElement = document.getElementById(button.dataset.editRecord);
       if (!modalElement || !window.bootstrap) return;
       const form = modalElement.querySelector('form');
@@ -148,11 +151,11 @@ document.addEventListener('DOMContentLoaded', function () {
       const title = modalElement.querySelector('[data-modal-title]');
       if (title) title.textContent = button.dataset.editTitle || 'Editar registro';
       window.bootstrap.Modal.getOrCreateInstance(modalElement).show();
-    });
   });
 
-  document.querySelectorAll('form[data-delete-confirm]').forEach(function (form) {
-    form.addEventListener('submit', function (event) {
+  document.addEventListener('submit', function (event) {
+      const form = event.target.closest('form[data-delete-confirm]');
+      if (!form) return;
       if (form.dataset.confirmed === 'true') return;
       event.preventDefault();
       const submitter = event.submitter;
@@ -175,7 +178,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (submitter) form.requestSubmit(submitter);
         else form.requestSubmit();
       });
-    });
   });
 
   document.querySelectorAll('.admin-crud-form').forEach(function (form) {
