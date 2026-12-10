@@ -95,6 +95,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const emptyRow = table.querySelector('tbody tr:only-child td[colspan]');
     if (emptyRow) emptyRow.closest('tr').remove();
     const actionColumn = Number(table.dataset.actionColumn || -1);
+    const labels = [...table.querySelectorAll('thead th')].map(cell => cell.textContent.trim());
+    const labelRows = () => table.querySelectorAll('tbody tr').forEach(row => {
+      [...row.cells].forEach((cell, index) => {
+        if (!cell.hasAttribute('colspan')) cell.dataset.label = labels[index] || '';
+      });
+    });
     const exportOptions = { columns: function (index) { return index !== actionColumn; } };
     const buttons = table.dataset.export === 'none' ? [] : [
       { extend: 'copyHtml5', text: 'Copiar', exportOptions: exportOptions },
@@ -108,6 +114,7 @@ document.addEventListener('DOMContentLoaded', function () {
       order: [],
       autoWidth: false,
       scrollX: false,
+      drawCallback: labelRows,
       columnDefs: actionColumn >= 0 ? [{ targets: actionColumn, orderable: false, searchable: false }] : [],
       language: language,
       layout: {

@@ -729,7 +729,7 @@ def _validar_bloque_cita(cita):
     return ""
 
 
-def _confirmar_cita_en_agenda(cita_id, actor):
+def _confirmar_cita_en_agenda(cita_id, actor, origen="panel_gestion"):
     """Serializa confirmaciones del mismo especialista y valida el bloque bajo el bloqueo."""
     with transaction.atomic():
         cita = get_object_or_404(Cita.objects.select_related("tratamiento"), pk=cita_id)
@@ -749,7 +749,7 @@ def _confirmar_cita_en_agenda(cita_id, actor):
         cita.estado = Cita.Estado.CONFIRMADA
         cita.save(update_fields=["estado"])
         CitaEvento.objects.create(cita=cita, accion=CitaEvento.Accion.CONFIRMADA, actor=actor)
-        EventoAuditoria.objects.create(actor=actor, accion="confirmar_cita", tipo_objeto="Cita", identificador_objeto=str(cita.pk), detalles={"origen": "panel_gestion"})
+        EventoAuditoria.objects.create(actor=actor, accion="confirmar_cita", tipo_objeto="Cita", identificador_objeto=str(cita.pk), detalles={"origen": origen})
     return ""
 
 

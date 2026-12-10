@@ -380,7 +380,7 @@ class ActionRevisarReprogramacion(Action):
         except (requests.RequestException, ValueError):
             dispatcher.utter_message(text="No pude consultar la cita. No se cambió ningún registro; inténtalo más tarde.")
             return [SlotSet("esperando_confirmacion", False)]
-        resumen = f"La cita {cita['codigo']} está para {cita['fecha_hora']}. ¿Quieres solicitar el cambio a {nueva.strftime('%d/%m/%Y %H:%M')}? Recepción tendrá que revisar el nuevo horario. Responde sí para enviar la solicitud."
+        resumen = f"La cita {cita['codigo']} está para {cita['fecha_hora']}. ¿La cambiamos al {nueva.strftime('%d/%m/%Y %H:%M')}? Responde sí; si el horario está disponible, el cambio quedará guardado directamente."
         dispatcher.utter_message(text=resumen)
         return [SlotSet("accion_pendiente", "reprogramar"), SlotSet("esperando_confirmacion", True)]
 
@@ -452,7 +452,7 @@ class ActionConfirmarOperacion(Action):
         elif accion == "cancelar":
             dispatcher.utter_message(text=f"La cita {resultado['codigo']} quedó cancelada.")
         else:
-            dispatcher.utter_message(text=f"Recibimos la solicitud para cambiar la cita {resultado['codigo']}. El nuevo horario queda pendiente de revisión de recepción.")
+            dispatcher.utter_message(text=f"La cita {resultado['codigo']} quedó reprogramada y guardada en la agenda. No necesita confirmación de recepción.")
         return _limpiar_operacion() + _limpiar_datos_reserva()
 
 

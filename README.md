@@ -8,6 +8,7 @@ Aplicación web Django en español para el sitio público y la gestión odontol�
 - Meta WhatsApp Cloud API recibe el mensaje en el webhook firmado y lo entrega al asistente Rasa.
 - Rasa interpreta la intención y el contexto con DIETClassifier. Las acciones solicitan al API interno de Django catálogos, disponibilidad, registro, consulta, cancelación y reprogramación.
 - Django valida identidad, catálogo y disponibilidad bajo bloqueo de la agenda. Cuando todo coincide, el asistente guarda la cita como **Confirmada** y devuelve su código sin esperar un clic de administración. Si falla la validación, no agenda.
+- Para corregir solicitudes futuras de versiones antiguas de WhatsApp, ejecuta `docker compose exec web python manage.py confirmar_reservas_whatsapp`. Solo procesa registros con auditoría de origen WhatsApp, mantiene pendientes los horarios inválidos o con cruces y conserva las solicitudes manuales.
 - Administración puede revisar y responder conversaciones desde Gestión → WhatsApp. La respuesta manual requiere las credenciales de Meta y está sujeta a las ventanas y políticas de mensajería de WhatsApp.
 - El sistema no ofrece diagnósticos ni recomendaciones clínicas automatizadas.
 

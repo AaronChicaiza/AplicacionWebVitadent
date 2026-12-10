@@ -1,4 +1,28 @@
 .admin-table-shell{padding:18px 20px 14px}
+@media(max-width:700px){
+  body.admin-body .datatable-scroll{overflow:visible}
+  body.admin-body .datatable-scroll table[data-datatable],body.admin-body .datatable-scroll #tabla-citas{display:block!important;width:100%!important;min-width:0!important;table-layout:auto}
+  body.admin-body .datatable-scroll table[data-datatable] thead{display:none!important}
+  body.admin-body .datatable-scroll table[data-datatable] colgroup{display:none!important}
+  body.admin-body .datatable-scroll table[data-datatable] tbody{display:block!important;width:100%}
+  body.admin-body .datatable-scroll table[data-datatable] tbody tr{display:block!important;width:100%;margin:0 0 14px;padding:8px 12px;border:1px solid #d6e4df;border-radius:10px;background:#fff;box-sizing:border-box}
+  body.admin-body .datatable-scroll table[data-datatable] tbody td{display:grid!important;grid-template-columns:minmax(82px,.38fr) minmax(0,1fr);gap:10px;align-items:start;width:auto!important;min-width:0!important;padding:9px 0!important;text-align:left!important;border:0;border-bottom:1px solid #edf2ef;white-space:normal;overflow-wrap:break-word}
+  body.admin-body .datatable-scroll table[data-datatable] tbody td::before{content:attr(data-label);display:block;font-size:11px;font-weight:700;color:#47665e;text-align:left}
+  body.admin-body .datatable-scroll table[data-datatable] tbody td:last-child{border-bottom:0}
+  body.admin-body .datatable-scroll table[data-datatable] tbody td>*{text-align:left;min-width:0;max-width:100%}
+  body.admin-body .datatable-scroll table[data-datatable] tbody td>small{grid-column:2;margin:0}
+  body.admin-body .datatable-scroll table[data-datatable] tbody td[colspan]{display:block!important;text-align:center!important}
+  body.admin-body .datatable-scroll table[data-datatable] tbody td[colspan]::before{display:none}
+  body.admin-body .datatable-scroll #tabla-citas .cita-actions{justify-content:start}
+  body.admin-body .datatable-scroll .admin-crud-actions{justify-content:start;flex-wrap:wrap}
+  body.admin-body .dt-layout-row{display:flex!important;flex-wrap:wrap;gap:10px}
+  body.admin-body .dt-layout-cell{width:100%;max-width:100%}
+  body.admin-body .dt-search{display:flex;align-items:center;gap:8px;width:100%}
+  body.admin-body .dt-search input{width:100%;min-width:0;margin:0}
+  body.admin-body .dt-paging nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+  body.admin-body .dt-info{white-space:normal;text-align:center}
+  body.admin-body .doctor-table-wrap,.cita-table-responsive{overflow:visible!important}
+}
 #tabla-citas .status{white-space:nowrap;overflow-wrap:normal;word-break:normal;flex-shrink:0}
 .datatable-scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
 .datatable-scroll:focus-visible{outline:2px solid #087d83;outline-offset:2px}
@@ -134,3 +158,9 @@
 #tabla-citas .cita-payment-form>div>span{color:#46655f}
 #tabla-citas .cita-payment-form input{width:64px;min-width:0;height:31px;padding:3px 5px;border:1px solid #b9cbc4;border-radius:4px;font-variant-numeric:tabular-nums}
 #tabla-citas .cita-payment-form button{min-width:0;white-space:nowrap}
+@media(max-width:700px){
+  body.admin-body .datatable-scroll #tabla-citas thead{display:none!important}
+  body.admin-body .datatable-scroll #tabla-citas tbody{display:block!important;width:100%}
+  body.admin-body .datatable-scroll #tabla-citas tr{display:block!important;width:100%;padding:8px 12px}
+  body.admin-body .datatable-scroll #tabla-citas tbody td:nth-child(n){display:grid!important;width:auto!important;min-width:0!important;padding:9px 0!important}
+}
