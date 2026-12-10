@@ -1,5 +1,16 @@
 .git
 .env
+.env.*
+!.env.example
+.deploy
+media
+.pytest_cache
+rasa/.venv
+rasa/.python
+rasa/.tmp
+rasa/.rasa-home
+rasa/results
+.uv-cache
 .venv
 __pycache__
 *.py[cod]

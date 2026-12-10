@@ -1,0 +1,10 @@
+vitadent.ec, www.vitadent.ec {
+    encode zstd gzip
+    request_body {
+        max_size 5MB
+    }
+    # Internal operations are only available to the application network.
+    @internal path /api/interna/*
+    respond @internal 404
+    reverse_proxy web:8000
+}

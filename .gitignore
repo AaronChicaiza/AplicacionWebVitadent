@@ -1,4 +1,5 @@
 .env
+.deploy/
 .vitadent_sender_local
 .venv/
 rasa/.venv/

@@ -88,6 +88,12 @@ EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "VitaDent <no-reply@vitadent.local>")
 if not DEBUG:
+    CSRF_TRUSTED_ORIGINS = [
+        origin.strip() for origin in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if origin.strip()
+    ]
+    # These routes are used only inside the Docker network; their own token
+    # authentication remains required. All public traffic enters through HTTPS.
+    SECURE_REDIRECT_EXEMPT = [r"^healthz/$", r"^api/interna/"]
     STORAGES = {
         "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
         "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},

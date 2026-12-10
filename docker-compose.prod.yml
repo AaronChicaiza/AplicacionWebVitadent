@@ -1,0 +1,64 @@
+# Use: docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production
+services:
+  web:
+    environment:
+      DJANGO_DEBUG: "False"
+      DJANGO_ALLOWED_HOSTS: vitadent.ec,www.vitadent.ec,localhost,127.0.0.1,web
+      DJANGO_TRUST_PROXY: "True"
+      DJANGO_SECURE_SSL_REDIRECT: "True"
+      DJANGO_CSRF_TRUSTED_ORIGINS: https://vitadent.ec,https://www.vitadent.ec
+      DJANGO_HSTS_SECONDS: "86400"
+    command: ["sh", "-c", "python manage.py migrate --noinput && gunicorn vitadent.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 60 --access-logfile -"]
+    logging: &logs
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+  rasa:
+    image: vitadent-rasa:production
+    # Production must use the exported model, never start a training job.
+    command: ["rasa", "run", "--enable-api", "--credentials", "credentials.yml", "--endpoints", "endpoints.yml", "--model", "models/vitadent.tar.gz", "--port", "5005", "--interface", "0.0.0.0"]
+    volumes:
+      - ./rasa/models:/app/rasa/models:ro
+    environment:
+      OMP_NUM_THREADS: "2"
+      TF_NUM_INTRAOP_THREADS: "2"
+      TF_NUM_INTEROP_THREADS: "1"
+      RASA_TELEMETRY_ENABLED: "false"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5005/', timeout=5)"]
+      interval: 30s
+      timeout: 8s
+      retries: 10
+      start_period: 120s
+    logging: *logs
+  actions:
+    image: vitadent-rasa:production
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5055/health', timeout=5)"]
+      interval: 30s
+      timeout: 8s
+      retries: 5
+    logging: *logs
+  db:
+    logging: *logs
+  redis:
+    logging: *logs
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web: {condition: service_healthy}
+    networks: [privada]
+    logging: *logs
+volumes:
+  caddy_data:
+  caddy_config:
