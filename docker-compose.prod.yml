@@ -8,7 +8,7 @@ services:
       DJANGO_SECURE_SSL_REDIRECT: "True"
       DJANGO_CSRF_TRUSTED_ORIGINS: https://vitadent.ec,https://www.vitadent.ec
       DJANGO_HSTS_SECONDS: "86400"
-    command: ["sh", "-c", "python manage.py migrate --noinput && gunicorn vitadent.wsgi:application --bind 0.0.0.0:8000 --workers 2 --timeout 60 --access-logfile -"]
+    command: ["sh", "-c", "python manage.py migrate --noinput && gunicorn vitadent.wsgi:application --config deploy/gunicorn.conf.py --bind 0.0.0.0:8000 --workers 2 --timeout 60"]
     logging: &logs
       driver: local
       options:
