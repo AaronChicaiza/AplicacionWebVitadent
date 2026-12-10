@@ -1,3 +1,12 @@
+{
+    servers {
+        # Official Cloudflare ranges; only these peers may supply the client IP.
+        trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+        trusted_proxies_strict
+        client_ip_headers CF-Connecting-IP
+    }
+}
+
 vitadent.ec, www.vitadent.ec {
     encode zstd gzip
     request_body {
@@ -6,5 +15,9 @@ vitadent.ec, www.vitadent.ec {
     # Internal operations are only available to the application network.
     @internal path /api/interna/*
     respond @internal 404
-    reverse_proxy web:8000
+    reverse_proxy web:8000 {
+        # Always replace user-supplied values before forwarding to Django.
+        header_up X-VitaDent-Client-IP {client_ip}
+        header_up X-Forwarded-Proto https
+    }
 }

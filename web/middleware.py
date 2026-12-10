@@ -3,7 +3,9 @@
 import time
 import hashlib
 import logging
+from ipaddress import ip_address
 
+from django.conf import settings
 from django.core.cache import cache
 from django.http import JsonResponse, HttpResponse, HttpResponseRedirect
 
@@ -16,6 +18,14 @@ class LimiteSolicitudesMiddleware:
 
     def __call__(self, request):
         ip = request.META.get("REMOTE_ADDR", "desconocida")
+        if getattr(settings, "SECURE_PROXY_SSL_HEADER", None) == ("HTTP_X_FORWARDED_PROTO", "https"):
+            # Only enable this behind our private Caddy proxy, which overwrites
+            # this header after validating the Cloudflare peer.
+            try:
+                ip = str(ip_address(request.META.get("HTTP_X_VITADENT_CLIENT_IP", "")))
+                request.META["REMOTE_ADDR"] = ip
+            except ValueError:
+                pass
         ahora = int(time.time())
         huella_ip = hashlib.sha256(ip.encode("utf-8")).hexdigest()[:24]
         ventanas = [(f"web:{huella_ip}:{ahora // 600}", 300, 600)]
