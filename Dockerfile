@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends libpq5 && rm -r
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-RUN DJANGO_DEBUG=True \
+RUN DJANGO_DEBUG=True DJANGO_COLLECT_STATIC=True \
     POSTGRES_DB=build_only REDIS_URL=redis://127.0.0.1:6379/0 \
     python manage.py collectstatic --noinput
 RUN addgroup --system app && adduser --system --ingroup app app \

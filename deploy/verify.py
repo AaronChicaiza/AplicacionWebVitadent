@@ -1,7 +1,10 @@
 """Read-only smoke checks against the real production settings and catalog."""
 import os
 import re
+import sys
+from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "vitadent.settings")
 import django
 django.setup()

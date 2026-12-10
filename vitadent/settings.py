@@ -94,6 +94,7 @@ if not DEBUG:
     # These routes are used only inside the Docker network; their own token
     # authentication remains required. All public traffic enters through HTTPS.
     SECURE_REDIRECT_EXEMPT = [r"^healthz/$", r"^api/interna/"]
+if not DEBUG or os.environ.get("DJANGO_COLLECT_STATIC", "False").lower() == "true":
     STORAGES = {
         "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
         "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
