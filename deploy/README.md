@@ -43,7 +43,9 @@ transferir el archivo terminado al servidor y reiniciar solo `rasa`.
 ## Respaldos y servicios externos
 
 `deploy/backup.sh` guarda PostgreSQL y fotos en `/var/backups/vitadent`, con
-permisos privados. Un respaldo en el mismo VPS permite restaurar errores de
+permisos privados. `deploy/vitadent-backup.cron`, instalado en `/etc/cron.d/`,
+ejecuta el respaldo todos los días a las 03:15 de Ecuador (08:15 UTC).
+Un respaldo en el mismo VPS permite restaurar errores de
 aplicación; para cubrir la pérdida del servidor hace falta una copia externa.
 La restauración se hace con `pg_restore` sobre una base vacía y las fotos sobre
 su volumen, después de detener las escrituras de la aplicación.

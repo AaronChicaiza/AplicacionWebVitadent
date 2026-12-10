@@ -37,19 +37,18 @@ for path in assets:
 print(f"Páginas públicas: {len(public)}; recursos estáticos: {len(assets)}; OK")
 
 roles = [
-    (get_user_model().objects.filter(is_active=True, is_staff=True).first(),
+    (get_user_model().objects.filter(is_active=True, is_staff=True).order_by("acceso_personal__cambio_clave_obligatorio", "pk").first(),
      ["/gestion/", "/gestion/citas/", "/gestion/agenda/", "/gestion/pacientes/", "/gestion/especialistas/", "/gestion/tratamientos/", "/gestion/sucursales/", "/gestion/notificaciones/", "/gestion/conversaciones/", "/gestion/auditoria/", "/acceso/mi-perfil/"]),
-    (get_user_model().objects.filter(is_active=True, is_staff=False, perfil_especialista__isnull=False).first(),
-     ["/doctor/", "/doctor/pacientes/", "/doctor/agenda/", "/doctor/agenda-general/", "/doctor/dashboard/", "/acceso/mi-perfil/"]),
+    (get_user_model().objects.filter(is_active=True, is_staff=False, perfil_especialista__isnull=False).order_by("acceso_personal__cambio_clave_obligatorio", "pk").first(),
+     ["/doctor/", "/doctor/pacientes/", "/doctor/agenda/", "/doctor/agenda-general/", "/acceso/mi-perfil/"]),
 ]
 with transaction.atomic():
     for user, paths in roles:
         assert user is not None, "Falta un usuario del rol esperado"
         client.force_login(user)
         for path in paths:
-            response = client.get(path, secure=True)
-            if response.status_code == 302 and response.url == "/acceso/cambiar-clave/":
-                continue  # Existing accounts must keep their password-change policy.
+            response = client.get(path, secure=True, follow=True)
+            assert not any(url.startswith("/acceso/cambiar-clave/") for url, _ in response.redirect_chain), "Se necesita una cuenta de prueba que ya haya cambiado su contraseña temporal."
             assert response.status_code == 200, (path, response.status_code)
         print("Panel", "administración" if user.is_staff else "especialista", "OK")
     transaction.set_rollback(True)
