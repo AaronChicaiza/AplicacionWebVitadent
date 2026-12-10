@@ -36,7 +36,7 @@ print(f"Páginas públicas: {len(public)}; recursos estáticos: {len(assets)}; O
 roles = [
     (get_user_model().objects.filter(is_active=True, is_staff=True).first(),
      ["/gestion/", "/gestion/citas/", "/gestion/agenda/", "/gestion/pacientes/", "/gestion/especialistas/", "/gestion/tratamientos/", "/gestion/sucursales/", "/gestion/notificaciones/", "/gestion/conversaciones/", "/gestion/auditoria/", "/acceso/mi-perfil/"]),
-    (get_user_model().objects.filter(is_active=True, is_staff=False, especialista__isnull=False).first(),
+    (get_user_model().objects.filter(is_active=True, is_staff=False, perfil_especialista__isnull=False).first(),
      ["/doctor/", "/doctor/pacientes/", "/doctor/agenda/", "/doctor/agenda-general/", "/doctor/dashboard/", "/acceso/mi-perfil/"]),
 ]
 with transaction.atomic():

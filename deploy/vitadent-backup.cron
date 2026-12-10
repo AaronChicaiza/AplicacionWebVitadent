@@ -1,0 +1,4 @@
+# Server uses UTC: 08:15 UTC is 03:15 in America/Guayaquil.
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+15 8 * * * root /bin/sh /opt/vitadent/deploy/backup.sh >> /var/log/vitadent-backup.log 2>&1
