@@ -40,7 +40,7 @@ def bloques_disponibles(especialista, fecha, duracion_minutos=30, excluir_cita=N
         fin = cursor + timedelta(minutes=duracion_minutos)
         if cursor > timezone.now() and not any(
             cita.fecha_hora_solicitada < fin
-            and cita.fecha_hora_solicitada + timedelta(minutes=cita.tratamiento.duracion_minutos or 30) > cursor
+            and cita.fecha_hora_solicitada + timedelta(minutes=cita.duracion_agenda) > cursor
             for cita in ocupadas
         ):
             libres.append({"inicio": cursor, "fin": fin})

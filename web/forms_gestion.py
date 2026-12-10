@@ -7,6 +7,8 @@ solo controla la presentación y nunca sustituye estas comprobaciones.
 from django import forms
 from django.contrib.auth import get_user_model
 from django.db.models import Q
+from datetime import datetime
+from django.utils import timezone
 
 from .models import Especialista, HorarioAtencion, Paciente, Sucursal, Tratamiento, Cita, TarifaProcedimiento
 
@@ -146,6 +148,11 @@ class SucursalGestionForm(forms.ModelForm):
 
 
 class CitaGestionForm(forms.ModelForm):
+    hora_finalizacion = forms.TimeField(
+        required=False, label="Hora de finalización",
+        widget=forms.TimeInput(format="%H:%M", attrs={"type": "time", "step": 900}),
+        help_text="En la misma fecha, después del inicio y en intervalos de 15 minutos. Vacío: duración del tratamiento.",
+    )
     fecha_hora_solicitada = forms.DateTimeField(
         input_formats=["%Y-%m-%dT%H:%M"],
         widget=forms.DateTimeInput(format="%Y-%m-%dT%H:%M", attrs={"type": "datetime-local"}),
@@ -154,7 +161,7 @@ class CitaGestionForm(forms.ModelForm):
 
     class Meta:
         model = Cita
-        fields = ("paciente", "tratamiento", "especialista", "sucursal", "fecha_hora_solicitada", "comentario")
+        fields = ("paciente", "tratamiento", "especialista", "sucursal", "fecha_hora_solicitada", "hora_finalizacion", "comentario")
         labels = {
             "paciente": "Paciente",
             "tratamiento": "Tratamiento",
@@ -173,13 +180,34 @@ class CitaGestionForm(forms.ModelForm):
         self.fields["sucursal"].queryset = Sucursal.objects.filter(Q(activa=True) | Q(pk=self.instance.sucursal_id)).order_by("nombre")
         self.fields["especialista"].required = False
         self.fields["sucursal"].required = False
+        if self.instance.pk:
+            self.initial["hora_finalizacion"] = timezone.localtime(self.instance.fecha_hora_fin).time().replace(second=0, microsecond=0)
 
     def clean(self):
         datos = super().clean()
         fecha = datos.get("fecha_hora_solicitada")
+        fin = datos.get("hora_finalizacion")
+        self.duracion_personalizada = self.instance.duracion_personalizada
+        if fecha and fin:
+            inicio = timezone.localtime(fecha)
+            final = timezone.make_aware(datetime.combine(inicio.date(), fin))
+            minutos = (final - fecha).total_seconds() / 60
+            if minutos < 15 or minutos % 15 or inicio.minute % 15 or fin.second:
+                self.add_error("hora_finalizacion", "La finalización debe ser posterior al inicio, en bloques de 15 minutos y dentro de la misma fecha.")
+            else:
+                self.duracion_personalizada = int(minutos)
+        elif "hora_finalizacion" in self.data:
+            self.duracion_personalizada = None
         if fecha:
-            from django.utils import timezone
             fecha_cambio = not self.instance.pk or fecha.replace(second=0, microsecond=0) != self.instance.fecha_hora_solicitada.replace(second=0, microsecond=0)
             if fecha <= timezone.now() and fecha_cambio and self.instance.estado != Cita.Estado.ATENDIDA:
                 self.add_error("fecha_hora_solicitada", "Selecciona una fecha futura.")
         return datos
+
+    def save(self, commit=True):
+        cita = super().save(commit=False)
+        cita.duracion_personalizada = self.duracion_personalizada
+        if commit:
+            cita.save()
+            self.save_m2m()
+        return cita

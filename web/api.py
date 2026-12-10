@@ -161,7 +161,7 @@ class CitaDetalleAPI(APIView):
                 if not cita.especialista.activo:
                     raise ValidationError({"estado": "El especialista ya no está activo."})
                 Especialista.objects.select_for_update().get(pk=cita.especialista_id)
-                duracion = cita.tratamiento.duracion_minutos or 30
+                duracion = cita.duracion_agenda
                 if not bloque_disponible(cita.especialista, cita.fecha_hora_solicitada, duracion, excluir_cita=cita.pk):
                     raise ValidationError({"estado": "El horario no coincide con la agenda o se cruza con otra cita o solicitud."})
             cita.estado = nuevo_estado

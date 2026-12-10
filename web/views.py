@@ -373,7 +373,7 @@ def api_whatsapp_reprogramar_cita(request):
         if not cita.especialista_id or not cita.especialista.activo:
             return JsonResponse({"error": "Recepción debe revisar esta solicitud de reprogramación."}, status=409)
         Especialista.objects.select_for_update().get(pk=cita.especialista_id)
-        duracion = cita.tratamiento.duracion_minutos or 30
+        duracion = cita.duracion_agenda
         if not bloque_disponible(cita.especialista, nueva_fecha, duracion, excluir_cita=cita.pk):
             return JsonResponse({"error": "Ese bloque no coincide con la agenda o ya está ocupado. Propón otro horario."}, status=409)
         anterior = cita.fecha_hora_solicitada
@@ -723,7 +723,7 @@ def _validar_bloque_cita(cita):
     if cita.fecha_hora_solicitada <= timezone.now():
         return "La nueva fecha debe ser futura."
 
-    duracion = cita.tratamiento.duracion_minutos or 30
+    duracion = cita.duracion_agenda
     if not bloque_disponible(cita.especialista, cita.fecha_hora_solicitada, duracion, excluir_cita=cita.pk):
         return "Ese horario no coincide con la agenda o se cruza con otra cita o solicitud. Selecciona otro horario."
     return ""
@@ -767,11 +767,13 @@ def gestion_citas(request):
             form = CitaGestionForm(request.POST, instance=cita_existente)
             if form.is_valid():
                 cambios = set(form.changed_data)
+                if "hora_finalizacion" not in request.POST:
+                    cambios.discard("hora_finalizacion")
                 if cita_existente and fecha_previa and form.cleaned_data["fecha_hora_solicitada"].replace(second=0, microsecond=0) == fecha_previa.replace(second=0, microsecond=0):
                     cambios.discard("fecha_hora_solicitada")
-                campos_agenda = {"paciente", "tratamiento", "especialista", "sucursal", "fecha_hora_solicitada"}
-                if cita_existente and cita_existente.estado == Cita.Estado.ATENDIDA and cambios & campos_agenda:
-                    messages.error(request, "En una cita atendida solo se puede modificar la nota.")
+                campos_agenda = {"paciente", "tratamiento", "especialista", "sucursal", "fecha_hora_solicitada", "hora_finalizacion"}
+                if cita_existente and cita_existente.estado == Cita.Estado.ATENDIDA and cambios & (campos_agenda - {"hora_finalizacion"}):
+                    messages.error(request, "En una cita atendida solo se puede modificar la nota o la hora de finalización.")
                     return redirect("gestion_citas")
                 cita = form.save(commit=False)
                 if "fecha_hora_solicitada" not in cambios and fecha_previa:
@@ -957,13 +959,13 @@ def _datos_agenda(fecha_texto="", especialista_id=None, general=False):
         horario_general = "Domingo · atención especial, confirmar con la clínica"
     if citas:
         hora_inicial = min(hora_inicial, min(timezone.localtime(cita.fecha_hora_solicitada).hour for cita in citas))
-        hora_final = max(hora_final, max(timezone.localtime(cita.fecha_hora_solicitada + timedelta(minutes=cita.tratamiento.duracion_minutos or 30)).hour + 1 for cita in citas))
+        hora_final = max(hora_final, max(timezone.localtime(cita.fecha_hora_solicitada + timedelta(minutes=cita.duracion_agenda)).hour + 1 for cita in citas))
     horas = list(range(max(0, hora_inicial), min(24, hora_final)))
     for cita in citas:
         _aplicar_color_agenda(cita.especialista)
         local = timezone.localtime(cita.fecha_hora_solicitada)
         cita.minuto_inicio = (local.hour - hora_inicial) * 60 + local.minute
-        cita.alto_minutos = cita.tratamiento.duracion_minutos or 30
+        cita.alto_minutos = cita.duracion_agenda
         cita.hora_fin_agenda = timezone.localtime(cita.fecha_hora_solicitada + timedelta(minutes=cita.alto_minutos)).strftime("%H:%M")
     return {
         "fecha_agenda": dia,
@@ -1008,7 +1010,7 @@ def _datos_agenda_semanal(perfil, fecha_texto=""):
         local = timezone.localtime(cita.fecha_hora_solicitada)
         cita.dia_agenda = local.weekday()
         cita.minuto_inicio = (local.hour - 8) * 60 + local.minute
-        cita.alto_minutos = cita.tratamiento.duracion_minutos or 30
+        cita.alto_minutos = cita.duracion_agenda
         cita.hora_fin_agenda = timezone.localtime(cita.fecha_hora_solicitada + timedelta(minutes=cita.alto_minutos)).strftime("%H:%M")
     return {
         "fecha_agenda": elegida,

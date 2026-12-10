@@ -4,6 +4,7 @@ from django.db import models
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 from uuid import uuid4
+from datetime import timedelta
 from .validaciones import validar_identificacion_ecuador
 
 
@@ -144,6 +145,7 @@ class Cita(models.Model):
     sucursal = models.ForeignKey(Sucursal, on_delete=models.PROTECT, related_name="citas", null=True, blank=True)
     idempotency_key = models.CharField(max_length=64, unique=True, null=True, blank=True)
     fecha_hora_solicitada = models.DateTimeField()
+    duracion_personalizada = models.PositiveSmallIntegerField(null=True, blank=True, validators=[validar_duracion_tratamiento])
     estado = models.CharField(max_length=16, choices=Estado.choices, default=Estado.SOLICITADA)
     comentario = models.TextField(blank=True, max_length=1000)
     monto_total = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
@@ -159,6 +161,14 @@ class Cita(models.Model):
 
     def __str__(self):
         return f"{self.codigo} · {self.paciente} · {self.fecha_hora_solicitada:%d/%m/%Y %H:%M}"
+
+    @property
+    def duracion_agenda(self):
+        return self.duracion_personalizada or self.tratamiento.duracion_minutos or 30
+
+    @property
+    def fecha_hora_fin(self):
+        return self.fecha_hora_solicitada + timedelta(minutes=self.duracion_agenda)
 
     @property
     def saldo_pendiente(self):
