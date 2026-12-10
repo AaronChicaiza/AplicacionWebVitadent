@@ -1,5 +1,7 @@
 const grid = document.querySelector('.agenda-grid');
 if (grid) {
+  const doctors = Math.max(1, grid.querySelectorAll('.agenda-doctor').length);
+  grid.style.setProperty('--agenda-doctors', String(doctors));
   const hours = Math.max(1, Number(grid.dataset.hours));
   // Una hora compacta mantiene legibles los bloques de 15 minutos.
   const hourSize = 80;

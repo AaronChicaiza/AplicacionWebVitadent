@@ -81,6 +81,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.querySelectorAll('table[data-datatable]').forEach(function (table) {
     if (!window.DataTable) return;
+    // DataTables crea su propio colgroup: no conservar otro con columnas vacías.
+    table.querySelectorAll(':scope > colgroup').forEach(group => group.remove());
     const emptyRow = table.querySelector('tbody tr:only-child td[colspan]');
     if (emptyRow) emptyRow.closest('tr').remove();
     const actionColumn = Number(table.dataset.actionColumn || -1);
@@ -96,7 +98,7 @@ document.addEventListener('DOMContentLoaded', function () {
       lengthMenu: [10, 25, 50, 100],
       order: [],
       autoWidth: false,
-      scrollX: table.id !== 'tabla-citas',
+      scrollX: false,
       columnDefs: actionColumn >= 0 ? [{ targets: actionColumn, orderable: false, searchable: false }] : [],
       language: language,
       layout: {
@@ -108,6 +110,14 @@ document.addEventListener('DOMContentLoaded', function () {
         bottomEnd: 'paging'
       }
     });
+    // Un solo scroll contiene la tabla completa, sin clonar y desalinear cabeceras.
+    const scroller = document.createElement('div');
+    scroller.className = 'datatable-scroll';
+    scroller.tabIndex = 0;
+    scroller.setAttribute('role', 'region');
+    scroller.setAttribute('aria-label', 'Tabla de registros; desplazamiento horizontal');
+    table.parentNode.insertBefore(scroller, table);
+    scroller.appendChild(table);
   });
 
   document.querySelectorAll('[data-open-crud]').forEach(function (button) {
