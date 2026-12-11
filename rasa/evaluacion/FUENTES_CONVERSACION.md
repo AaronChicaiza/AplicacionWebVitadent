@@ -13,3 +13,15 @@ Las 246 propuestas de `ampliar_conversacion.py` son redacciones originales y sin
 ## Alcance de la prueba
 
 La partición reservada mide reconocimiento de intención en frases nuevas escritas para este proyecto. No mide exactitud diagnóstica ni demuestra cobertura de todas las formas de hablar. Antes de afirmar precisión en pacientes reales, hace falta una evaluación con conversaciones anonimizadas y revisadas por personal de VitaDent, separadas del entrenamiento.
+
+## Resultado del entrenamiento (11 de diciembre de 2026)
+
+El modelo candidato completó 150 épocas de DIET y 100 de TED. Se evaluó sin incluir en el entrenamiento las frases reservadas:
+
+| Banco | Modelo anterior | Candidato |
+| --- | ---: | ---: |
+| Conversación nueva (59 frases) | 36 aciertos (61,0 %) | 40 aciertos (67,8 %) |
+| Histórico (205 frases) | 163 aciertos (79,5 %) | 173 aciertos (84,4 %) |
+| Difíciles (30 frases) | 24 aciertos (80,0 %) | 23 aciertos (76,7 %) |
+
+El banco difícil retrocedió en una frase. Persisten confusiones entre síntomas y dolor, consultas sobre tratamientos y algunas reservas. La capa contextual y el LLM deben comprobarse en conversaciones completas antes de atribuir al clasificador una mejora en esos casos. Estos resultados son de pruebas sintéticas; no constituyen una garantía de comprensión universal ni una evaluación médica.
