@@ -37,6 +37,11 @@ def afirmacion(texto):
     return re.sub(r"[,!.¿?¡]", "", texto).strip().lower() in AFIRMACIONES
 
 
+def acepta_valoracion(texto):
+    limpio = re.sub(r"[,!.¿?¡]", "", normalizar(texto)).strip()
+    return limpio in {"si", "si quiero", "si por favor", "claro", "confirmo", "por favor"}
+
+
 def normalizar(texto):
     return "".join(c for c in unicodedata.normalize("NFKD", texto.casefold()) if not unicodedata.combining(c))
 
@@ -216,6 +221,11 @@ def decidir(texto, estado, ia, catalogo, pendiente, historial=None):
         if not afirmacion(texto):
             return None, "¿Confirma la operación indicada? Escriba «sí, confirmo» o «no».", None
         return "/afirmar", None, None
+    if intent == "afirmar" and not activo:
+        anterior = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"), "")
+        if acepta_valoracion(texto) and re.search(r"\b(?:agendar|solicitar|buscar)\b.{0,40}\b(?:cita|valoracion)\b", normalizar(anterior)):
+            return "/reservar_cita", None, None
+        return None, "¿Desea agendar una cita o consultar información de VitaDent?", None
     if intent in OPERACIONES and activo != OPERACIONES[intent]:
         explicita = bool(re.search(r"\b(agend|reserv|citita|reprogram|cambi|cancel|disponib|consult|estado)\w*", texto, re.I))
         if ia["confianza"] < .7 and not explicita:
@@ -311,8 +321,7 @@ class ContextualRestInput(RestInput):
                     ia, catalogo = None, {}
                 orientacion, evaluacion = (None, guardado.get("evaluacion"))
                 iniciar_valoracion = bool(evaluacion and evaluacion.get("paso") == "oferta_cita" and
-                                         (afirmacion(texto) or normalizar(texto).strip(" .,!¿?¡") in
-                                          {"si quiero", "si por favor", "claro", "por favor"}))
+                                         acepta_valoracion(texto))
                 if not guardado.get("pendiente") and not estado.get("slots", {}).get("esperando_confirmacion"):
                     orientacion, evaluacion = responder_orientacion(
                         texto, guardado.get("evaluacion"), ia["intencion"] if ia else None)

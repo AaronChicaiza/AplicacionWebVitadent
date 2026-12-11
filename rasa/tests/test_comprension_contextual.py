@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import requests
-from canal_contextual import decidir, ContextualRestInput
+from canal_contextual import decidir, ContextualRestInput, acepta_valoracion
 from orientacion import responder as responder_orientacion
 from actions.comprension import interpretar, valor_valido
 
@@ -73,6 +73,12 @@ class ComprensionTests(unittest.TestCase):
         respuesta, estado = responder_orientacion("Tengo la cara hinchada y fiebre")
         self.assertIn("urgente", respuesta)
         self.assertIsNone(estado)
+
+    def test_acepta_cita_tras_orientacion_con_coma(self):
+        self.assertTrue(acepta_valoracion("Sí, quiero"))
+        historial = [{"rol": "bot", "texto": "¿Desea que le ayude a solicitar una valoración en VitaDent?"}]
+        comando, _, _ = decidir("Sí, quiero", {"slots": {}}, interpretacion("afirmar"), {}, None, historial)
+        self.assertEqual(comando, "/reservar_cita")
 
     def test_pausas_correcciones_y_ruido_no_mutan_slots(self):
         original = copy.deepcopy(self.estado)
