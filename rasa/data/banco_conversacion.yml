@@ -218,6 +218,7 @@ nlu:
       - me dice los nombres de su equipo
   - intent: reclamo
     examples: |
+      - por qué repites lo mismo en vez de responder mi pregunta
       - por qué me mandó la lista si pregunté otra cosa
       - no era eso lo que le pedí
       - está repitiendo lo mismo otra vez
@@ -244,6 +245,8 @@ nlu:
       - no era eso lo que quería agendar
   - intent: mensaje_fuera_de_alcance
     examples: |
+      - y si me duele la cabeza
+      - ¿el dolor de cabeza tiene que ver con odontología?
       - me duele el pie
       - tengo una molestia en la rodilla
       - me lastimé el tobillo

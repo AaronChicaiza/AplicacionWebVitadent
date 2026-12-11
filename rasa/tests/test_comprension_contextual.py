@@ -192,6 +192,39 @@ class ComprensionTests(unittest.TestCase):
         self.assertIn("ECU 911", respuesta)
         self.assertIsNone(estado)
 
+    def test_dolor_de_cabeza_y_preguntas_interrumpen_el_triaje(self):
+        respuesta, estado = responder_orientacion("y si me duele la cabeza", None, "describir_sintomas")
+        self.assertIn("por sí solo", respuesta)
+        self.assertIsNone(estado)
+        _, estado = responder_orientacion("me duele una muela")
+        respuesta, nuevo_estado = responder_orientacion(
+            "¿Y eso tiene que ver con malestares relacionados a odontología?", estado, "describir_sintomas")
+        self.assertIsNone(respuesta)
+        self.assertIsNone(nuevo_estado)
+        historial = [{"rol": "paciente", "texto": "y si me duele la cabeza"},
+                    {"rol": "bot", "texto": "El dolor de cabeza por sí solo no permite saber si tiene relación con la boca."}]
+        _, respuesta, _ = decidir("¿Y eso tiene que ver con malestares relacionados a odontología?",
+                                  {"slots": {}}, interpretacion("describir_sintomas"), {}, None, historial)
+        self.assertIn("no confirma un origen dental", respuesta)
+        historial += [{"rol": "paciente", "texto": "¿Y eso tiene que ver con malestares relacionados a odontología?"},
+                     {"rol": "bot", "texto": "Para orientarle mejor, ¿hay hinchazón?"}]
+        _, respuesta, _ = decidir("¿Por qué repites lo mismo en vez de responder mi pregunta?",
+                                  {"slots": {}}, interpretacion("queja_o_reclamo"), {}, None, historial)
+        self.assertIn("Tiene razón", respuesta)
+        self.assertIn("dolor de cabeza", respuesta)
+        self.assertNotIn("hinchazón", respuesta)
+
+    def test_consulta_de_procedimiento_interrumpe_sintomas(self):
+        _, estado = responder_orientacion("me duele una muela")
+        respuesta, nuevo_estado = responder_orientacion("oye y para hacerme una lipo papada?", estado)
+        self.assertIsNone(respuesta)
+        self.assertIsNone(nuevo_estado)
+        catalogo = {"tratamientos": [{"nombre": "Lipopapada", "area": "Cirugía maxilofacial"}]}
+        _, respuesta, _ = decidir("oye y para hacerme una lipo papada?", {"slots": {}},
+                                  interpretacion("consultar_procedimiento"), catalogo, None)
+        self.assertIn("Lipopapada", respuesta)
+        self.assertNotIn("dolor dental", respuesta)
+
     def test_acepta_cita_tras_orientacion_con_coma(self):
         self.assertTrue(acepta_valoracion("Sí, quiero"))
         historial = [{"rol": "bot", "texto": "¿Desea que le ayude a solicitar una valoración en VitaDent?"}]
@@ -260,6 +293,13 @@ class ComprensionTests(unittest.TestCase):
                 comando, respuesta, _ = decidir(texto, estado, interpretacion("fuera_de_alcance"), {}, None)
                 self.assertIsNone(comando)
                 self.assertIn("VitaDent", respuesta)
+
+    def test_saludo_repetido_no_ofrece_menu_largo(self):
+        estado = {"slots": {}}
+        for texto in ["hola ña", "hola, te estoy saludando"]:
+            _, respuesta, _ = decidir(texto, estado, interpretacion("saludar"), {}, None)
+            self.assertIn("Te leo", respuesta)
+            self.assertNotIn("horarios, tratamientos", respuesta)
 
     def test_catalogo_durante_reserva_no_rellena_tratamiento(self):
         estado = {"active_loop": {"name": "reserva_form"},

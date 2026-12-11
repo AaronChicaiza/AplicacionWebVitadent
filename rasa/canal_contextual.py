@@ -48,7 +48,7 @@ def normalizar(texto):
 
 def procedimiento_mencionado(texto, catalogo):
     """Busca un procedimiento único con palabras distintivas del catálogo vigente."""
-    t = normalizar(texto)
+    t = normalizar(texto).replace("lipo papada", "lipopapada")
     items = catalogo.get("tratamientos") or []
     completos = [x for x in items if normalizar(x["nombre"]) in t]
     if completos:
@@ -109,6 +109,24 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     t = normalizar(texto).strip(" ¿?¡!.,")
     ultimo_bot = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"), "")
     tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot else None
+    if re.fullmatch(r"(?:hola|buenas|buenos dias|buenas tardes|buenas noches)(?: na|,? te estoy saludando)?", t):
+        return "¡Hola! Te leo. ¿En qué puedo ayudarte?"
+    if t in {"como", "como asi"} and re.search(r"\b(?:vitadent|ayudarte|ayudarle)\b", normalizar(ultimo_bot)):
+        return "¿Qué parte quieres que te aclare?"
+    if re.search(r"\b(?:tiene|tendra|puede tener|esta) que ver con\b.{0,55}\b(?:odontolog\w*|dental|dientes|boca)\b", t):
+        return ("El dolor de cabeza aislado no confirma un origen dental. A veces hay relación con molestias de mandíbula, "
+                "pero hace falta evaluar la causa. ¿También le duelen dientes, encías o mandíbula?")
+    if re.search(r"\b(?:por que|porque)\b.{0,45}\b(?:repites|repetis|no respondes|ignoras)\b|\b(?:otra vez|de nuevo)\b.{0,25}\b(?:lo mismo|repites)\b", t):
+        anterior = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "paciente"), "")
+        if re.search(r"\b(?:tiene|tendra|puede tener|esta) que ver con\b", normalizar(anterior)):
+            return ("Tiene razón, repetí preguntas sin responderle. El dolor de cabeza solo no demuestra un problema dental. "
+                    "Si además le duele la mandíbula, un diente o la encía, cuénteme cuál; si no, consulte a un profesional de salud.")
+        return "Perdón, repetí una respuesta sin atender su pregunta. ¿Qué parte quiere que le aclare?"
+    if re.search(r"\b(?:hacerme|realizarme|quiero|quisiera)\b.{0,35}\blipo ?papada\b", t):
+        item = procedimiento_mencionado(texto, catalogo)
+        if item:
+            return (f"VitaDent tiene {item['nombre']} en su catálogo. "
+                    "El especialista debe valorar si corresponde en su caso. ¿Quiere información del procedimiento o consultar una cita?")
     if pregunta_medicacion(texto):
         return ("No puedo recomendarle medicamentos, antibióticos ni dosis para su caso por chat. "
                 "Consulte con un odontólogo o profesional de salud; si tiene hinchazón que afecta la respiración o la deglución, busque atención de emergencia.")

@@ -17,6 +17,12 @@ def sintoma_no_dental(texto):
                 and re.search(r"\b(?:duele|duelen|dolor|molest\w*|lastim\w*|hinchad\w*|problema|diagnostic\w*)\b", t))
 
 
+def dolor_cabeza_aislado(texto):
+    t = normalizar(texto)
+    return bool(re.search(r"\b(?:dolor de cabeza|me duele la cabeza|cefalea)\b", t)
+                and not re.search(r"\b(?:diente|dientes|muela|muelas|encia|encias|mandibula|quijada|boca)\b", t))
+
+
 def afirmado(texto, palabras):
     """Detecta síntomas afirmados sin convertir 'no tengo fiebre' en fiebre."""
     for palabra in palabras:
@@ -68,6 +74,14 @@ def responder(texto, estado=None, intencion=None):
     if sintoma_no_dental(texto):
         return ("VitaDent atiende consultas odontológicas; no puedo orientar sobre esa molestia. "
                 "Consulte con un profesional de salud para que la evalúe. Si necesita ayuda con sus dientes o encías, puedo orientarle.", None)
+    if dolor_cabeza_aislado(texto):
+        return ("El dolor de cabeza por sí solo no permite saber si tiene relación con la boca. "
+                "¿También tiene dolor en dientes, encías o mandíbula?", None)
+    # Una pregunta o una queja interrumpe la entrevista de síntomas; no es un signo clínico.
+    if re.search(r"\b(?:tiene|tendra|puede tener|esta) que ver con\b.{0,55}\b(?:odontolog\w*|dental|dientes|boca)\b|\b(?:por que|porque)\b.{0,45}\b(?:repites|repetis|no respondes|ignoras)\b", t):
+        return None, None
+    if estado and re.search(r"\b(?:hacerme|realizarme|quiero|quisiera)\b.{0,35}\blipo ?papada\b", t):
+        return None, None
     # La medicación requiere una respuesta verificada, no una entrevista de síntomas.
     if re.search(r"\b(?:ibuprofeno|paracetamol|amoxicilina|antibiotico|analgesico|aspirina|pastilla|medicamento|medicina|automedicar|recet\w*|remedio casero|pomada)\b|\bque me (?:puedo )?tom\w*\b|\bque me aplico\b", t):
         return None, None
