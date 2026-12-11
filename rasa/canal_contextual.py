@@ -1,0 +1,281 @@
+"""Canal REST compartido por WhatsApp y consola, con comprensión contextual."""
+import asyncio
+import hashlib
+import json
+import logging
+import os
+import re
+from datetime import datetime
+from functools import lru_cache
+from pathlib import Path
+from urllib.parse import quote
+from zoneinfo import ZoneInfo
+
+import redis
+import requests
+import yaml
+from rasa.core.channels.rest import RestInput
+from actions.comprension import interpretar, INTENCIONES, FORMATOS, valor_valido
+
+logger = logging.getLogger(__name__)
+OPERACIONES = {"reservar_cita": "reserva_form", "reprogramar_cita": "reprogramar_form",
+               "cancelar_cita": "cancelar_form", "consultar_disponibilidad": "disponibilidad_form",
+               "consultar_estado_cita": "consulta_cita_form"}
+AFIRMACIONES = {"si", "sí", "confirmo", "sí confirmo", "si confirmo", "de acuerdo"}
+CAMPOS_FORM = {
+    "reserva_form": ["nombre", "identificacion", "tratamiento", "especialista", "fecha_hora"],
+    "disponibilidad_form": ["tratamiento", "especialista", "fecha_hora"],
+    "reprogramar_form": ["codigo_cita", "identificacion", "nueva_fecha_hora"],
+    "cancelar_form": ["codigo_cita", "identificacion"],
+    "consulta_cita_form": ["codigo_cita", "identificacion"],
+}
+
+
+def afirmacion(texto):
+    return re.sub(r"[,!.¿?¡]", "", texto).strip().lower() in AFIRMACIONES
+
+
+def dato_validado(campo, valor, eventos=None):
+    # Evita que una segunda clasificación NLU convierta el dato en otra operación.
+    return {"text": valor, "intent": "informar_nombre", "entities": [
+        {"entity": campo, "value": valor}], "events": eventos or []}
+
+
+def cambio_operacion(intent):
+    return {"text": "/" + intent, "intent": intent, "entities": [], "events": [
+        {"event": "active_loop", "name": None},
+        *[{"event": "slot", "name": k, "value": None}
+          for k in [*FORMATOS, "requested_slot", "accion_pendiente", "esperando_confirmacion"]],
+    ]}
+
+
+def consulta(ruta, payload=None):
+    url = "http://localhost:5005" + ruta
+    response = requests.get(url, timeout=5) if payload is None else requests.post(
+        url, json=payload, timeout=8)
+    response.raise_for_status()
+    return response.json()
+
+
+def catalogos():
+    base = os.environ["VITADENT_DJANGO_INTERNAL_URL"]
+    headers = {"Authorization": "Bearer " + os.environ["VITADENT_RASA_TOKEN"]}
+    result = {}
+    for tipo in ("tratamientos", "especialistas"):
+        response = requests.get(base + "/api/interna/catalogos/" + tipo + "/",
+                                headers=headers, timeout=4, allow_redirects=False)
+        response.raise_for_status()
+        result[tipo] = response.json()["results"]
+    result["areas"] = sorted({x["area"] for x in result["tratamientos"] if x.get("area")})
+    result["informacion_clinica"] = informacion_clinica()
+    return result
+
+
+@lru_cache(maxsize=1)
+def informacion_clinica():
+    respuestas = yaml.safe_load(Path(__file__).with_name("domain.yml").read_text(encoding="utf-8"))["responses"]
+    return {k: respuestas[k][0]["text"] for k in (
+        "utter_clinica", "utter_horarios_clinica", "utter_precios", "utter_politica_citas", "utter_preparacion")}
+
+
+def decidir(texto, estado, ia, catalogo, pendiente):
+    """Devuelve comando, respuesta directa y propuesta pendiente."""
+    slots = estado.get("slots", {})
+    campo = slots.get("requested_slot")
+    activo = (estado.get("active_loop") or {}).get("name")
+    if pendiente and afirmacion(texto):
+        return pendiente, None, None
+    if pendiente and texto.strip().lower() in {"no", "no confirmo"}:
+        return None, "De acuerdo, no haré ese cambio. Conservamos el trámite anterior. ¿Cómo desea continuar?", None
+    if ia is None:
+        if activo or slots.get("esperando_confirmacion"):
+            return None, "No pude interpretar su mensaje. ¿Puede repetirlo para continuar?", pendiente
+        return texto, None, None
+    intent = INTENCIONES[ia["intencion"]]
+    sugerencia = ia["pregunta_aclaracion"] or ia["respuesta_sugerida"]
+    if intent in {"emergencia", "privacidad"}:
+        return "/" + intent, None, None
+    if ia["urgencia"]:
+        if activo and activo != "reserva_form":
+            return None, "Por lo que describe, necesita valoración odontológica pronta. Contacte a recepción. Si le cuesta respirar o tragar, acuda a urgencias. Conservamos su trámite pendiente.", None
+        return "/reportar_dolor", None, None
+    if ia["intencion"] == "corregir":
+        dato = dict(ia["campo_esperado"])
+        if activo == "reserva_form" and slots.get("nombre"):
+            nombre_corregido = re.search(
+                r"\b(?:mi nombre es|me llamo)\s+([A-Za-zÁÉÍÓÚÜÑáéíóúüñ .'-]{3,80})", texto, re.I)
+            if nombre_corregido:
+                nombre_corregido = re.split(r"[,;.!?]|\s+(?:c[aá]mbialo|corr[ií]gelo|por favor)\b",
+                                            nombre_corregido.group(1), maxsplit=1, flags=re.I)[0].strip()
+                if valor_valido("nombre", nombre_corregido, catalogo):
+                    dato.update(nombre="nombre", valor_extraido=nombre_corregido, valido=True)
+        destino = dato["nombre"]
+        if (activo and destino in CAMPOS_FORM.get(activo, []) and dato["valido"]
+                and valor_valido(destino, dato["valor_extraido"], catalogo)):
+            eventos = [{"event": "slot", "name": destino, "value": None},
+                       {"event": "slot", "name": "requested_slot", "value": destino}]
+            if destino == "tratamiento":
+                eventos += [{"event": "slot", "name": k, "value": None} for k in ["especialista", "fecha_hora"]]
+            elif destino == "especialista":
+                eventos.append({"event": "slot", "name": "fecha_hora", "value": None})
+            propuesta = dato_validado(destino, dato["valor_extraido"], eventos)
+            return None, f"¿Confirma cambiar {destino.replace('_', ' ')} a {dato['valor_extraido']}?", propuesta
+        return None, sugerencia or "¿Qué dato desea corregir y cuál es el valor correcto?", None
+    if ia["intencion"] in {"pausar", "ininteligible", "fuera_de_alcance"}:
+        return None, sugerencia or "¿Puede aclarar qué necesita para continuar?", None
+    dato = ia["campo_esperado"]
+    if (activo and ia["intencion"] == "informar_dato"
+            and not ia["requiere_confirmacion"] and dato["valido"] and dato["nombre"] == campo
+            and valor_valido(campo, dato["valor_extraido"], catalogo)):
+        return dato_validado(campo, dato["valor_extraido"]), None, None
+    if intent == "consultar_estado_cita" and not activo and not re.search(
+            r"\b(estado|consult|revis|codigo|c[oó]digo|ya tengo|mi cita)\b", texto, re.I):
+        return None, "¿Quiere agendar una cita nueva o consultar una cita existente?", None
+    if intent == "afirmar" and slots.get("esperando_confirmacion"):
+        if not afirmacion(texto):
+            return None, "¿Confirma la operación indicada? Escriba «sí, confirmo» o «no».", None
+        return "/afirmar", None, None
+    if intent in OPERACIONES and activo != OPERACIONES[intent]:
+        explicita = bool(re.search(r"\b(agend|reserv|citita|reprogram|cambi|cancel|disponib|consult|estado)\w*", texto, re.I))
+        if ia["confianza"] < .7 and not explicita:
+            return None, sugerencia or "¿Puede confirmar qué gestión desea realizar?", None
+        if activo:
+            return None, "¿Confirma que desea cambiar el trámite actual a " + {
+                "reservar_cita": "agendar una cita", "cancelar_cita": "cancelar una cita existente",
+                "reprogramar_cita": "reprogramar una cita", "consultar_disponibilidad": "consultar disponibilidad",
+                "consultar_estado_cita": "consultar una cita"}[intent] + "?", cambio_operacion(intent)
+        if slots.get("esperando_confirmacion"):
+            return None, "Hay una operación pendiente. ¿Confirma abandonarla e iniciar el nuevo trámite?", cambio_operacion(intent)
+        return cambio_operacion(intent), None, None
+    if ia["confianza"] < 0.7 or ia["accion"] in {"pedir_aclaracion", "confirmar_interpretacion"}:
+        return None, sugerencia or "¿Puede confirmar qué desea hacer?", None
+    if ia["requiere_confirmacion"]:
+        return None, sugerencia or "¿Puede confirmar qué desea cambiar?", None
+    if activo:
+        dato = ia["campo_esperado"]
+        if (dato["valido"] and dato["nombre"] == campo
+                and valor_valido(campo, dato["valor_extraido"], catalogo)):
+            valor = dato["valor_extraido"]
+            return dato_validado(campo, valor), None, None
+        if intent in {"abandonar_flujo", "solicitar_asesor_humano"}:
+            return "/" + intent, None, None
+        # Las preguntas laterales nunca se convierten en datos from_text.
+        return None, sugerencia or "Para continuar, indique " + FORMATOS.get(campo, "el dato solicitado") + ".", None
+    if intent:
+        entities = {}
+        for key in ("sintoma", "zona_boca", "duracion_sintoma", "intensidad_dolor"):
+            if ia["entidades"][key]:
+                entities[key] = ia["entidades"][key]
+        procedimiento = ia["entidades"]["procedimiento"]
+        if procedimiento and valor_valido("tratamiento", procedimiento, catalogo):
+            entities["tratamiento"] = procedimiento
+            if intent == "consultar_tratamientos":
+                intent = "explicar_tratamiento"
+        return "/" + intent + (json.dumps(entities, ensure_ascii=False) if entities else ""), None, None
+    return None, sugerencia or "¿Desea agendar una cita o consultar información?", None
+
+
+class ContextualRestInput(RestInput):
+    def blueprint(self, on_new_message):
+        memoria = redis.Redis(host=os.environ.get("REDIS_HOST", "redis"),
+                              port=int(os.environ.get("REDIS_PORT", "6379")),
+                              password=os.environ.get("REDIS_PASSWORD") or None, decode_responses=True,
+                              socket_connect_timeout=3, socket_timeout=3)
+
+        async def comprender(message):
+            sender = str(message.sender_id)
+            key = "vitadent:comprension:" + hashlib.sha256(sender.encode()).hexdigest()
+            lock = memoria.lock(key + ":lock", timeout=120, blocking_timeout=10, thread_local=False)
+            adquirido = False
+            try:
+                adquirido = await asyncio.to_thread(lock.acquire)
+                if not adquirido:
+                    await message.output_channel.send_text_message(sender, "Estoy procesando su mensaje anterior. Espere un momento.")
+                    return
+                ruta = "/conversations/" + quote(sender, safe="") + "/tracker"
+                estado = await asyncio.to_thread(consulta, ruta)
+                guardado = json.loads(await asyncio.to_thread(memoria.get, key) or "{}")
+                historial = guardado.get("historial")
+                if historial is None:
+                    historial = [{"rol": "paciente" if e["event"] == "user" else "bot",
+                                  "texto": e["text"][:1200]}
+                                 for e in estado.get("events", [])
+                                 if e["event"] in {"user", "bot"} and e.get("text")][-8:]
+                texto = (message.metadata or {}).get("texto_original") or message.text or ""
+                try:
+                    parsed, catalogo = await asyncio.gather(
+                        asyncio.to_thread(consulta, "/model/parse", {"text": texto}),
+                        asyncio.to_thread(catalogos), return_exceptions=True)
+                    if isinstance(parsed, Exception):
+                        parsed = {}
+                    if isinstance(catalogo, Exception):
+                        logger.warning("comprension_catalogo no disponible")
+                        catalogo = {"tratamientos": [], "especialistas": [], "informacion_clinica": informacion_clinica()}
+                    slots = estado.get("slots", {})
+                    campo = slots.get("requested_slot")
+                    contexto = {
+                        "mensaje_actual": texto[:4000], "ultimos_turnos": historial[-8:],
+                        "formulario_activo": (estado.get("active_loop") or {}).get("name"),
+                        "slot_esperado": {"nombre": campo, "tipo": "texto", "formato": FORMATOS.get(campo)},
+                        "slots_actuales": {k: v for k, v in slots.items() if k in FORMATOS},
+                        "rasa": {"intencion": parsed.get("intent", {}).get("name"),
+                                 "confianza": parsed.get("intent", {}).get("confidence"),
+                                 "top3": parsed.get("intent_ranking", [])[:3]},
+                        "catalogo": catalogo, "confirmacion_pendiente": guardado.get("pendiente"),
+                        "esperando_confirmacion": slots.get("esperando_confirmacion"),
+                        "fecha_actual": datetime.now(ZoneInfo("America/Guayaquil")).isoformat(),
+                    }
+                    ia = await asyncio.to_thread(interpretar, contexto)
+                except (requests.RequestException, ValueError, KeyError):
+                    ia, catalogo = None, {}
+                comando, respuesta, pendiente = decidir(texto, estado, ia, catalogo, guardado.get("pendiente"))
+                if ia:
+                    logger.info("comprension_decision campo=%s valido=%s accion=%s confianza=%s ejecutar=%s",
+                                ia["campo_esperado"]["nombre"], ia["campo_esperado"]["valido"],
+                                ia["accion"], ia["confianza"], bool(comando))
+                if comando:
+                    if isinstance(comando, dict):
+                        if comando.get("events"):
+                            await asyncio.to_thread(consulta, ruta + "/events", comando["events"])
+                        message.text = comando["text"]
+                        message.parse_data = {"text": comando["text"],
+                                              "intent": {"name": comando["intent"], "confidence": 1.0},
+                                              "entities": comando["entities"]}
+                    else:
+                        message.text = comando
+                    message.metadata = dict(message.metadata or {}, texto_original=texto)
+                    await on_new_message(message)
+                else:
+                    await message.output_channel.send_text_message(sender, respuesta)
+                respuestas = [m.get("text", "") for m in getattr(message.output_channel, "messages", []) if m.get("text")]
+                if not respuestas and respuesta:
+                    respuestas = [respuesta]
+                historial += [{"rol": "paciente", "texto": texto[:1200]}]
+                historial += [{"rol": "bot", "texto": t[:1200]} for t in respuestas]
+                await asyncio.to_thread(memoria.setex, key, 86400,
+                                        json.dumps({"historial": historial[-8:], "pendiente": pendiente}, ensure_ascii=False))
+                if ia and ia["discrepa_con_rasa"]:
+                    # Cola acotada para revisión humana; nunca se entrena automáticamente.
+                    registro = {"rasa": parsed.get("intent"), "llm": ia["intencion"],
+                                "accion": ia["accion"], "campo": estado.get("slots", {}).get("requested_slot")}
+                    # No guardar nombres, identificaciones ni historial de pacientes en esta cola.
+                    if not registro["campo"] and ia["intencion"] in {"pausar", "ininteligible", "saludar", "solicitar_cita"}:
+                        registro["mensaje"] = re.sub(r"\d{5,}", "[dato omitido]", texto[:200])
+                    def registrar():
+                        with memoria.pipeline() as pipe:
+                            pipe.lpush("vitadent:comprension:discrepancias", json.dumps(registro, ensure_ascii=False))
+                            pipe.ltrim("vitadent:comprension:discrepancias", 0, 499)
+                            pipe.expire("vitadent:comprension:discrepancias", 30 * 86400)
+                            pipe.execute()
+                    await asyncio.to_thread(registrar)
+            except (redis.RedisError, requests.RequestException, ValueError, KeyError, TypeError):
+                logger.warning("comprension_canal no disponible; se conserva el trámite")
+                await message.output_channel.send_text_message(sender, "No pude procesar este mensaje. Intente nuevamente en un momento.")
+            finally:
+                if adquirido:
+                    try:
+                        await asyncio.to_thread(lock.release)
+                    except redis.RedisError:
+                        logger.warning("comprension_canal bloqueo expirado")
+
+        return super().blueprint(comprender)

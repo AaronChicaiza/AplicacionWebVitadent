@@ -170,7 +170,7 @@ def enviar_a_rasa(wa_id: str, texto: str, nombre_contacto: str = "") -> list[str
     try:
         respuesta = requests.post(
             f"{base}/webhooks/rest/webhook",
-            json={"sender": wa_id, "message": mensaje_rasa, "metadata": {"canal": "whatsapp", "nombre_contacto": nombre_contacto}},
+            json={"sender": wa_id, "message": mensaje_rasa, "metadata": {"canal": "whatsapp", "nombre_contacto": nombre_contacto, "texto_original": texto}},
             # La acción LLM puede esperar 12 s a OpenAI; Rasa necesita margen adicional.
             timeout=(3, 25),
             allow_redirects=False,

@@ -84,7 +84,8 @@ def main() -> None:
             resultado = subprocess.run(
                 ["docker", "compose", "exec", "-T", "rasa", "python", "-c",
                  "import json,requests,sys; r=requests.post('http://127.0.0.1:5005/webhooks/rest/webhook',json=json.loads(sys.stdin.read()),timeout=90); r.raise_for_status(); print(r.text)"],
-                input=json.dumps({"sender": SENDER, "message": mensaje_rasa}),
+                input=json.dumps({"sender": SENDER, "message": mensaje_rasa,
+                                  "metadata": {"texto_original": mensaje}}),
                 text=True, capture_output=True, timeout=100, check=True,
             )
             mensajes = json.loads(resultado.stdout)

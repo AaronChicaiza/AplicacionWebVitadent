@@ -1,0 +1,107 @@
+"""Regresiones de la frontera LLM/formularios, sin llamar APIs externas."""
+import copy
+import unittest
+from unittest.mock import Mock, patch
+
+import requests
+from canal_contextual import decidir, ContextualRestInput
+from actions.comprension import interpretar, valor_valido
+
+
+def interpretacion(intent="ininteligible", **cambios):
+    base = {
+        "mensaje_corregido": "", "intencion": intent, "confianza": .95,
+        "discrepa_con_rasa": True, "entidades": {k: None for k in [
+            "procedimiento", "sintoma", "zona_boca", "especialista", "fecha", "hora",
+            "duracion_sintoma", "intensidad_dolor"]},
+        "campo_esperado": {"nombre": None, "valor_extraido": None, "valido": False, "motivo_invalido": None},
+        "accion": "responder_informacion", "requiere_confirmacion": False,
+        "urgencia": False, "pregunta_aclaracion": None, "respuesta_sugerida": "¿Puede aclararlo?",
+    }
+    base.update(cambios)
+    return base
+
+
+class ComprensionTests(unittest.TestCase):
+    def setUp(self):
+        self.estado = {"active_loop": {"name": "reserva_form"},
+                       "slots": {"requested_slot": "nombre", "nombre": None}}
+
+    def test_endpoint_conservado(self):
+        self.assertEqual(ContextualRestInput.name(), "rest")
+
+    def test_pausas_correcciones_y_ruido_no_mutan_slots(self):
+        original = copy.deepcopy(self.estado)
+        for texto, intent in [("zy", "ininteligible"), ("pero espera un rto", "pausar"),
+                              ("yo no dije eso", "corregir"), ("no tengo", "ininteligible"),
+                              ("nada", "ininteligible")]:
+            with self.subTest(texto=texto):
+                comando, respuesta, pendiente = decidir(texto, self.estado, interpretacion(intent), {}, None)
+                self.assertIsNone(comando)
+                self.assertTrue(respuesta)
+                self.assertIsNone(pendiente)
+                self.assertEqual(self.estado, original)
+
+    def test_no_acepta_nombre_de_conversacion_aunque_llm_diga_valido(self):
+        ia = interpretacion(campo_esperado={"nombre": "nombre", "valor_extraido": "yo no dije eso", "valido": True})
+        # Ininteligible tiene prioridad sobre un campo declarado válido.
+        self.assertIsNone(decidir("yo no dije eso", self.estado, ia, {}, None)[0])
+
+    def test_dato_valido_omite_segunda_clasificacion(self):
+        ia = interpretacion("afirmar", campo_esperado={"nombre": "nombre", "valor_extraido": "Ana Pérez", "valido": True})
+        comando = decidir("me llamo Ana Pérez", self.estado, ia, {}, None)[0]
+        self.assertEqual(comando["text"], "Ana Pérez")
+        self.assertEqual(comando["intent"], "informar_nombre")
+
+    def test_cambio_operacion_exige_confirmacion(self):
+        cmd, _, pendiente = decidir("reprogramar", self.estado, interpretacion("reprogramar_cita"), {}, None)
+        self.assertIsNone(cmd)
+        self.assertEqual(pendiente["intent"], "reprogramar_cita")
+        confirmado = decidir("sí, confirmo", self.estado, None, {}, pendiente)[0]
+        self.assertEqual(confirmado, pendiente)
+        self.assertTrue(confirmado["events"])
+        self.assertIsNone(decidir("no", self.estado, None, {}, pendiente)[0])
+
+    def test_correccion_concreta_exige_confirmacion(self):
+        ia = interpretacion("corregir", campo_esperado={"nombre": "nombre", "valor_extraido": "Ana Pérez", "valido": True})
+        cmd, _, pendiente = decidir("mi nombre es Ana Pérez", self.estado, ia, {}, None)
+        self.assertIsNone(cmd)
+        self.assertEqual(pendiente["text"], "Ana Pérez")
+        self.assertEqual(decidir("sí", self.estado, None, {}, pendiente)[0], pendiente)
+
+    def test_correccion_de_nombre_anterior_aunque_se_espere_cedula(self):
+        estado = {"active_loop": {"name": "reserva_form"},
+                  "slots": {"requested_slot": "identificacion", "nombre": "Ana Pérez"}}
+        ia = interpretacion("corregir", campo_esperado={"nombre": "identificacion", "valor_extraido": None,
+                                                        "valido": False, "motivo_invalido": None})
+        comando, _, pendiente = decidir("Me equivoqué: mi nombre es Ana Torres, cámbialo por favor", estado, ia, {}, None)
+        self.assertIsNone(comando)
+        self.assertEqual(pendiente["text"], "Ana Torres")
+
+    def test_llm_caido_conserva_formulario_y_confirmacion(self):
+        self.assertIsNone(decidir("no tengo", self.estado, None, {}, None)[0])
+        estado = {"slots": {"esperando_confirmacion": True}}
+        self.assertIsNone(decidir("creo", estado, None, {}, None)[0])
+
+    def test_confirmacion_no_se_infiere_de_cualquier_frase(self):
+        estado = {"slots": {"esperando_confirmacion": True}}
+        self.assertIsNone(decidir("tal vez", estado, interpretacion("afirmar"), {}, None)[0])
+        self.assertEqual(decidir("sí, confirmo", estado, interpretacion("afirmar"), {}, None)[0], "/afirmar")
+
+    def test_no_se_inventan_catalogos_ni_fechas(self):
+        self.assertFalse(valor_valido("especialista", "Doctor Inventado", {"especialistas": []}))
+        self.assertFalse(valor_valido("tratamiento", "Inexistente", {"tratamientos": []}))
+        self.assertFalse(valor_valido("fecha_hora", "31/02/2027 10:00", {}))
+        self.assertFalse(valor_valido("identificacion", "1234567890", {}))
+
+    @patch.dict("os.environ", {"OPENAI_API_KEY": "test"})
+    @patch("actions.comprension.requests.post")
+    def test_json_invalido_y_timeout_caen_controladamente(self, post):
+        post.return_value = Mock(json=lambda: {"choices": [{"message": {"content": '{"intencion":"borrar_db"}'}}]})
+        self.assertIsNone(interpretar({}))
+        post.side_effect = requests.Timeout()
+        self.assertIsNone(interpretar({}))
+
+
+if __name__ == "__main__":
+    unittest.main()
