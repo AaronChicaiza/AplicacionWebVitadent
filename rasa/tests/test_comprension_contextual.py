@@ -93,6 +93,29 @@ class ComprensionTests(unittest.TestCase):
                 self.assertIsNone(comando)
                 self.assertIn("VitaDent", respuesta)
 
+    def test_catalogo_durante_reserva_no_rellena_tratamiento(self):
+        estado = {"active_loop": {"name": "reserva_form"},
+                  "slots": {"requested_slot": "tratamiento", "tratamiento": None}}
+        catalogo = {"tratamientos": [{"area": "Odontología", "nombre": "Sellantes"},
+                                    {"area": "Odontología", "nombre": "Calzas"}]}
+        for texto in ["muestrame el catalogo", "consultar el catalogo",
+                      "muestrame los tratamientos", "tratamiento", "agendame una cita para un odontologo"]:
+            with self.subTest(texto=texto):
+                comando, respuesta, _ = decidir(texto, estado, interpretacion("fuera_de_alcance"), catalogo, None)
+                self.assertIsNone(comando)
+                self.assertIn("Sellantes", respuesta)
+                self.assertIsNone(estado["slots"]["tratamiento"])
+
+    def test_info_breve_conserva_especialista_pendiente(self):
+        estado = {"active_loop": {"name": "reserva_form"},
+                  "slots": {"requested_slot": "especialista", "especialista": None}}
+        for texto in ["dame info", "hola dame infirmacion de la empresa"]:
+            with self.subTest(texto=texto):
+                comando, respuesta, _ = decidir(texto, estado, interpretacion("fuera_de_alcance"), {}, None)
+                self.assertIsNone(comando)
+                self.assertIn("VitaDent", respuesta)
+                self.assertIsNone(estado["slots"]["especialista"])
+
     def test_no_quiero_y_no_no_cancelan_la_solicitud(self):
         for texto in ["no quiero", "no"]:
             with self.subTest(texto=texto):

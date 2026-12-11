@@ -40,17 +40,32 @@ def normalizar(texto):
     return "".join(c for c in unicodedata.normalize("NFKD", texto.casefold()) if not unicodedata.combining(c))
 
 
-def informacion_prioritaria(texto, catalogo):
+def informacion_prioritaria(texto, catalogo, campo=None):
     """Preguntas explícitas sobre la clínica tienen respuesta verificada."""
     t = normalizar(texto).strip(" ¿?¡!.,")
+    if (re.search(r"\b(catalogo|tratamientos|procedimientos|servicios)\b", t)
+            or t == "tratamiento"
+            or re.search(r"\b(?:muestrame|mostrar|consultar|ver|dame)\b.{0,30}\btratamiento\b", t)
+            or (campo == "tratamiento" and re.search(r"\bodontolog[oa]\b", t))):
+        tratamientos = catalogo.get("tratamientos") or []
+        if not tratamientos:
+            return "No puedo consultar el catálogo ahora. Inténtelo de nuevo en un momento."
+        por_area = {}
+        for item in tratamientos:
+            por_area.setdefault(item["area"], set()).add(item["nombre"])
+        lineas = [f"{area}: {', '.join(sorted(nombres))}." for area, nombres in sorted(por_area.items())]
+        cierre = "Indíqueme el nombre del tratamiento que desea agendar." if campo == "tratamiento" else "¿Sobre cuál tratamiento desea saber más?"
+        return "Tratamientos disponibles en VitaDent:\n" + "\n".join(lineas) + "\n" + cierre
     if re.search(r"\b(que haces|que puedes hacer|en que ayudas)\b", t):
         return "Puedo informarle sobre VitaDent, sus horarios, ubicación, tratamientos y especialistas; también puedo ayudarle con citas. ¿Qué necesita?"
     datos = catalogo.get("informacion_clinica") or informacion_clinica()
     if re.search(r"\b(horario|horarios|a que hora|cuando abren)\b", t):
         return datos["utter_horarios_clinica"]
-    if re.search(r"\b(direccion|ubicacion|donde estan|como llegar|informacion (?:de|sobre) (?:la )?(?:empresa|clinica|vitadent))\b", t):
+    if re.search(r"\b(direccion|ubicacion|donde estan|como llegar|inf[oi]r\w* (?:de|sobre) (?:la )?(?:empresa|clinica|vitadent))\b", t):
         return datos["utter_clinica"]
-    if re.fullmatch(r"(?:dame |quiero |necesito )?informacion(?: de vitadent)?(?: entonces)?", t):
+    if re.search(r"\b(?:inf[oi]r\w*|info)\b", t) and re.search(r"\b(empresa|clinica|vitadent)\b", t):
+        return datos["utter_clinica"]
+    if re.fullmatch(r"(?:dame |quiero |necesito )?(?:informacion|info)(?: de vitadent)?(?: entonces)?", t):
         return datos["utter_clinica"]
     if re.search(r"\b(precio|precios|cuanto cuesta|cuanto vale)\b", t):
         return datos["utter_precios"]
@@ -110,7 +125,7 @@ def decidir(texto, estado, ia, catalogo, pendiente):
     if pendiente and texto.strip().lower() in {"no", "no confirmo"}:
         return None, "De acuerdo, no haré ese cambio. Conservamos el trámite anterior. ¿Cómo desea continuar?", None
     if not pendiente and not slots.get("esperando_confirmacion"):
-        informacion = informacion_prioritaria(texto, catalogo)
+        informacion = informacion_prioritaria(texto, catalogo, campo if activo else None)
         if informacion:
             return None, informacion, None
     if ia is None:
