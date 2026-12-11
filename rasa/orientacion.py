@@ -1,0 +1,91 @@
+"""Orientación conversacional preliminar; no sustituye la valoración dental."""
+import re
+import unicodedata
+
+
+def normalizar(texto):
+    return "".join(c for c in unicodedata.normalize("NFKD", texto.casefold())
+                   if not unicodedata.combining(c))
+
+
+def afirmado(texto, palabras):
+    """Detecta síntomas afirmados sin convertir 'no tengo fiebre' en fiebre."""
+    for palabra in palabras:
+        for hallazgo in re.finditer(palabra, texto):
+            antes = texto[max(0, hallazgo.start() - 28):hallazgo.start()]
+            antes = re.split(r"[,.;!?]", antes)[-1]
+            if not re.search(r"\b(?:no|sin|niego|tampoco)\b(?:\s+\w+){0,3}\s*$", antes):
+                return True
+    return False
+
+
+def riesgo(texto):
+    t = normalizar(texto)
+    emergencia = bool(re.search(r"\b(?:no puedo|me cuesta)\s+(?:\w+\s+){0,2}(?:respirar|tragar)\b|\bno para de sangrar\b", t)) or afirmado(t, (
+                             r"dificultad para\s+(?:\w+\s+){0,2}(?:respirar|tragar)",
+                             r"sangrado (?:abundante|que no para)",
+                             r"hinchazon (?:en|del) (?:cuello|garganta|ojo)",
+                             r"(?:cuello|garganta|ojo) (?:muy )?hinchad"))
+    urgente = bool(re.search(r"\bno puedo abrir (?:la )?boca\b", t)) or afirmado(t, (
+                          r"fiebre", r"(?:cara|rostro|mejilla|mandibula) hinchad",
+                          r"hinchazon (?:de la|en la) cara", r"hinchazon facial",
+                          r"se me salio (?:un|el) diente",
+                          r"diente (?:salido|avulsionado)", r"sangrado persistente"))
+    return "emergencia" if emergencia else "urgente" if urgente else None
+
+
+def orientacion(descripcion):
+    t = normalizar(descripcion)
+    if re.search(r"(?:sangr|inflamad).{0,20}encia|encia.{0,20}(?:sangr|inflamad)", t):
+        return "El sangrado o la inflamación de encías puede relacionarse con gingivitis u otras causas."
+    if re.search(r"(?:(?:frio|calor|dulce).{0,35}(?:duele|dolor|sensib)|(?:duele|dolor|sensib).{0,35}(?:frio|calor|dulce))", t):
+        return "La sensibilidad al frío, calor o dulce puede relacionarse con caries, desgaste o irritación del diente."
+    if re.search(r"(?:al morder|cuando muerdo|al masticar|cuando mastico)", t):
+        return "El dolor al morder puede tener varias causas, como una pieza dañada o inflamación alrededor de ella."
+    if re.search(r"(?:muela del juicio|cordal)", t):
+        return "Una muela del juicio puede causar molestias por distintas razones; conviene revisar su posición y la encía."
+    if re.search(r"(?:duele|dolor|molest|punzad|late|muela)", t):
+        return "El dolor dental puede deberse a caries, inflamación u otras causas que necesitan exploración."
+    return "Hay varias explicaciones posibles para lo que describe."
+
+
+def responder(texto, estado=None, intencion=None):
+    """Devuelve respuesta y estado; None deja pasar la consulta al flujo normal."""
+    t = normalizar(texto).strip(" ¿?¡!.,")
+    estado = estado or None
+    if riesgo(texto) == "emergencia":
+        return ("Si tiene dificultad para respirar o tragar, hinchazón en cuello u ojos o sangrado abundante, "
+                "busque atención de emergencia ahora o llame al ECU 911. No espere una cita por chat.", None)
+    if estado and re.fullmatch(r"(?:salir|cancelar|dejemos|ya no|no quiero continuar)", t):
+        return "De acuerdo, dejamos esta orientación. ¿En qué más puedo ayudarle?", None
+    if estado and estado.get("paso") == "oferta_cita":
+        if t in {"no", "no gracias", "por ahora no"}:
+            return "De acuerdo. Si la molestia persiste o empeora, solicite una valoración odontológica.", None
+        return None, None
+    if estado and re.search(r"\b(?:cuanto cuesta|precio|catalogo|tratamientos|horario|ubicacion|que es|quien es)\b", t):
+        return None, estado
+    if not estado:
+        if re.search(r"\b(?:que es|para que sirve)\b", t):
+            return None, None
+        if not (intencion in {"describir_sintomas", "urgencia_dental"} or
+                re.search(r"\b(?:diagnostico|diagnosticar|me duele|dolor|sangr\w*|hinchad\w*|sensibilidad|molestia|me lastim\w*|se me rompio)\b", t)):
+            return None, None
+        if riesgo(texto) == "urgente":
+            return ("La fiebre o hinchazón facial junto con una molestia dental requiere valoración odontológica urgente. "
+                    "Contacte a VitaDent para una cita pronta; si aparece dificultad para respirar o tragar, acuda a emergencias.", None)
+        if t in {"diagnostico", "quiero un diagnostico", "puedes darme un diagnostico"}:
+            return "Puedo orientarle con posibles causas, pero necesito conocer sus síntomas. ¿Qué siente y en qué parte de la boca?", {"paso": "descripcion", "datos": ""}
+        if re.search(r"\b(?:desde|hace|ayer|hoy|anoche|semana|mes)\b", t) and re.search(r"\b(?:10\/10|[0-9]\/10|intens[oa]|leve|fuerte)\b", t):
+            return "Para orientarle mejor, ¿hay hinchazón, fiebre o dolor al morder, con frío o con calor?", {"paso": "signos", "datos": texto[:600]}
+        return "Entiendo. ¿Desde cuándo ocurre y qué tan intensa es la molestia del 0 al 10?", {"paso": "evolucion", "datos": texto[:600]}
+    datos = (estado.get("datos", "") + ". " + texto[:600]).strip(". ")
+    if riesgo(datos) == "urgente":
+        return ("La fiebre o hinchazón facial junto con una molestia dental requiere valoración odontológica urgente. "
+                "Contacte a VitaDent para una cita pronta; si aparece dificultad para respirar o tragar, acuda a emergencias.", None)
+    if estado["paso"] == "descripcion":
+        return "Gracias por contármelo. ¿Desde cuándo ocurre y qué tan intensa es la molestia del 0 al 10?", {"paso": "evolucion", "datos": datos}
+    if estado["paso"] == "evolucion":
+        return "Para orientarle mejor, ¿hay hinchazón, fiebre o dolor al morder, con frío o con calor?", {"paso": "signos", "datos": datos}
+    posible = orientacion(datos)
+    return (f"{posible} Es solo una orientación: un odontólogo debe examinarle para confirmar la causa y decidir el tratamiento. "
+            "¿Desea que le ayude a solicitar una valoración en VitaDent?", {"paso": "oferta_cita", "datos": ""})

@@ -17,6 +17,7 @@ import requests
 import yaml
 from rasa.core.channels.rest import RestInput
 from actions.comprension import interpretar, INTENCIONES, FORMATOS, valor_valido
+from orientacion import responder as responder_orientacion
 
 logger = logging.getLogger(__name__)
 OPERACIONES = {"reservar_cita": "reserva_form", "reprogramar_cita": "reprogramar_form",
@@ -40,12 +41,46 @@ def normalizar(texto):
     return "".join(c for c in unicodedata.normalize("NFKD", texto.casefold()) if not unicodedata.combining(c))
 
 
-def informacion_prioritaria(texto, catalogo, campo=None):
+def procedimiento_mencionado(texto, catalogo):
+    """Busca un procedimiento único con palabras distintivas del catálogo vigente."""
+    t = normalizar(texto)
+    items = catalogo.get("tratamientos") or []
+    completos = [x for x in items if normalizar(x["nombre"]) in t]
+    if completos:
+        return max(completos, key=lambda x: len(x["nombre"]))
+    ignorar = {"diagnostico", "tratamiento", "cirugia", "dental", "dentales", "general", "oral", "para", "sobre", "que", "una", "los", "las"}
+    tokens = [set(re.findall(r"\b[a-z]{5,}\b", normalizar(x["nombre"]))) - ignorar for x in items]
+    coincidencias = [x for x, palabras in zip(items, tokens) if any(
+        palabra in set(re.findall(r"\b[a-z]{5,}\b", t)) and sum(palabra in otro for otro in tokens) == 1
+        for palabra in palabras)]
+    return coincidencias[0] if len(coincidencias) == 1 else None
+
+
+def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     """Preguntas explícitas sobre la clínica tienen respuesta verificada."""
     t = normalizar(texto).strip(" ¿?¡!.,")
-    if (re.search(r"\b(catalogo|tratamientos|procedimientos|servicios)\b", t)
-            or t == "tratamiento"
-            or re.search(r"\b(?:muestrame|mostrar|consultar|ver|dame)\b.{0,30}\btratamiento\b", t)
+    if re.search(r"\b(?:por que|porque)\b.{0,35}\b(?:catalogo|lista|tratamientos)\b|\bno (?:te )?pedi\b.{0,30}\b(?:catalogo|lista|tratamientos)\b", t):
+        anteriores = [x.get("texto", "") for x in (historial or []) if x.get("rol") == "paciente"]
+        for anterior in reversed(anteriores[-4:]):
+            if re.search(r"\b(?:por que|porque)\b.{0,35}\b(?:catalogo|lista)\b", normalizar(anterior)):
+                continue
+            respuesta = informacion_prioritaria(anterior, catalogo, campo)
+            if respuesta and not respuesta.startswith("Tratamientos disponibles"):
+                return "Perdón, interpreté mal su pregunta. " + respuesta
+        return "Perdón, mostré una lista que no pidió. ¿Qué procedimiento quería que le explicara?"
+    if re.search(r"\b(?:que es|en que consiste|para que sirve|explicame|que significa)\b", t):
+        if "ortognatic" in t:
+            item = procedimiento_mencionado(texto, catalogo)
+            detalle = f" En VitaDent figura «{item['nombre']}» para valorar y planificar el caso." if item else ""
+            return "La cirugía ortognática corrige la posición de los maxilares cuando es necesario; suele planificarse junto con ortodoncia." + detalle + " El especialista determina si aplica en su caso."
+        item = procedimiento_mencionado(texto, catalogo)
+        if item:
+            proposito = item.get("proposito")
+            return (f"{item['nombre']}: {proposito} " if proposito else f"{item['nombre']} figura en el catálogo de VitaDent. ") + "La indicación para su caso la define el odontólogo."
+        if re.search(r"\bdiagnostico\b", t):
+            return "Un diagnóstico dental es la conclusión que obtiene el odontólogo tras evaluar su caso. Puedo hacerle preguntas sobre sus síntomas para orientarle, pero la causa debe confirmarla el profesional. ¿Qué molestia presenta?"
+    if (re.fullmatch(r"(?:el |un |los )?(?:catalogo|tratamientos|procedimientos|servicios|tratamiento)", t)
+            or re.search(r"\b(?:muestrame|mostrar|consultar|ver|dame|lista|listar|cuales|que)\b.{0,35}\b(?:catalogo|tratamientos|procedimientos|servicios)\b", t)
             or (campo == "tratamiento" and re.search(r"\bodontolog[oa]\b", t))):
         tratamientos = catalogo.get("tratamientos") or []
         if not tratamientos:
@@ -115,7 +150,7 @@ def informacion_clinica():
         "utter_clinica", "utter_horarios_clinica", "utter_precios", "utter_politica_citas", "utter_preparacion")}
 
 
-def decidir(texto, estado, ia, catalogo, pendiente):
+def decidir(texto, estado, ia, catalogo, pendiente, historial=None):
     """Devuelve comando, respuesta directa y propuesta pendiente."""
     slots = estado.get("slots", {})
     campo = slots.get("requested_slot")
@@ -125,7 +160,7 @@ def decidir(texto, estado, ia, catalogo, pendiente):
     if pendiente and texto.strip().lower() in {"no", "no confirmo"}:
         return None, "De acuerdo, no haré ese cambio. Conservamos el trámite anterior. ¿Cómo desea continuar?", None
     if not pendiente and not slots.get("esperando_confirmacion"):
-        informacion = informacion_prioritaria(texto, catalogo, campo if activo else None)
+        informacion = informacion_prioritaria(texto, catalogo, campo if activo else None, historial)
         if informacion:
             return None, informacion, None
     if ia is None:
@@ -274,7 +309,20 @@ class ContextualRestInput(RestInput):
                     ia = await asyncio.to_thread(interpretar, contexto)
                 except (requests.RequestException, ValueError, KeyError):
                     ia, catalogo = None, {}
-                comando, respuesta, pendiente = decidir(texto, estado, ia, catalogo, guardado.get("pendiente"))
+                orientacion, evaluacion = (None, guardado.get("evaluacion"))
+                iniciar_valoracion = bool(evaluacion and evaluacion.get("paso") == "oferta_cita" and
+                                         (afirmacion(texto) or normalizar(texto).strip(" .,!¿?¡") in
+                                          {"si quiero", "si por favor", "claro", "por favor"}))
+                if not guardado.get("pendiente") and not estado.get("slots", {}).get("esperando_confirmacion"):
+                    orientacion, evaluacion = responder_orientacion(
+                        texto, guardado.get("evaluacion"), ia["intencion"] if ia else None)
+                if iniciar_valoracion:
+                    comando, respuesta, pendiente = cambio_operacion("reservar_cita"), None, None
+                    evaluacion = None
+                elif orientacion:
+                    comando, respuesta, pendiente = None, orientacion, None
+                else:
+                    comando, respuesta, pendiente = decidir(texto, estado, ia, catalogo, guardado.get("pendiente"), historial)
                 if ia:
                     logger.info("comprension_decision campo=%s valido=%s accion=%s confianza=%s ejecutar=%s",
                                 ia["campo_esperado"]["nombre"], ia["campo_esperado"]["valido"],
@@ -299,7 +347,8 @@ class ContextualRestInput(RestInput):
                 historial += [{"rol": "paciente", "texto": texto[:1200]}]
                 historial += [{"rol": "bot", "texto": t[:1200]} for t in respuestas]
                 await asyncio.to_thread(memoria.setex, key, 86400,
-                                        json.dumps({"historial": historial[-8:], "pendiente": pendiente}, ensure_ascii=False))
+                                        json.dumps({"historial": historial[-8:], "pendiente": pendiente,
+                                                    "evaluacion": evaluacion}, ensure_ascii=False))
                 if ia and ia["discrepa_con_rasa"]:
                     # Cola acotada para revisión humana; nunca se entrena automáticamente.
                     registro = {"rasa": parsed.get("intent"), "llm": ia["intencion"],

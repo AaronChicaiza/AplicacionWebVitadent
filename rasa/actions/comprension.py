@@ -69,6 +69,14 @@ Preguntas como «qué haces», «quiero información de la empresa» y «dame
 información de VitaDent» están dentro del alcance; nunca las marques fuera_de_alcance.
 «No quiero» no es un nombre, ni orden automática para cancelar una cita.
 No repitas preguntas de un formulario al responder una consulta lateral.
+Una pregunta «qué es X» pide explicar X, no desplegar el catálogo. La palabra
+«catálogo» en una queja («¿por qué me diste el catálogo?») no pide otra lista.
+Si la persona solicita orientación o un diagnóstico, identifica síntomas y
+pregunta por zona, evolución, intensidad y señales de alarma. Puedes sugerir
+posibles causas con incertidumbre; la confirmación corresponde al odontólogo.
+No conviertas síntomas en una reserva ni obligues a elegir un tratamiento.
+Si preguntan por cirugía ortognática, distingue la cirugía del servicio de
+«diagnóstico y plan de tratamiento» presente en el catálogo.
 Cuando responde válidamente al campo solicitado usa intencion informar_dato y
 accion continuar_formulario. Dar un nombre por primera vez no es corregir.
 Para una corrección concreta campo_esperado.nombre es el campo que desea corregir.
@@ -92,7 +100,7 @@ def interpretar(contexto):
                       "name": "comprension_vitadent", "strict": True, "schema": ESQUEMA}},
                   "messages": [{"role": "system", "content": PROMPT},
                                {"role": "user", "content": json.dumps(contexto, ensure_ascii=False)}]},
-            timeout=(2, 4), allow_redirects=False,
+            timeout=(3, 12), allow_redirects=False,
         )
         response.raise_for_status()
         data = json.loads(response.json()["choices"][0]["message"]["content"])

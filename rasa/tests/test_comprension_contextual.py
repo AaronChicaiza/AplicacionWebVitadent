@@ -5,6 +5,7 @@ from unittest.mock import Mock, patch
 
 import requests
 from canal_contextual import decidir, ContextualRestInput
+from orientacion import responder as responder_orientacion
 from actions.comprension import interpretar, valor_valido
 
 
@@ -29,6 +30,49 @@ class ComprensionTests(unittest.TestCase):
 
     def test_endpoint_conservado(self):
         self.assertEqual(ContextualRestInput.name(), "rest")
+
+    def test_pregunta_especifica_no_despliega_catalogo(self):
+        estado = {"slots": {}}
+        catalogo = {"tratamientos": [
+            {"nombre": "Diagnóstico y plan de tratamiento de cirugía ortognática", "area": "Ortodoncia",
+             "proposito": "Permite planificar la posición de los maxilares."},
+            {"nombre": "Limpieza dental", "area": "Odontología general", "proposito": "Retira depósitos dentales."}]}
+        for pregunta in ["¿Qué es una cirugía ortognática?", "¿Qué es ortognática?"]:
+            with self.subTest(pregunta=pregunta):
+                comando, respuesta, _ = decidir(pregunta, estado, interpretacion("consultar_procedimiento"), catalogo, None)
+                self.assertIsNone(comando)
+                self.assertIn("maxilares", respuesta)
+                self.assertNotIn("Tratamientos disponibles", respuesta)
+        historial = [{"rol": "paciente", "texto": "¿Qué es una cirugía ortognática?"},
+                     {"rol": "bot", "texto": "Tratamientos disponibles..."}]
+        comando, respuesta, _ = decidir("¿Por qué me diste el catálogo si no lo pedí?", estado,
+                                        interpretacion("consultar_procedimiento"), catalogo, None, historial)
+        self.assertIsNone(comando)
+        self.assertIn("Perdón", respuesta)
+        self.assertIn("maxilares", respuesta)
+        self.assertNotIn("Tratamientos disponibles", respuesta)
+
+    def test_orientacion_pregunta_antes_de_sugerir_y_no_confunde_negaciones(self):
+        respuesta, estado = responder_orientacion("Me duele una muela")
+        self.assertIn("Desde cuándo", respuesta)
+        respuesta, estado = responder_orientacion("Desde ayer, 6 de 10", estado)
+        self.assertIn("fiebre", respuesta)
+        respuesta, estado = responder_orientacion("No tengo fiebre ni hinchazón; duele con frío", estado)
+        self.assertIn("puede relacionarse", respuesta)
+        self.assertIn("odontólogo", respuesta)
+        self.assertEqual(estado["paso"], "oferta_cita")
+        respuesta, estado = responder_orientacion("no gracias", estado)
+        self.assertIsNone(estado)
+
+    def test_orientacion_deriva_urgencias_sin_esperar_preguntas(self):
+        for frase in ["No puedo respirar", "Tengo dificultad para tragar"]:
+            with self.subTest(frase=frase):
+                respuesta, estado = responder_orientacion(frase)
+                self.assertIn("ECU 911", respuesta)
+                self.assertIsNone(estado)
+        respuesta, estado = responder_orientacion("Tengo la cara hinchada y fiebre")
+        self.assertIn("urgente", respuesta)
+        self.assertIsNone(estado)
 
     def test_pausas_correcciones_y_ruido_no_mutan_slots(self):
         original = copy.deepcopy(self.estado)
