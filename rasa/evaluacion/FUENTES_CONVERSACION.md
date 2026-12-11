@@ -25,3 +25,7 @@ El modelo candidato completó 150 épocas de DIET y 100 de TED. Se evaluó sin i
 | Difíciles (30 frases) | 24 aciertos (80,0 %) | 23 aciertos (76,7 %) |
 
 El banco difícil retrocedió en una frase. Persisten confusiones entre síntomas y dolor, consultas sobre tratamientos y algunas reservas. La capa contextual y el LLM deben comprobarse en conversaciones completas antes de atribuir al clasificador una mejora en esos casos. Estos resultados son de pruebas sintéticas; no constituyen una garantía de comprensión universal ni una evaluación médica.
+
+## Revisión de la conversación sobre encías (11 de diciembre de 2026)
+
+Se agregaron ejemplos para «chi», preguntas sobre gingivitis y dudas sobre si una limpieza es suficiente. Se entrenó otro candidato con 150 épocas de DIET. En la prueba reservada de 59 frases logró 38 aciertos, frente a 40 del modelo activo; en el banco histórico de 205 logró 167, frente a 173. Por ello este candidato no sustituyó al modelo activo. Las reglas de contexto y el prompt sí se actualizaron y superaron una conversación de varios turnos en el VPS, incluyendo «chi», la pregunta sobre gingivitis, la duda sobre limpieza y la elección posterior de «Diagnóstico general».
