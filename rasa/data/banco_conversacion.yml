@@ -98,6 +98,13 @@ nlu:
       - se paga algo para la primera cita
   - intent: reservar_cita
     examples: |
+      - quiero comenzar una cita nueva
+      - necesito una valoración para que revisen mi encía
+      - me reserva una consulta odontológica
+      - me anota para revisión por favor
+      - deseo sacar turno para que me miren una muela
+      - ya quiero iniciar el agendamiento
+      - después de contarle mis síntomas quiero una cita
       - quisiera sacar una cita para revisión
       - quiero que me agenden una valoración
       - me puede reservar un turno dental
@@ -111,6 +118,10 @@ nlu:
       - quiero reservar para el sábado
   - intent: consultar_disponibilidad
     examples: |
+      - primero quiero ver qué horarios tienen libres
+      - hay algún espacio disponible esta semana
+      - sin reservar todavía qué turnos hay
+      - me muestra los cupos de la tarde
       - qué cupos libres les quedan
       - tienen espacio después del almuerzo
       - hay turnos con el ortodoncista esta semana
@@ -122,6 +133,11 @@ nlu:
       - tienen algún espacio el sábado
   - intent: reprogramar_cita
     examples: |
+      - necesito mover una reserva que ya hice
+      - la cita que tengo pásenla a otro horario
+      - tengo turno confirmado y quiero cambiarlo
+      - me cambian la consulta para más tarde
+      - corrijamos la fecha de mi reserva existente
       - ya tengo un turno y necesito moverlo
       - puede pasar mi cita para el lunes
       - no llegaré a esa hora, cámbienmela
@@ -144,6 +160,10 @@ nlu:
       - necesito retirar una reserva
   - intent: consultar_estado_cita
     examples: |
+      - quiero revisar cómo quedó mi cita actual
+      - ya tengo turno cuál especialista me toca
+      - se confirmó la reserva que hice antes
+      - qué fecha consta para mi consulta registrada
       - necesito comprobar si quedó mi reserva
       - pueden decirme si mi cita está confirmada
       - recuérdeme qué día debo ir
@@ -176,6 +196,10 @@ nlu:
       - tienen atención el feriado
   - intent: consultar_especialistas
     examples: |
+      - hay especialista para alinear los dientes
+      - quién atiende ortodoncia en la clínica
+      - cuál profesional puede revisar a mi hijo
+      - me dice qué doctores están disponibles
       - qué profesionales están atendiendo ahora
       - tienen odontopediatra
       - qué especialista ve problemas de muela del juicio
@@ -197,6 +221,10 @@ nlu:
       - ya dije que no quiero esa lista
   - intent: corregir_datos
     examples: |
+      - quiero cambiar el dato que acabo de dar
+      - me confundí al escribir mi apellido
+      - anoté mal la hora, corrijámosla
+      - no era ese tratamiento, quiero rectificar
       - me equivoqué con la fecha que le di
       - no era ese nombre, corrijámoslo
       - puse mal el número de cédula

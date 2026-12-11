@@ -68,6 +68,19 @@ def tratamiento_exacto(texto, catalogo):
                  if normalizar(item["nombre"]) == elegido), None)
 
 
+def tratamiento_elegido_en_cita(texto, catalogo):
+    """Acepta una elección explícita sin convertir dudas clínicas en elecciones."""
+    exacto = tratamiento_exacto(texto, catalogo)
+    if exacto:
+        return exacto
+    t = normalizar(texto).strip(" ¿?¡!.,")
+    if (pregunta_sobre_indicacion(texto) or "?" in texto
+            or not re.match(r"^(?:quiero|elijo|prefiero|me quedo con|agendeme|agendame|escogo)\b", t)):
+        return None
+    item = procedimiento_mencionado(texto, catalogo)
+    return item["nombre"] if item else None
+
+
 def pregunta_sobre_indicacion(texto):
     """Distingue elegir un servicio de pedir consejo sobre cuál conviene."""
     t = normalizar(texto)
@@ -381,7 +394,7 @@ class ContextualRestInput(RestInput):
                 iniciar_valoracion = bool(not activo_actual and evaluacion and evaluacion.get("paso") == "oferta_cita"
                                          and acepta_valoracion(texto))
                 consulta_indicacion = bool(activo_actual and campo == "tratamiento" and pregunta_sobre_indicacion(texto))
-                tratamiento_elegido = (tratamiento_exacto(texto, catalogo) if
+                tratamiento_elegido = (tratamiento_elegido_en_cita(texto, catalogo) if
                                       (estado.get("active_loop") or {}).get("name") in {"reserva_form", "disponibilidad_form"}
                                       and campo == "tratamiento" else None)
                 if (not tratamiento_elegido and not consulta_indicacion and not guardado.get("pendiente")
@@ -390,6 +403,9 @@ class ContextualRestInput(RestInput):
                         texto, guardado.get("evaluacion"), ia["intencion"] if ia else None)
                 if iniciar_valoracion:
                     comando, respuesta, pendiente = cambio_operacion("reservar_cita"), None, None
+                    evaluacion = None
+                elif activo_actual and evaluacion and evaluacion.get("paso") == "oferta_cita" and acepta_valoracion(texto):
+                    comando, respuesta, pendiente = decidir(texto, estado, ia, catalogo, guardado.get("pendiente"), historial)
                     evaluacion = None
                 elif tratamiento_elegido and not guardado.get("pendiente") and not slots.get("esperando_confirmacion"):
                     comando, respuesta, pendiente = dato_validado("tratamiento", tratamiento_elegido), None, None

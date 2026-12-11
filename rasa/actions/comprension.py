@@ -92,6 +92,13 @@ Si el catálogo o la información clínica no contienen un dato, dilo sin
 inventarlo. Nunca conviertas una hipótesis de síntomas en diagnóstico firme.
 Cuando responde válidamente al campo solicitado usa intencion informar_dato y
 accion continuar_formulario. Dar un nombre por primera vez no es corregir.
+Ejemplos de contexto: «me quedo con diagnóstico general» mientras se espera
+tratamiento elige ese servicio activo; «¿basta una limpieza para mi encía?»
+pregunta por la indicación y mantiene el tratamiento pendiente. «Chi» después
+de ofrecer una valoración acepta la oferta; «chi» cuando ya se espera nombre
+solo expresa acuerdo y todavía falta el nombre. «Quiero una cita nueva» pide
+reserva; «qué turnos libres tienen» pide disponibilidad; «quiero mover mi cita
+existente» pide reprogramación. No conviertas esas frases en otra operación.
 Para una corrección concreta campo_esperado.nombre es el campo que desea corregir.
 No marques requiere_confirmacion por el simple hecho de iniciar la recopilación
 de datos de cancelación/reprogramación: se confirma antes de modificar la cita.

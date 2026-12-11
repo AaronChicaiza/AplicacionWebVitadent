@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import requests
-from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, pregunta_sobre_indicacion
+from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, tratamiento_elegido_en_cita, pregunta_sobre_indicacion
 from orientacion import responder as responder_orientacion
 from actions.comprension import interpretar, valor_valido
 
@@ -52,6 +52,9 @@ class ComprensionTests(unittest.TestCase):
     def test_nombre_de_catalogo_diagnostico_se_reconoce_como_tratamiento(self):
         catalogo = {"tratamientos": [{"nombre": "Diagnóstico general"}]}
         self.assertEqual(tratamiento_exacto("diagnostico general", catalogo), "Diagnóstico general")
+        self.assertEqual(tratamiento_elegido_en_cita("me quedo con diagnóstico general", catalogo), "Diagnóstico general")
+        self.assertEqual(tratamiento_elegido_en_cita("quiero diagnóstico general", catalogo), "Diagnóstico general")
+        self.assertIsNone(tratamiento_elegido_en_cita("quiero diagnóstico general, ¿basta una limpieza?", catalogo))
         self.assertIsNone(tratamiento_exacto("quiero un diagnóstico", catalogo))
 
     def test_pregunta_especifica_no_despliega_catalogo(self):
