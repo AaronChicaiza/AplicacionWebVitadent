@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import requests
-from canal_contextual import decidir, ContextualRestInput, acepta_valoracion
+from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto
 from orientacion import responder as responder_orientacion
 from actions.comprension import interpretar, valor_valido
 
@@ -30,6 +30,14 @@ class ComprensionTests(unittest.TestCase):
 
     def test_endpoint_conservado(self):
         self.assertEqual(ContextualRestInput.name(), "rest")
+
+    def test_acepta_respuesta_coloquial_a_oferta_de_cita(self):
+        self.assertTrue(acepta_valoracion("sí porfa"))
+
+    def test_nombre_de_catalogo_diagnostico_se_reconoce_como_tratamiento(self):
+        catalogo = {"tratamientos": [{"nombre": "Diagnóstico general"}]}
+        self.assertEqual(tratamiento_exacto("diagnostico general", catalogo), "Diagnóstico general")
+        self.assertIsNone(tratamiento_exacto("quiero un diagnóstico", catalogo))
 
     def test_pregunta_especifica_no_despliega_catalogo(self):
         estado = {"slots": {}}
