@@ -58,6 +58,10 @@ def responder(texto, estado=None, intencion=None):
                 "busque atención de emergencia ahora o llame al ECU 911. No espere una cita por chat.", None)
     if estado and re.fullmatch(r"(?:salir|cancelar|dejemos|ya no|no quiero continuar)", t):
         return "De acuerdo, dejamos esta orientación. ¿En qué más puedo ayudarle?", None
+    # Una pregunta de seguimiento sobre un procedimiento pertenece al diálogo
+    # contextual, aunque el LLM la haya clasificado como síntoma.
+    if re.fullmatch(r"(?:y )?(?:eso )?(?:duele|duele mucho|es doloroso|me va a doler)", t):
+        return None, None
     if estado and estado.get("paso") == "oferta_cita":
         if t in {"no", "no gracias", "por ahora no"}:
             return "De acuerdo. Si la molestia persiste o empeora, solicite una valoración odontológica.", None

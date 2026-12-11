@@ -68,6 +68,11 @@ class ComprensionTests(unittest.TestCase):
         _, respuesta, _ = decidir("¿Y eso está bien?", estado, interpretacion("fuera_de_alcance"), catalogo, None, historial)
         self.assertIn("valoración odontológica", respuesta)
 
+    def test_pregunta_si_procedimiento_duele_no_inicia_cuestionario_de_sintomas(self):
+        respuesta, estado = responder_orientacion("¿Y eso duele?", None, "describir_sintomas")
+        self.assertIsNone(respuesta)
+        self.assertIsNone(estado)
+
     def test_explicacion_especifica_y_area_sin_catalogo_completo(self):
         catalogo = {"tratamientos": [
             {"nombre": "Limpieza dental", "area": "Odontología general", "proposito": "Retira depósitos."},
