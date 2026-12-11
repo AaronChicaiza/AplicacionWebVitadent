@@ -2,6 +2,10 @@ version: "3.1"
 nlu:
   - intent: describir_sintomas
     examples: |
+      - qué me puedo tomar para el dolor de muela
+      - puedo tomar ibuprofeno para la muela
+      - qué antibiótico me tomo para la encía
+      - me puedes recetar algo para el dolor
       - quiero saber qué podría tener porque me duele una muela
       - me orientas con estos síntomas dentales
       - me da un dolor raro al tomar agua fría
@@ -44,6 +48,10 @@ nlu:
       - me desmayé luego de golpearme la mandíbula
   - intent: explicar_tratamiento
     examples: |
+      - cuánto dura una limpieza dental
+      - qué tiempo toma una frenectomía
+      - cuántos minutos dura una apicectomía
+      - y eso cuánto demora
       - qué es exactamente una cirugía ortognática
       - explíqueme en qué consiste la ortognática
       - para qué sirve el plan de cirugía ortognática

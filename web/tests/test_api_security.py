@@ -49,6 +49,7 @@ def test_rasa_catalog_and_availability_endpoints_require_internal_token():
     assert catalogo_sin_token.status_code == 401
     assert catalogo.status_code == 200
     assert any(item["nombre"] == treatment.nombre for item in catalogo.json()["results"])
+    assert next(item for item in catalogo.json()["results"] if item["id"] == treatment.pk)["duracion_minutos"] == 30
     assert disponibilidad_sin_token.status_code == 401
     assert disponibilidad.status_code == 200
     assert disponibilidad.json()["bloques"]

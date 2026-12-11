@@ -88,11 +88,30 @@ def pregunta_sobre_indicacion(texto):
                 and re.search(r"\b(?:limpieza|tratamiento|diagnostico|gingivitis|encia|dolor|muela)\b", t))
 
 
+def pregunta_medicacion(texto):
+    t = normalizar(texto)
+    return bool((re.search(r"\b(?:ibuprofeno|paracetamol|amoxicilina|antibiotico|analgesico|aspirina|pastilla|medicamento|medicina|automedicar|recet\w*|remedio casero|pomada)\b", t)
+                 and re.search(r"\b(?:que|cual|cuanto|puedo|sirve|tomo|tomar|recomiend\w*|necesito|dame|darme|recet\w*|aplico|pongo)\b", t))
+                or re.search(r"\b(?:que me (?:puedo )?tom\w*|que me aplico|me recet\w* algo|que hago en casa para (?:el dolor|que no duela))\b", t))
+
+
+def respuesta_duracion(item):
+    minutos = item.get("duracion_minutos")
+    if isinstance(minutos, int) and not isinstance(minutos, bool) and minutos > 0:
+        return (f"Para {item['nombre']}, la clínica tiene previstos {minutos} minutos de atención. "
+                "El tiempo real puede variar según la valoración. ¿Desea consultar otro detalle?")
+    return (f"No tengo un tiempo confirmado para {item['nombre']}. "
+            "La clínica puede verificarlo según su valoración. ¿Desea que consulte otro detalle?")
+
+
 def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     """Preguntas explícitas sobre la clínica tienen respuesta verificada."""
     t = normalizar(texto).strip(" ¿?¡!.,")
     ultimo_bot = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"), "")
     tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot else None
+    if pregunta_medicacion(texto):
+        return ("No puedo recomendarle medicamentos, antibióticos ni dosis para su caso por chat. "
+                "Consulte con un odontólogo o profesional de salud; si tiene hinchazón que afecta la respiración o la deglución, busque atención de emergencia.")
     if re.fullmatch(r"(?:y )?(?:eso )?(?:cuanto cuesta|cuanto vale|el precio|precio)", t) and tema_anterior:
         return (f"No tengo una tarifa confirmada para {tema_anterior['nombre']}. "
                 "Recepción puede informarle el costo tras revisar lo que necesita. ¿Desea consultar otro detalle?")
@@ -109,8 +128,14 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     if re.fullmatch(r"(?:y )?(?:eso )?(?:cuanto tarda|cuanto dura|que tiempo toma)", t):
         if not tema_anterior:
             return "¿De qué procedimiento quiere saber la duración?"
-        return (f"No tengo un tiempo confirmado para {tema_anterior['nombre']}. "
-                "La clínica puede verificarlo según su valoración. ¿Desea que consulte otro detalle?")
+        return respuesta_duracion(tema_anterior)
+    if re.search(r"\b(?:cuanto\s+(?:tiempo\s+)?(?:dura|tarda|demora|toma|lleva)|que tiempo (?:toma|lleva|se necesita)|cuantos? minutos)\b", t):
+        item = procedimiento_mencionado(texto, catalogo)
+        if item:
+            return respuesta_duracion(item)
+        if tema_anterior:
+            return respuesta_duracion(tema_anterior)
+        return "¿De qué procedimiento quiere saber la duración?"
     if re.search(r"\b(?:por que|porque)\b.{0,35}\b(?:catalogo|lista|tratamientos)\b|\bno (?:te )?pedi\b.{0,30}\b(?:catalogo|lista|tratamientos)\b", t):
         anteriores = [x.get("texto", "") for x in (historial or []) if x.get("rol") == "paciente"]
         for anterior in reversed(anteriores[-4:]):

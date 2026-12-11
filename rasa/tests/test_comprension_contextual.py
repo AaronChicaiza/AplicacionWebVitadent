@@ -94,6 +94,36 @@ class ComprensionTests(unittest.TestCase):
         _, respuesta, _ = decidir("¿Y eso está bien?", estado, interpretacion("fuera_de_alcance"), catalogo, None, historial)
         self.assertIn("valoración odontológica", respuesta)
 
+    def test_duracion_usa_solo_el_dato_confirmado_de_postgres(self):
+        estado = {"slots": {}}
+        catalogo = {"tratamientos": [{"nombre": "Limpieza dental", "area": "Odontología general",
+                                      "duracion_minutos": 45}]}
+        for pregunta in ["¿Cuánto dura una limpieza dental?", "¿Qué tiempo toma una limpieza dental?"]:
+            with self.subTest(pregunta=pregunta):
+                _, respuesta, _ = decidir(pregunta, estado, interpretacion("fuera_de_alcance"), catalogo, None)
+                self.assertIn("45 minutos", respuesta)
+        historial = [{"rol": "bot", "texto": "Limpieza dental figura en el catálogo."}]
+        _, respuesta, _ = decidir("¿Y eso cuánto demora?", estado,
+                                  interpretacion("fuera_de_alcance"), catalogo, None, historial)
+        self.assertIn("45 minutos", respuesta)
+        catalogo["tratamientos"][0]["duracion_minutos"] = None
+        _, respuesta, _ = decidir("¿Cuánto dura una limpieza dental?", estado,
+                                  interpretacion("fuera_de_alcance"), catalogo, None)
+        self.assertIn("No tengo un tiempo confirmado", respuesta)
+
+    def test_medicacion_no_se_prescribe_y_no_interrumpe_formulario(self):
+        estado = {"active_loop": {"name": "reserva_form"}, "slots": {"requested_slot": "nombre"}}
+        for pregunta in ["¿Puedo tomar ibuprofeno para el dolor?", "¿Qué me puedo tomar para la muela?",
+                         "¿Qué antibiótico me tomo?"]:
+            with self.subTest(pregunta=pregunta):
+                self.assertEqual(responder_orientacion(pregunta), (None, None))
+                comando, respuesta, _ = decidir(pregunta, estado,
+                                                interpretacion("describir_sintomas"), {}, None)
+                self.assertIsNone(comando)
+                self.assertIn("No puedo recomendarle medicamentos", respuesta)
+        respuesta, _ = responder_orientacion("No puedo tragar, ¿qué antibiótico me tomo?")
+        self.assertIn("ECU 911", respuesta)
+
     def test_pregunta_si_procedimiento_duele_no_inicia_cuestionario_de_sintomas(self):
         respuesta, estado = responder_orientacion("¿Y eso duele?", None, "describir_sintomas")
         self.assertIsNone(respuesta)

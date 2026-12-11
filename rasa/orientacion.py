@@ -56,6 +56,9 @@ def responder(texto, estado=None, intencion=None):
     if riesgo(texto) == "emergencia":
         return ("Si tiene dificultad para respirar o tragar, hinchazón en cuello u ojos o sangrado abundante, "
                 "busque atención de emergencia ahora o llame al ECU 911. No espere una cita por chat.", None)
+    # La medicación requiere una respuesta verificada, no una entrevista de síntomas.
+    if re.search(r"\b(?:ibuprofeno|paracetamol|amoxicilina|antibiotico|analgesico|aspirina|pastilla|medicamento|medicina|automedicar|recet\w*|remedio casero|pomada)\b|\bque me (?:puedo )?tom\w*\b|\bque me aplico\b", t):
+        return None, None
     if estado and re.fullmatch(r"(?:salir|cancelar|dejemos|ya no|no quiero continuar)", t):
         return "De acuerdo, dejamos esta orientación. ¿En qué más puedo ayudarle?", None
     # Una pregunta de seguimiento sobre un procedimiento pertenece al diálogo

@@ -103,6 +103,16 @@ Para una corrección concreta campo_esperado.nombre es el campo que desea correg
 No marques requiere_confirmacion por el simple hecho de iniciar la recopilación
 de datos de cancelación/reprogramación: se confirma antes de modificar la cita.
 Para disponibilidad se acepta fecha sin hora; para reserva requiere ambas.
+Si preguntan por medicamentos, antibióticos, remedios o dosis, no prescribas:
+clasifica dentro del esquema existente y deja que el servidor responda.
+Para duración de un procedimiento, usa solo duracion_minutos del catálogo
+vigente; si es null, no calcules ni inventes minutos. Una duración prevista
+no garantiza la duración real de la atención.
+Expresiones como «la primera», «esa» o «el diagnóstico» solo seleccionan una
+opción cuando la conversación previa identifica una única opción inequívoca;
+si hay ambigüedad, pide aclaración y conserva los datos del formulario.
+Tras una pregunta lateral, retoma el dato pendiente con una sola pregunta;
+no repitas todo el catálogo ni reinicies una entrevista de síntomas.
 """
 
 
