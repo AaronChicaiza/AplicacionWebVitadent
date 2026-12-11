@@ -3,9 +3,8 @@
 .treatment-catalog .treatment-category-image{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
 .treatment-catalog .treatment-category-link:hover .treatment-category-image{transform:scale(1.025)}
 .treatment-catalog .treatment-category-content{display:grid;gap:3px;padding-bottom:.65rem}
-.treatment-category-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:#102e32;font-family:'Baloo 2',sans-serif;font-size:1.5rem;font-weight:800;line-height:1.25}
-.treatment-category-heading span{color:#087f89;font-family:Mulish,sans-serif;font-size:1.1rem;transition:transform .2s ease}
-.treatment-category-link:hover .treatment-category-heading span{transform:translate(3px,-3px)}
+.treatment-category-heading{display:block;color:#102e32;font-family:'Baloo 2',sans-serif;font-size:1.5rem;font-weight:800;line-height:1.25}
+.treatment-category-link:hover .treatment-category-heading{color:#087f89}
 .treatment-category-count{color:#3d6060;font-size:.86rem;font-weight:700}
 .treatment-category-list{padding:0 1.55rem 1.55rem}
 .treatment-photo-note{margin:1.2rem 0 0;color:#476369;font-size:.82rem;line-height:1.5}
@@ -36,4 +35,4 @@
 .treatment-sources a:focus-visible{outline:2px solid #087f89;outline-offset:3px}
 @media(max-width:850px){.treatment-area-intro{grid-template-columns:1fr}.treatment-area-intro img{height:250px}.procedure-grid{grid-template-columns:1fr}.procedure-card{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr)}.procedure-image{height:100%;aspect-ratio:auto}}
 @media(max-width:600px){.treatment-area-intro img{height:190px}.procedure-card{display:block}.procedure-image{height:auto;aspect-ratio:8/5}.procedure-copy{padding:1.2rem}.treatment-category-list{grid-template-columns:1fr 1fr}}
-@media(prefers-reduced-motion:reduce){.treatment-catalog .treatment-category-image,.treatment-category-heading span{transition:none}}
+@media(prefers-reduced-motion:reduce){.treatment-catalog .treatment-category-image{transition:none}}

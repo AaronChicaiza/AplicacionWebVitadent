@@ -267,7 +267,7 @@ img { max-width: 100%; height: auto; }
 @media (max-width: 991.98px) {
   .nav-links, .nav-cta .nav-phone { display: none; }
   .nav-toggle { display: inline-flex; }
-  .nav-cta { margin-left: 0; }
+  .nav-cta { margin-left: auto; }
   .nav-cta .btn { display: none; }
 
   .mobile-menu {

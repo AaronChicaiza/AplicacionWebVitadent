@@ -18,7 +18,7 @@
         <h3>Empieza la conversación</h3>
         <p>Cuéntale al asistente qué necesitas. Te pedirá los datos necesarios, te mostrará un resumen para confirmar y enviará la solicitud al equipo VitaDent.</p>
         {% if whatsapp_url %}
-          <a class="btn btn-primary btn-lg whatsapp-cta" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp <span aria-hidden="true">↗</span></a>
+          <a class="btn btn-primary btn-lg whatsapp-cta" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
         {% else %}
           <div class="whatsapp-pending" role="status"><strong>WhatsApp pendiente de configuración</strong><span>La clínica debe registrar el número oficial en el archivo local de configuración antes de recibir solicitudes.</span></div>
         {% endif %}
