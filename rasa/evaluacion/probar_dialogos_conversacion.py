@@ -44,7 +44,7 @@ def main():
 
     sender = "qa-urgencia-" + uuid.uuid4().hex
     texto = enviar(sender, "No puedo tragar por la hinchazón")
-    assert "911" in texto and "cita" not in texto, texto
+    assert "911" in texto and "no espere una cita" in texto, texto
 
     sender = "qa-precio-" + uuid.uuid4().hex
     texto = enviar(sender, "¿Cuánto cuesta una limpieza?")
