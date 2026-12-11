@@ -175,6 +175,11 @@ nlu:
   - intent: afirmar
     examples: |
       - si
+      - chi
+      - chi sí
+      - sip
+      - sí porfa
+      - chi porfa
       - si confirmo
       - si está bien
       - claro que si

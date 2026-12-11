@@ -58,6 +58,14 @@ nlu:
       - qué es el diagnóstico general
   - intent: consultar_tratamientos
     examples: |
+      - si me sangra la encía qué tratamiento me conviene
+      - para la molestia de encías basta una limpieza o hace falta valoración
+      - cuál sería mejor para mí limpieza dental o diagnóstico general
+      - creo que quiero diagnóstico general pero una limpieza bastaría o qué
+      - si tengo la encía inflamada me sirve una limpieza nomás
+      - puedo elegir diagnóstico general para que revisen primero la encía
+      - me recomienda limpieza o que me valore un odontólogo
+      - una limpieza alcanza para el sangrado de encías
       - muéstreme todo lo que realizan en VitaDent
       - quiero el listado completo de procedimientos
       - qué opciones de atención dental ofrecen

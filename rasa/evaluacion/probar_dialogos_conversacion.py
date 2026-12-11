@@ -42,6 +42,26 @@ def main():
     texto = enviar(sender, "Sí, quiero")
     assert "nombre" in texto, texto
 
+    sender = "qa-gingivitis-" + uuid.uuid4().hex
+    enviar(sender, "Me sangra la encía")
+    enviar(sender, "Desde hoy, un 5")
+    texto = enviar(sender, "No tengo fiebre, me sangra a veces")
+    assert "valoración" in texto, texto
+    texto = enviar(sender, "chi")
+    assert "nombre" in texto, texto
+    enviar(sender, "Ana Prueba")
+    eventos = [{"event": "slot", "name": "identificacion", "value": "dato-de-prueba"},
+               {"event": "slot", "name": "requested_slot", "value": "tratamiento"}]
+    respuesta = requests.post(args.url.rstrip("/") + "/conversations/" + sender + "/tracker/events",
+                              json=eventos, timeout=15)
+    respuesta.raise_for_status()
+    texto = enviar(sender, "¿Cuál sería si tengo gingivitis?")
+    assert "odontólogo" in texto and "limpieza" not in texto and "desde cuándo" not in texto, texto
+    texto = enviar(sender, "Sí, un diagnóstico general creo, ¿ya con una limpieza basta o qué?")
+    assert "limpieza" in texto and "odontólogo" in texto and "desde cuándo" not in texto, texto
+    texto = enviar(sender, "diagnostico general")
+    assert "especialista" in texto, texto
+
     sender = "qa-urgencia-" + uuid.uuid4().hex
     texto = enviar(sender, "No puedo tragar por la hinchazón")
     assert "911" in texto and "no espere una cita" in texto, texto
@@ -50,7 +70,7 @@ def main():
     texto = enviar(sender, "¿Cuánto cuesta una limpieza?")
     assert "valoración" in texto or "tarifa" in texto, texto
 
-    print("OK: procedimiento, queja, seguimiento, síntomas, reserva, urgencia y precio")
+    print("OK: procedimiento, queja, seguimiento, síntomas, reserva, gingivitis, urgencia y precio")
 
 
 if __name__ == "__main__":

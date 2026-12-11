@@ -39,7 +39,7 @@ def afirmacion(texto):
 
 def acepta_valoracion(texto):
     limpio = re.sub(r"[,!.¿?¡]", "", normalizar(texto)).strip()
-    return limpio in {"si", "si quiero", "si por favor", "si porfa", "claro", "confirmo", "por favor", "porfa"}
+    return limpio in {"si", "chi", "si quiero", "si por favor", "si porfa", "claro", "confirmo", "por favor", "porfa"}
 
 
 def normalizar(texto):
@@ -66,6 +66,13 @@ def tratamiento_exacto(texto, catalogo):
     elegido = normalizar(texto).strip(" ¿?¡!.,")
     return next((item["nombre"] for item in catalogo.get("tratamientos", [])
                  if normalizar(item["nombre"]) == elegido), None)
+
+
+def pregunta_sobre_indicacion(texto):
+    """Distingue elegir un servicio de pedir consejo sobre cuál conviene."""
+    t = normalizar(texto)
+    return bool(re.search(r"\b(?:basta|alcanza|es suficiente|me conviene|me sirve|que me recomienda|cual seria|o que)\b", t)
+                and re.search(r"\b(?:limpieza|tratamiento|diagnostico|gingivitis|encia|dolor|muela)\b", t))
 
 
 def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
@@ -193,6 +200,15 @@ def decidir(texto, estado, ia, catalogo, pendiente, historial=None):
     slots = estado.get("slots", {})
     campo = slots.get("requested_slot")
     activo = (estado.get("active_loop") or {}).get("name")
+    if activo and campo == "tratamiento" and pregunta_sobre_indicacion(texto):
+        opcion = tratamiento_exacto("Diagnóstico general", catalogo)
+        sugerencia = ("Si desea una valoración, puede elegir «Diagnóstico general» del catálogo; "
+                      if opcion else "Puede solicitar una valoración odontológica; ")
+        duda = ("si una limpieza es suficiente para su molestia" if "limpieza" in normalizar(texto)
+                else "qué tratamiento necesita")
+        return None, ("No puedo determinar por chat " + duda + ". "
+                      "El odontólogo debe valorar su caso y decidir el tratamiento. "
+                      + sugerencia + "también puede preguntarme por otro procedimiento. ¿Cuál prefiere agendar?"), None
     if pendiente and afirmacion(texto):
         return pendiente, None, None
     if pendiente and texto.strip().lower() in {"no", "no confirmo"}:
@@ -206,6 +222,14 @@ def decidir(texto, estado, ia, catalogo, pendiente, historial=None):
             return None, "No pude interpretar su mensaje. ¿Puede repetirlo para continuar?", pendiente
         return texto, None, None
     t = normalizar(texto).strip(" ¿?¡!.,")
+    if activo and campo and acepta_valoracion(texto):
+        return None, "Seguimos con la cita. " + {
+            "nombre": "¿Cuál es su nombre y apellido?",
+            "identificacion": "¿Cuál es su número de identificación?",
+            "tratamiento": "¿Qué tratamiento del catálogo desea agendar?",
+            "especialista": "¿Tiene preferencia de especialista?",
+            "fecha_hora": "¿Qué fecha y hora prefiere?",
+        }.get(campo, "Indíqueme el dato pendiente para continuar."), None
     if t in {"no quiero", "no quiero darlo", "no quiero dar mi nombre"}:
         return None, "Entiendo. Podemos dejar la cita para después. ¿Desea información sobre VitaDent?", None
     if t == "no" and not slots.get("esperando_confirmacion"):
@@ -353,12 +377,14 @@ class ContextualRestInput(RestInput):
                 except (requests.RequestException, ValueError, KeyError):
                     ia, catalogo = None, {}
                 orientacion, evaluacion = (None, guardado.get("evaluacion"))
-                iniciar_valoracion = bool(evaluacion and evaluacion.get("paso") == "oferta_cita" and
-                                         acepta_valoracion(texto))
+                activo_actual = (estado.get("active_loop") or {}).get("name")
+                iniciar_valoracion = bool(not activo_actual and evaluacion and evaluacion.get("paso") == "oferta_cita"
+                                         and acepta_valoracion(texto))
+                consulta_indicacion = bool(activo_actual and campo == "tratamiento" and pregunta_sobre_indicacion(texto))
                 tratamiento_elegido = (tratamiento_exacto(texto, catalogo) if
                                       (estado.get("active_loop") or {}).get("name") in {"reserva_form", "disponibilidad_form"}
                                       and campo == "tratamiento" else None)
-                if (not tratamiento_elegido and not guardado.get("pendiente")
+                if (not tratamiento_elegido and not consulta_indicacion and not guardado.get("pendiente")
                         and not estado.get("slots", {}).get("esperando_confirmacion")):
                     orientacion, evaluacion = responder_orientacion(
                         texto, guardado.get("evaluacion"), ia["intencion"] if ia else None)

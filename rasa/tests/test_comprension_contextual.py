@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import requests
-from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto
+from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, pregunta_sobre_indicacion
 from orientacion import responder as responder_orientacion
 from actions.comprension import interpretar, valor_valido
 
@@ -33,6 +33,21 @@ class ComprensionTests(unittest.TestCase):
 
     def test_acepta_respuesta_coloquial_a_oferta_de_cita(self):
         self.assertTrue(acepta_valoracion("sí porfa"))
+        self.assertTrue(acepta_valoracion("chi"))
+
+    def test_pregunta_sobre_limpieza_conserva_tratamiento_pendiente(self):
+        estado = {"active_loop": {"name": "reserva_form"}, "slots": {"requested_slot": "tratamiento"}}
+        texto = "sí un diagnóstico general creo, ya con una limpieza basta o qué?"
+        self.assertTrue(pregunta_sobre_indicacion(texto))
+        comando, respuesta, _ = decidir(texto, estado, interpretacion("describir_sintomas"), {}, None)
+        self.assertIsNone(comando)
+        self.assertIn("odontólogo", respuesta)
+        self.assertNotIn("desde cuándo", respuesta)
+
+    def test_si_informal_no_llena_nombre_pendiente(self):
+        comando, respuesta, _ = decidir("chi", self.estado, interpretacion("ininteligible"), {}, None)
+        self.assertIsNone(comando)
+        self.assertIn("nombre", respuesta)
 
     def test_nombre_de_catalogo_diagnostico_se_reconoce_como_tratamiento(self):
         catalogo = {"tratamientos": [{"nombre": "Diagnóstico general"}]}
