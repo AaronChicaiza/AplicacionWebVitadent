@@ -83,6 +83,23 @@ class ComprensionTests(unittest.TestCase):
         estado = {"slots": {"esperando_confirmacion": True}}
         self.assertIsNone(decidir("creo", estado, None, {}, None)[0])
 
+    def test_consultas_de_vitadent_no_son_fuera_de_alcance(self):
+        estado = {"slots": {"requested_slot": None}}
+        casos = ["que haces?", "quiero informacion de la empresa",
+                 "dame informacion de vitadent entonces", "informacion"]
+        for texto in casos:
+            with self.subTest(texto=texto):
+                comando, respuesta, _ = decidir(texto, estado, interpretacion("fuera_de_alcance"), {}, None)
+                self.assertIsNone(comando)
+                self.assertIn("VitaDent", respuesta)
+
+    def test_no_quiero_y_no_no_cancelan_la_solicitud(self):
+        for texto in ["no quiero", "no"]:
+            with self.subTest(texto=texto):
+                comando, respuesta, _ = decidir(texto, self.estado, interpretacion("negar"), {}, None)
+                self.assertIsNone(comando)
+                self.assertTrue(respuesta)
+
     def test_confirmacion_no_se_infiere_de_cualquier_frase(self):
         estado = {"slots": {"esperando_confirmacion": True}}
         self.assertIsNone(decidir("tal vez", estado, interpretacion("afirmar"), {}, None)[0])

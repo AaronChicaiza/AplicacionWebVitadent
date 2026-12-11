@@ -65,6 +65,10 @@ campo pendiente. Para una corrección concreta extrae el campo y valor corregido
 pero pide confirmación antes de cambiar datos ya recopilados.
 Si confirmacion_pendiente existe, un sí claro confirma esa propuesta.
 Un saludo, agradecimiento o una pregunta lateral no rellena ningún campo.
+Preguntas como «qué haces», «quiero información de la empresa» y «dame
+información de VitaDent» están dentro del alcance; nunca las marques fuera_de_alcance.
+«No quiero» no es un nombre, ni orden automática para cancelar una cita.
+No repitas preguntas de un formulario al responder una consulta lateral.
 Cuando responde válidamente al campo solicitado usa intencion informar_dato y
 accion continuar_formulario. Dar un nombre por primera vez no es corregir.
 Para una corrección concreta campo_esperado.nombre es el campo que desea corregir.

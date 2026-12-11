@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+import unicodedata
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
@@ -33,6 +34,27 @@ CAMPOS_FORM = {
 
 def afirmacion(texto):
     return re.sub(r"[,!.¿?¡]", "", texto).strip().lower() in AFIRMACIONES
+
+
+def normalizar(texto):
+    return "".join(c for c in unicodedata.normalize("NFKD", texto.casefold()) if not unicodedata.combining(c))
+
+
+def informacion_prioritaria(texto, catalogo):
+    """Preguntas explícitas sobre la clínica tienen respuesta verificada."""
+    t = normalizar(texto).strip(" ¿?¡!.,")
+    if re.search(r"\b(que haces|que puedes hacer|en que ayudas)\b", t):
+        return "Puedo informarle sobre VitaDent, sus horarios, ubicación, tratamientos y especialistas; también puedo ayudarle con citas. ¿Qué necesita?"
+    datos = catalogo.get("informacion_clinica") or informacion_clinica()
+    if re.search(r"\b(horario|horarios|a que hora|cuando abren)\b", t):
+        return datos["utter_horarios_clinica"]
+    if re.search(r"\b(direccion|ubicacion|donde estan|como llegar|informacion (?:de|sobre) (?:la )?(?:empresa|clinica|vitadent))\b", t):
+        return datos["utter_clinica"]
+    if re.fullmatch(r"(?:dame |quiero |necesito )?informacion(?: de vitadent)?(?: entonces)?", t):
+        return datos["utter_clinica"]
+    if re.search(r"\b(precio|precios|cuanto cuesta|cuanto vale)\b", t):
+        return datos["utter_precios"]
+    return None
 
 
 def dato_validado(campo, valor, eventos=None):
@@ -87,10 +109,19 @@ def decidir(texto, estado, ia, catalogo, pendiente):
         return pendiente, None, None
     if pendiente and texto.strip().lower() in {"no", "no confirmo"}:
         return None, "De acuerdo, no haré ese cambio. Conservamos el trámite anterior. ¿Cómo desea continuar?", None
+    if not pendiente and not slots.get("esperando_confirmacion"):
+        informacion = informacion_prioritaria(texto, catalogo)
+        if informacion:
+            return None, informacion, None
     if ia is None:
         if activo or slots.get("esperando_confirmacion"):
             return None, "No pude interpretar su mensaje. ¿Puede repetirlo para continuar?", pendiente
         return texto, None, None
+    t = normalizar(texto).strip(" ¿?¡!.,")
+    if t in {"no quiero", "no quiero darlo", "no quiero dar mi nombre"}:
+        return None, "Entiendo. Podemos dejar la cita para después. ¿Desea información sobre VitaDent?", None
+    if t == "no" and not slots.get("esperando_confirmacion"):
+        return None, "De acuerdo. ¿Desea continuar con la cita o hacer otra consulta?", None
     intent = INTENCIONES[ia["intencion"]]
     sugerencia = ia["pregunta_aclaracion"] or ia["respuesta_sugerida"]
     if intent in {"emergencia", "privacidad"}:
