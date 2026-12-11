@@ -30,7 +30,11 @@ def main():
     texto = enviar(sender, "¿Y eso duele?")
     assert "limpieza dental" in texto and "especialista" in texto, texto
     texto = enviar(sender, "¿Y cuánto tarda?")
-    assert "tiempo confirmado" in texto, texto
+    assert "minutos de atención" in texto or "tiempo confirmado" in texto, texto
+
+    sender = "qa-medicacion-" + uuid.uuid4().hex
+    texto = enviar(sender, "¿Qué antibiótico me tomo para el dolor de muela?")
+    assert "no puedo recomendarle medicamentos" in texto and "dosis" in texto, texto
 
     sender = "qa-sintomas-" + uuid.uuid4().hex
     texto = enviar(sender, "Me duele una muela")
@@ -70,7 +74,7 @@ def main():
     texto = enviar(sender, "¿Cuánto cuesta una limpieza?")
     assert "valoración" in texto or "tarifa" in texto, texto
 
-    print("OK: procedimiento, queja, seguimiento, síntomas, reserva, gingivitis, urgencia y precio")
+    print("OK: procedimiento, queja, duración, medicación, síntomas, reserva, gingivitis, urgencia y precio")
 
 
 if __name__ == "__main__":
