@@ -1,0 +1,99 @@
+version: "3.1"
+nlu:
+  - intent: describir_sintomas
+    examples: |
+      - me molesta una pieza cuando mastico
+      - se me inflama la encía cuando como
+      - siento sensibilidad en el diente de adelante
+      - puede orientarme con una molestia en la encía
+      - siento presión en la muela del juicio
+  - intent: reportar_dolor
+    examples: |
+      - la muela me duele desde anoche
+      - me duele el diente con cosas dulces
+      - tengo una muela sensible desde ayer
+      - me duele al soltar la mordida
+  - intent: emergencia
+    examples: |
+      - no puedo abrir la boca por la inflamación
+      - no puedo hablar bien por la hinchazón
+      - ayuda urgente no puedo respirar bien
+  - intent: explicar_tratamiento
+    examples: |
+      - qué significa una periapical
+      - qué hacen en una limpieza dental
+      - cómo funciona un tratamiento de endodoncia
+      - dígame qué es la cirugía maxilofacial
+  - intent: consultar_tratamientos
+    examples: |
+      - me envías el catálogo de tratamientos
+      - qué hacen además de ortodoncia
+      - puedo ver el menú de procedimientos
+  - intent: consultar_areas
+    examples: |
+      - enumera las especialidades de la clínica
+      - en qué áreas se dividen los tratamientos
+      - qué tipos de especialidades hay
+  - intent: consultar_precios
+    examples: |
+      - quiero saber la tarifa de consulta
+      - precio aproximado de una endodoncia
+      - ¿cuánto cobran por atenderme?
+  - intent: reservar_cita
+    examples: |
+      - necesito cita para que revisen mi muela
+      - me separan un cupo para consulta
+      - deseo iniciar el proceso de cita
+  - intent: consultar_disponibilidad
+    examples: |
+      - a qué hora tienen un hueco el viernes
+      - cuál es el horario más próximo libre
+      - quiero comparar horarios disponibles
+  - intent: reprogramar_cita
+    examples: |
+      - quiero adelantar mi cita existente
+      - muevan mi reserva a la tarde
+      - quiero modificar mi cita guardada
+  - intent: cancelar_cita
+    examples: |
+      - me ayudan a dar de baja mi cita
+      - hay que cancelar mi visita dental
+      - quiero cancelar mi control
+  - intent: consultar_estado_cita
+    examples: |
+      - quiero ver el estado de mi turno
+      - con quién me toca atenderme según la reserva
+      - me avisan el estado de la cita
+  - intent: consultar_clinica
+    examples: |
+      - cómo llego desde el centro de Pujilí
+      - qué es VitaDent y dónde atiende
+      - dame info de la clínica
+  - intent: consultar_horarios_clinica
+    examples: |
+      - hasta cuándo atienden los viernes
+      - cuál es el horario de VitaDent
+      - qué hora empieza la consulta general
+  - intent: consultar_especialistas
+    examples: |
+      - hay alguien para ortodoncia
+      - me muestra la lista de doctores
+  - intent: reclamo
+    examples: |
+      - me responde algo que no pregunté
+      - el bot se equivocó con mi consulta
+      - me está contestando sin contexto
+  - intent: corregir_datos
+    examples: |
+      - quiero cambiar el dato que acabo de escribir
+      - corrija la hora que mencioné
+      - permítame corregir la fecha
+  - intent: mensaje_fuera_de_alcance
+    examples: |
+      - quiero comprar una bicicleta
+      - recomiéndame una serie de televisión
+      - dame una receta de cocina
+  - intent: solicitar_asesor_humano
+    examples: |
+      - quiero que me conteste un trabajador
+      - quiero un asesor de VitaDent

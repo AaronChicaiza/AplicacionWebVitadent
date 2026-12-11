@@ -1,0 +1,221 @@
+version: "3.1"
+nlu:
+  - intent: describir_sintomas
+    examples: |
+      - quiero saber qué podría tener porque me duele una muela
+      - me orientas con estos síntomas dentales
+      - me da un dolor raro al tomar agua fría
+      - tengo una bolita en la encía cerca del diente
+      - me salió una llaga en la boca y no sé qué hacer
+      - desde la extracción siento un dolor que va aumentando
+      - me duele la mandíbula al abrir la boca
+      - tengo dolor intermitente en una muela de arriba
+      - me queda doliendo después de beber algo caliente
+      - me sangran las encías al cepillarme
+      - no sé de dónde viene el dolor de boca
+      - me preocupa que sea una infección dental
+      - quiero un diagnóstico aproximado de mis síntomas
+      - me duele por ratos pero no veo caries
+      - me lastimé la boca con un alimento duro
+  - intent: reportar_dolor
+    examples: |
+      - me late la muela por la noche
+      - me agarra un dolor al morder de ese lado
+      - tengo una punzada en el diente
+      - se me quebró una pieza y me molesta
+      - me duele la encía donde estaba la muela
+      - siento dolor después de una calza
+      - dolor de muela q hago
+      - me duele la boca al comer
+      - me duele la parte de atrás de la encía
+      - se me fue un empaste y duele
+      - tengo dolor pero no sé cuál diente es
+      - me sangra la encía al pasar el hilo
+  - intent: emergencia
+    examples: |
+      - la hinchazón me impide tragar saliva
+      - se me hinchó el cuello y me cuesta respirar
+      - estoy sangrando mucho y no se detiene
+      - me falta el aire y tengo la cara hinchada
+      - tengo inflamado el ojo con dolor dental
+      - se me salió el diente por un golpe fuerte
+      - se me está cerrando la garganta
+      - no dejo de sangrar tras la extracción
+      - me desmayé luego de golpearme la mandíbula
+  - intent: explicar_tratamiento
+    examples: |
+      - qué es exactamente una cirugía ortognática
+      - explíqueme en qué consiste la ortognática
+      - para qué sirve el plan de cirugía ortognática
+      - en qué consiste la regeneración ósea
+      - qué es una apicectomía
+      - me explica para qué sirve una frenectomía
+      - qué diferencia hay entre prótesis fija y removible
+      - para qué se usa la radiografía panorámica
+      - qué es un implante unitario
+      - qué significa ortopedia dental
+      - para qué sirve el blanqueamiento
+      - qué es el diagnóstico general
+  - intent: consultar_tratamientos
+    examples: |
+      - muéstreme todo lo que realizan en VitaDent
+      - quiero el listado completo de procedimientos
+      - qué opciones de atención dental ofrecen
+      - ver servicios odontológicos disponibles
+      - tienen un listado de tratamientos por favor
+      - quiero elegir entre sus procedimientos
+      - me enseñas las prestaciones de la clínica
+      - hay tratamientos para niños en su lista
+      - cuáles son sus servicios dentales
+  - intent: consultar_areas
+    examples: |
+      - cuáles son las áreas odontológicas que tienen
+      - quiero ver las categorías de atención
+      - qué ramas de odontología trabajan
+      - cuántas áreas de tratamiento hay
+      - dime las secciones de servicios
+      - tienen área de endodoncia y ortodoncia
+      - muéstrame las áreas sin listar todos los procedimientos
+      - solo quiero los nombres de las áreas
+  - intent: consultar_precios
+    examples: |
+      - en cuánto sale una valoración inicial
+      - me cotizan una limpieza dental
+      - precio para arreglar una muela
+      - cuánto valdría el plan de ortognática
+      - me puede dar presupuesto sin revisarme
+      - cuánto cobran por un implante
+      - cual es el valor de la radiografia
+      - el costo depende de la evaluación
+      - se paga algo para la primera cita
+  - intent: reservar_cita
+    examples: |
+      - quisiera sacar una cita para revisión
+      - quiero que me agenden una valoración
+      - me puede reservar un turno dental
+      - quiero agendar después de esta orientación
+      - si, quiero una cita para odontología
+      - dame una hora con el especialista
+      - quisiera hacer una reserva para mi hija
+      - agéndeme para un examen dental
+      - me dan un turno por favor
+      - kiero una cita en vitadent
+      - quiero reservar para el sábado
+  - intent: consultar_disponibilidad
+    examples: |
+      - qué cupos libres les quedan
+      - tienen espacio después del almuerzo
+      - hay turnos con el ortodoncista esta semana
+      - puedo saber los horarios disponibles antes de reservar
+      - cuándo hay un espacio para limpieza
+      - qué día podría ir sin reservar todavía
+      - hay disponibilidad en la tarde para niños
+      - me dice si queda turno para mañana
+      - tienen algún espacio el sábado
+  - intent: reprogramar_cita
+    examples: |
+      - ya tengo un turno y necesito moverlo
+      - puede pasar mi cita para el lunes
+      - no llegaré a esa hora, cámbienmela
+      - me surgió un imprevisto y debo cambiar la fecha
+      - se puede reacomodar mi cita de mañana
+      - tengo cita pero necesito otro día
+      - quiero cambiar el horario que ya me dieron
+      - esa fecha no podré, quiero otra
+      - me reprograma mi control dental
+  - intent: cancelar_cita
+    examples: |
+      - quiero anular una cita que ya tengo
+      - no asistiré a mi turno, elimínenlo
+      - voy a cancelar la reserva de mañana
+      - ya no puedo ir al turno reservado
+      - quiero liberar el cupo de mi cita
+      - no voy a asistir, cancélenla
+      - borren mi turno confirmado
+      - anulo la consulta que hice
+      - necesito retirar una reserva
+  - intent: consultar_estado_cita
+    examples: |
+      - necesito comprobar si quedó mi reserva
+      - pueden decirme si mi cita está confirmada
+      - recuérdeme qué día debo ir
+      - mi cita se registró o no
+      - quedó pendiente la solicitud que hice
+      - dónde consulto el código de cita
+      - a qué hora quedó mi cita
+      - quiero confirmar si tengo turno mañana
+      - mi reserva ya figura en el sistema
+  - intent: consultar_clinica
+    examples: |
+      - me comparte la dirección exacta de VitaDent
+      - donde está la clínica en Pujilí
+      - me envía la ubicación en el mapa
+      - dónde queda su consultorio
+      - puedo pagar por transferencia
+      - quiero información general de VitaDent
+      - me da el contacto de recepción
+      - tienen un número al que pueda llamar
+      - dónde los encuentro físicamente
+  - intent: consultar_horarios_clinica
+    examples: |
+      - cuál es su jornada de atención
+      - están abiertos el sábado por la mañana
+      - qué días abren la clínica
+      - abren domingos o solo entre semana
+      - tienen horario de tarde
+      - me indican cuándo atienden en Pujilí
+      - hasta qué hora trabajan de lunes a viernes
+      - tienen atención el feriado
+  - intent: consultar_especialistas
+    examples: |
+      - qué profesionales están atendiendo ahora
+      - tienen odontopediatra
+      - qué especialista ve problemas de muela del juicio
+      - con quién puedo atenderme para implantes
+      - quién puede valorarme la encía
+      - trabaja Santiago Salazar ahí
+      - qué especialista me correspondería
+      - me dice los nombres de su equipo
+  - intent: reclamo
+    examples: |
+      - por qué me mandó la lista si pregunté otra cosa
+      - no era eso lo que le pedí
+      - está repitiendo lo mismo otra vez
+      - me envió el catálogo sin motivo
+      - no entendió mi pregunta anterior
+      - deje de darme esa respuesta repetida
+      - me dio información que no coincide
+      - quiero reportar una respuesta incorrecta
+      - ya dije que no quiero esa lista
+  - intent: corregir_datos
+    examples: |
+      - me equivoqué con la fecha que le di
+      - no era ese nombre, corrijámoslo
+      - puse mal el número de cédula
+      - rectifico, prefiero otro especialista
+      - dije martes pero era jueves
+      - mi apellido está mal, le aclaro
+      - el tratamiento que dije no era ese
+      - me equivoqué en el código de cita
+      - no era eso lo que quería agendar
+  - intent: mensaje_fuera_de_alcance
+    examples: |
+      - dime el clima de mañana
+      - escribe una poesía para mi amigo
+      - resuelve este ejercicio de álgebra
+      - cuál es la capital de Japón
+      - juguemos a adivinar números
+      - tradúceme esta carta al inglés
+      - haz un dibujo de un gato
+      - cuánto vale el petróleo hoy
+  - intent: solicitar_asesor_humano
+    examples: |
+      - quiero hablar con alguien de recepción
+      - pásame con una persona por favor
+      - necesito que me atienda un humano
+      - se puede comunicar un recepcionista conmigo
+      - prefiero hablar con la clínica directamente
+      - me puede llamar una persona
+      - no deseo seguir con el bot
+      - hay alguien real con quien hablar
+      - comuníqueme con la recepcionista

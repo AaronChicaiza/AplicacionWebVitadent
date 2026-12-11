@@ -52,6 +52,36 @@ class ComprensionTests(unittest.TestCase):
         self.assertIn("maxilares", respuesta)
         self.assertNotIn("Tratamientos disponibles", respuesta)
 
+    def test_seguimiento_de_procedimiento_conserva_tema_y_no_inventa_duracion(self):
+        catalogo = {"tratamientos": [{"nombre": "Limpieza dental", "area": "Odontología general",
+                                     "proposito": "Retira depósitos de los dientes."}]}
+        historial = [{"rol": "bot", "texto": "Limpieza dental: retira depósitos de los dientes."}]
+        estado = {"slots": {}}
+        _, respuesta, _ = decidir("¿Y eso duele?", estado, interpretacion("fuera_de_alcance"), catalogo, None, historial)
+        self.assertIn("Limpieza dental", respuesta)
+        self.assertNotIn("Tratamientos disponibles", respuesta)
+        _, respuesta, _ = decidir("¿Y cuánto tarda?", estado, interpretacion("fuera_de_alcance"), catalogo, None, historial)
+        self.assertIn("No tengo un tiempo confirmado", respuesta)
+        _, respuesta, _ = decidir("¿Y cuánto cuesta?", estado, interpretacion("consultar_precio"), catalogo, None, historial)
+        self.assertIn("Limpieza dental", respuesta)
+        self.assertIn("No tengo una tarifa confirmada", respuesta)
+        _, respuesta, _ = decidir("¿Y eso está bien?", estado, interpretacion("fuera_de_alcance"), catalogo, None, historial)
+        self.assertIn("valoración odontológica", respuesta)
+
+    def test_explicacion_especifica_y_area_sin_catalogo_completo(self):
+        catalogo = {"tratamientos": [
+            {"nombre": "Limpieza dental", "area": "Odontología general", "proposito": "Retira depósitos."},
+            {"nombre": "Alivio del dolor", "area": "Endodoncia", "proposito": "Orienta el dolor."},
+            {"nombre": "Pernos", "area": "Endodoncia", "proposito": "Restaura una pieza."}]}
+        _, respuesta, _ = decidir("¿Qué hacen en una limpieza dental?", {"slots": {}},
+                                  interpretacion("fuera_de_alcance"), catalogo, None)
+        self.assertIn("Retira depósitos", respuesta)
+        self.assertNotIn("Pernos", respuesta)
+        _, respuesta, _ = decidir("¿Cómo funciona el tratamiento de endodoncia?", {"slots": {}},
+                                  interpretacion("fuera_de_alcance"), catalogo, None)
+        self.assertIn("Alivio del dolor", respuesta)
+        self.assertIn("Pernos", respuesta)
+
     def test_orientacion_pregunta_antes_de_sugerir_y_no_confunde_negaciones(self):
         respuesta, estado = responder_orientacion("Me duele una muela")
         self.assertIn("Desde cuándo", respuesta)
@@ -72,6 +102,15 @@ class ComprensionTests(unittest.TestCase):
                 self.assertIsNone(estado)
         respuesta, estado = responder_orientacion("Tengo la cara hinchada y fiebre")
         self.assertIn("urgente", respuesta)
+        self.assertIsNone(estado)
+
+    def test_orientacion_no_inventa_signos_ni_interpreta_otra_consulta_como_sintoma(self):
+        _, estado = responder_orientacion("me duele la muela")
+        respuesta, conservado = responder_orientacion("no sé", estado)
+        self.assertIn("No quiero suponer", respuesta)
+        self.assertEqual(conservado, estado)
+        respuesta, estado = responder_orientacion("¿cuánto cuesta una limpieza?", estado)
+        self.assertIsNone(respuesta)
         self.assertIsNone(estado)
 
     def test_acepta_cita_tras_orientacion_con_coma(self):

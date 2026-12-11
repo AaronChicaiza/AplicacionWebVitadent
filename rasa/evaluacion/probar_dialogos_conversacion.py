@@ -1,0 +1,57 @@
+"""Pruebas REST sin confirmar ni crear citas, con remitentes ficticios."""
+import argparse
+import uuid
+
+import requests
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--url", default="http://rasa:5005")
+    args = parser.parse_args()
+    url = args.url.rstrip("/") + "/webhooks/rest/webhook"
+
+    def enviar(sender, mensaje):
+        respuesta = requests.post(url, json={"sender": sender, "message": mensaje}, timeout=50)
+        respuesta.raise_for_status()
+        textos = [item.get("text", "") for item in respuesta.json()]
+        assert textos, (sender, mensaje, "respuesta vacía")
+        return " ".join(textos).casefold()
+
+    sender = "qa-procedimiento-" + uuid.uuid4().hex
+    texto = enviar(sender, "¿Qué es una cirugía ortognática?")
+    assert "maxilares" in texto and "tratamientos disponibles" not in texto, texto
+    texto = enviar(sender, "¿Por qué me diste el catálogo si no lo pedí?")
+    assert "perdón" in texto and "maxilares" in texto and "tratamientos disponibles" not in texto, texto
+
+    sender = "qa-seguimiento-" + uuid.uuid4().hex
+    texto = enviar(sender, "¿Qué es una limpieza dental?")
+    assert "limpieza dental" in texto and "tratamientos disponibles" not in texto, texto
+    texto = enviar(sender, "¿Y eso duele?")
+    assert "limpieza dental" in texto and "especialista" in texto, texto
+    texto = enviar(sender, "¿Y cuánto tarda?")
+    assert "tiempo confirmado" in texto, texto
+
+    sender = "qa-sintomas-" + uuid.uuid4().hex
+    texto = enviar(sender, "Me duele una muela")
+    assert "desde cuándo" in texto, texto
+    texto = enviar(sender, "Desde ayer, 6 de 10")
+    assert "fiebre" in texto, texto
+    texto = enviar(sender, "No tengo fiebre ni hinchazón; duele con frío")
+    assert "odontólogo" in texto and "valoración" in texto, texto
+    texto = enviar(sender, "Sí, quiero")
+    assert "nombre" in texto, texto
+
+    sender = "qa-urgencia-" + uuid.uuid4().hex
+    texto = enviar(sender, "No puedo tragar por la hinchazón")
+    assert "911" in texto and "cita" not in texto, texto
+
+    sender = "qa-precio-" + uuid.uuid4().hex
+    texto = enviar(sender, "¿Cuánto cuesta una limpieza?")
+    assert "valoración" in texto or "tarifa" in texto, texto
+
+    print("OK: procedimiento, queja, seguimiento, síntomas, reserva, urgencia y precio")
+
+
+if __name__ == "__main__":
+    main()

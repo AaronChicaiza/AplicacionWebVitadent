@@ -1,0 +1,60 @@
+﻿intencion_esperada,mensaje
+describir_sintomas,me molesta una pieza cuando mastico
+describir_sintomas,se me inflama la encía cuando como
+describir_sintomas,siento sensibilidad en el diente de adelante
+describir_sintomas,puede orientarme con una molestia en la encía
+describir_sintomas,siento presión en la muela del juicio
+reportar_dolor,la muela me duele desde anoche
+reportar_dolor,me duele el diente con cosas dulces
+reportar_dolor,tengo una muela sensible desde ayer
+reportar_dolor,me duele al soltar la mordida
+emergencia,no puedo abrir la boca por la inflamación
+emergencia,no puedo hablar bien por la hinchazón
+emergencia,ayuda urgente no puedo respirar bien
+explicar_tratamiento,qué significa una periapical
+explicar_tratamiento,qué hacen en una limpieza dental
+explicar_tratamiento,cómo funciona un tratamiento de endodoncia
+explicar_tratamiento,dígame qué es la cirugía maxilofacial
+consultar_tratamientos,me envías el catálogo de tratamientos
+consultar_tratamientos,qué hacen además de ortodoncia
+consultar_tratamientos,puedo ver el menú de procedimientos
+consultar_areas,enumera las especialidades de la clínica
+consultar_areas,en qué áreas se dividen los tratamientos
+consultar_areas,qué tipos de especialidades hay
+consultar_precios,quiero saber la tarifa de consulta
+consultar_precios,precio aproximado de una endodoncia
+consultar_precios,¿cuánto cobran por atenderme?
+reservar_cita,necesito cita para que revisen mi muela
+reservar_cita,me separan un cupo para consulta
+reservar_cita,deseo iniciar el proceso de cita
+consultar_disponibilidad,a qué hora tienen un hueco el viernes
+consultar_disponibilidad,cuál es el horario más próximo libre
+consultar_disponibilidad,quiero comparar horarios disponibles
+reprogramar_cita,quiero adelantar mi cita existente
+reprogramar_cita,muevan mi reserva a la tarde
+reprogramar_cita,quiero modificar mi cita guardada
+cancelar_cita,me ayudan a dar de baja mi cita
+cancelar_cita,hay que cancelar mi visita dental
+cancelar_cita,quiero cancelar mi control
+consultar_estado_cita,quiero ver el estado de mi turno
+consultar_estado_cita,con quién me toca atenderme según la reserva
+consultar_estado_cita,me avisan el estado de la cita
+consultar_clinica,cómo llego desde el centro de Pujilí
+consultar_clinica,qué es VitaDent y dónde atiende
+consultar_clinica,dame info de la clínica
+consultar_horarios_clinica,hasta cuándo atienden los viernes
+consultar_horarios_clinica,cuál es el horario de VitaDent
+consultar_horarios_clinica,qué hora empieza la consulta general
+consultar_especialistas,hay alguien para ortodoncia
+consultar_especialistas,me muestra la lista de doctores
+reclamo,me responde algo que no pregunté
+reclamo,el bot se equivocó con mi consulta
+reclamo,me está contestando sin contexto
+corregir_datos,quiero cambiar el dato que acabo de escribir
+corregir_datos,corrija la hora que mencioné
+corregir_datos,permítame corregir la fecha
+mensaje_fuera_de_alcance,quiero comprar una bicicleta
+mensaje_fuera_de_alcance,recomiéndame una serie de televisión
+mensaje_fuera_de_alcance,dame una receta de cocina
+solicitar_asesor_humano,quiero que me conteste un trabajador
+solicitar_asesor_humano,quiero un asesor de VitaDent

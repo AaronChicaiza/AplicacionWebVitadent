@@ -64,6 +64,26 @@ def procedimiento_mencionado(texto, catalogo):
 def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     """Preguntas explícitas sobre la clínica tienen respuesta verificada."""
     t = normalizar(texto).strip(" ¿?¡!.,")
+    ultimo_bot = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"), "")
+    tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot else None
+    if re.fullmatch(r"(?:y )?(?:eso )?(?:cuanto cuesta|cuanto vale|el precio|precio)", t) and tema_anterior:
+        return (f"No tengo una tarifa confirmada para {tema_anterior['nombre']}. "
+                "Recepción puede informarle el costo tras revisar lo que necesita. ¿Desea consultar otro detalle?")
+    if re.fullmatch(r"(?:y )?(?:eso )?(?:esta bien|es adecuado|me conviene)", t):
+        if tema_anterior:
+            return (f"La conveniencia de {tema_anterior['nombre']} depende de su valoración odontológica. "
+                    "¿Qué inquietud concreta tiene sobre ese procedimiento?")
+        return "¿A qué se refiere con «está bien»: a un síntoma, a una cita o a un procedimiento?"
+    if re.fullmatch(r"(?:y )?(?:eso )?(?:duele|duele mucho|es doloroso|me va a doler)", t):
+        if not tema_anterior:
+            return "¿A qué procedimiento se refiere? Así puedo orientarle sin asumir uno equivocado."
+        return (f"Sobre {tema_anterior['nombre']}, la molestia depende del procedimiento y de cada persona. "
+                "El especialista puede explicarle cómo se realiza y qué esperar en su caso. ¿Hay algo concreto que le preocupe?")
+    if re.fullmatch(r"(?:y )?(?:eso )?(?:cuanto tarda|cuanto dura|que tiempo toma)", t):
+        if not tema_anterior:
+            return "¿De qué procedimiento quiere saber la duración?"
+        return (f"No tengo un tiempo confirmado para {tema_anterior['nombre']}. "
+                "La clínica puede verificarlo según su valoración. ¿Desea que consulte otro detalle?")
     if re.search(r"\b(?:por que|porque)\b.{0,35}\b(?:catalogo|lista|tratamientos)\b|\bno (?:te )?pedi\b.{0,30}\b(?:catalogo|lista|tratamientos)\b", t):
         anteriores = [x.get("texto", "") for x in (historial or []) if x.get("rol") == "paciente"]
         for anterior in reversed(anteriores[-4:]):
@@ -73,7 +93,7 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
             if respuesta and not respuesta.startswith("Tratamientos disponibles"):
                 return "Perdón, interpreté mal su pregunta. " + respuesta
         return "Perdón, mostré una lista que no pidió. ¿Qué procedimiento quería que le explicara?"
-    if re.search(r"\b(?:que es|en que consiste|para que sirve|explicame|que significa)\b", t):
+    if re.search(r"\b(?:que es|en que consiste|para que sirve|explicame|que significa|que hacen en|como funciona|como se hace)\b", t):
         if "ortognatic" in t:
             item = procedimiento_mencionado(texto, catalogo)
             detalle = f" En VitaDent figura «{item['nombre']}» para valorar y planificar el caso." if item else ""
@@ -81,7 +101,13 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
         item = procedimiento_mencionado(texto, catalogo)
         if item:
             proposito = item.get("proposito")
-            return (f"{item['nombre']}: {proposito} " if proposito else f"{item['nombre']} figura en el catálogo de VitaDent. ") + "La indicación para su caso la define el odontólogo."
+            return ((f"{item['nombre']}: {proposito} " if proposito else f"{item['nombre']} figura en el catálogo de VitaDent. ")
+                    + "La indicación para su caso la define el odontólogo. ¿Le quedó claro o desea preguntar algún detalle?")
+        areas = sorted({x["area"] for x in catalogo.get("tratamientos", []) if x.get("area")}, key=len, reverse=True)
+        area = next((x for x in areas if normalizar(x) in t), None)
+        if area:
+            nombres = sorted({x["nombre"] for x in catalogo["tratamientos"] if x["area"] == area})
+            return f"En VitaDent, {area} incluye {', '.join(nombres)}. ¿Sobre cuál de ellos desea una explicación?"
         if re.search(r"\bdiagnostico\b", t):
             return "Un diagnóstico dental es la conclusión que obtiene el odontólogo tras evaluar su caso. Puedo hacerle preguntas sobre sus síntomas para orientarle, pero la causa debe confirmarla el profesional. ¿Qué molestia presenta?"
     if (re.fullmatch(r"(?:el |un |los )?(?:catalogo|tratamientos|procedimientos|servicios|tratamiento)", t)

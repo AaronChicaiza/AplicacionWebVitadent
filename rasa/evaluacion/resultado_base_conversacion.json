@@ -1,0 +1,224 @@
+{
+  "total": 59,
+  "aciertos": 36,
+  "exactitud_global": 0.6102,
+  "exactitud_operativa": 0.678,
+  "por_intencion": {
+    "cancelar_cita": {
+      "aciertos": 2,
+      "total": 3
+    },
+    "consultar_areas": {
+      "aciertos": 2,
+      "total": 3
+    },
+    "consultar_clinica": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "consultar_disponibilidad": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "consultar_especialistas": {
+      "aciertos": 0,
+      "total": 2
+    },
+    "consultar_estado_cita": {
+      "aciertos": 2,
+      "total": 3
+    },
+    "consultar_horarios_clinica": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "consultar_precios": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "consultar_tratamientos": {
+      "aciertos": 1,
+      "total": 3
+    },
+    "corregir_datos": {
+      "aciertos": 2,
+      "total": 3
+    },
+    "describir_sintomas": {
+      "aciertos": 2,
+      "total": 5
+    },
+    "emergencia": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "explicar_tratamiento": {
+      "aciertos": 1,
+      "total": 4
+    },
+    "mensaje_fuera_de_alcance": {
+      "aciertos": 3,
+      "total": 3
+    },
+    "reclamo": {
+      "aciertos": 0,
+      "total": 3
+    },
+    "reportar_dolor": {
+      "aciertos": 3,
+      "total": 4
+    },
+    "reprogramar_cita": {
+      "aciertos": 1,
+      "total": 3
+    },
+    "reservar_cita": {
+      "aciertos": 1,
+      "total": 3
+    },
+    "solicitar_asesor_humano": {
+      "aciertos": 1,
+      "total": 2
+    }
+  },
+  "errores": [
+    {
+      "mensaje": "me molesta una pieza cuando mastico",
+      "esperada": "describir_sintomas",
+      "predicha": "reportar_dolor",
+      "confianza": 0.969
+    },
+    {
+      "mensaje": "se me inflama la encía cuando como",
+      "esperada": "describir_sintomas",
+      "predicha": "reportar_dolor",
+      "confianza": 0.919
+    },
+    {
+      "mensaje": "puede orientarme con una molestia en la encía",
+      "esperada": "describir_sintomas",
+      "predicha": "reportar_dolor",
+      "confianza": 0.996
+    },
+    {
+      "mensaje": "tengo una muela sensible desde ayer",
+      "esperada": "reportar_dolor",
+      "predicha": "describir_sintomas",
+      "confianza": 0.999
+    },
+    {
+      "mensaje": "qué significa una periapical",
+      "esperada": "explicar_tratamiento",
+      "predicha": "mensaje_fuera_de_alcance",
+      "confianza": 1.0
+    },
+    {
+      "mensaje": "qué hacen en una limpieza dental",
+      "esperada": "explicar_tratamiento",
+      "predicha": "consultar_area",
+      "confianza": 0.741
+    },
+    {
+      "mensaje": "cómo funciona un tratamiento de endodoncia",
+      "esperada": "explicar_tratamiento",
+      "predicha": "consultar_clinica",
+      "confianza": 0.611
+    },
+    {
+      "mensaje": "qué hacen además de ortodoncia",
+      "esperada": "consultar_tratamientos",
+      "predicha": "consultar_area",
+      "confianza": 0.988
+    },
+    {
+      "mensaje": "puedo ver el menú de procedimientos",
+      "esperada": "consultar_tratamientos",
+      "predicha": "consultar_area",
+      "confianza": 0.944
+    },
+    {
+      "mensaje": "en qué áreas se dividen los tratamientos",
+      "esperada": "consultar_areas",
+      "predicha": "nlu_fallback",
+      "confianza": 0.55
+    },
+    {
+      "mensaje": "necesito cita para que revisen mi muela",
+      "esperada": "reservar_cita",
+      "predicha": "nlu_fallback",
+      "confianza": 0.55
+    },
+    {
+      "mensaje": "me separan un cupo para consulta",
+      "esperada": "reservar_cita",
+      "predicha": "consultar_disponibilidad",
+      "confianza": 1.0
+    },
+    {
+      "mensaje": "muevan mi reserva a la tarde",
+      "esperada": "reprogramar_cita",
+      "predicha": "consultar_estado_cita",
+      "confianza": 0.787
+    },
+    {
+      "mensaje": "quiero modificar mi cita guardada",
+      "esperada": "reprogramar_cita",
+      "predicha": "cancelar_cita",
+      "confianza": 0.73
+    },
+    {
+      "mensaje": "hay que cancelar mi visita dental",
+      "esperada": "cancelar_cita",
+      "predicha": "nlu_fallback",
+      "confianza": 0.55
+    },
+    {
+      "mensaje": "con quién me toca atenderme según la reserva",
+      "esperada": "consultar_estado_cita",
+      "predicha": "nlu_fallback",
+      "confianza": 0.55
+    },
+    {
+      "mensaje": "hay alguien para ortodoncia",
+      "esperada": "consultar_especialistas",
+      "predicha": "solicitar_asesor_humano",
+      "confianza": 0.678
+    },
+    {
+      "mensaje": "me muestra la lista de doctores",
+      "esperada": "consultar_especialistas",
+      "predicha": "nlu_fallback",
+      "confianza": 0.55
+    },
+    {
+      "mensaje": "me responde algo que no pregunté",
+      "esperada": "reclamo",
+      "predicha": "preguntar_si_es_bot",
+      "confianza": 0.928
+    },
+    {
+      "mensaje": "el bot se equivocó con mi consulta",
+      "esperada": "reclamo",
+      "predicha": "nlu_fallback",
+      "confianza": 0.55
+    },
+    {
+      "mensaje": "me está contestando sin contexto",
+      "esperada": "reclamo",
+      "predicha": "nlu_fallback",
+      "confianza": 0.55
+    },
+    {
+      "mensaje": "corrija la hora que mencioné",
+      "esperada": "corregir_datos",
+      "predicha": "nlu_fallback",
+      "confianza": 0.55
+    },
+    {
+      "mensaje": "quiero que me conteste un trabajador",
+      "esperada": "solicitar_asesor_humano",
+      "predicha": "nlu_fallback",
+      "confianza": 0.55
+    }
+  ]
+}

@@ -63,7 +63,14 @@ def responder(texto, estado=None, intencion=None):
             return "De acuerdo. Si la molestia persiste o empeora, solicite una valoración odontológica.", None
         return None, None
     if estado and re.search(r"\b(?:cuanto cuesta|precio|catalogo|tratamientos|horario|ubicacion|que es|quien es)\b", t):
-        return None, estado
+        return None, None
+    if estado and t in {"gracias", "muchas gracias", "eso es todo", "hasta luego"}:
+        return None, None
+    if estado and t in {"no se", "nada", "no entiendo", "?"}:
+        preguntas = {"descripcion": "¿Qué siente y en qué parte de la boca?",
+                     "evolucion": "¿Desde cuándo ocurre y qué tan intensa es la molestia del 0 al 10?",
+                     "signos": "¿Hay hinchazón, fiebre o dolor al morder, con frío o con calor?"}
+        return "No quiero suponer datos que no me ha dado. " + preguntas[estado["paso"]], estado
     if not estado:
         if re.search(r"\b(?:que es|para que sirve)\b", t):
             return None, None
