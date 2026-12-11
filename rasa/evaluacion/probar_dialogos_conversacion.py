@@ -70,11 +70,18 @@ def main():
     texto = enviar(sender, "No puedo tragar por la hinchazón")
     assert "911" in texto and "no espere una cita" in texto, texto
 
+    sender = "qa-fuera-dental-" + uuid.uuid4().hex
+    enviar(sender, "tengo un problema")
+    texto = enviar(sender, "me duele el pie")
+    assert "no puedo orientar" in texto and "desde cuándo" not in texto, texto
+    texto = enviar(sender, "me duele una muela")
+    assert "desde cuándo" in texto, texto
+
     sender = "qa-precio-" + uuid.uuid4().hex
     texto = enviar(sender, "¿Cuánto cuesta una limpieza?")
     assert "valoración" in texto or "tarifa" in texto, texto
 
-    print("OK: procedimiento, queja, duración, medicación, síntomas, reserva, gingivitis, urgencia y precio")
+    print("OK: procedimiento, queja, duración, medicación, síntomas, reserva, gingivitis, urgencia, fuera de odontología y precio")
 
 
 if __name__ == "__main__":

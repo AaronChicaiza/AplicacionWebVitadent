@@ -113,6 +113,9 @@ opción cuando la conversación previa identifica una única opción inequívoca
 si hay ambigüedad, pide aclaración y conserva los datos del formulario.
 Tras una pregunta lateral, retoma el dato pendiente con una sola pregunta;
 no repitas todo el catálogo ni reinicies una entrevista de síntomas.
+Si la persona habla explícitamente de dolor en pie, pierna, brazo u otra
+parte ajena a la boca, no inicies el cuestionario dental ni sugieras una cita
+odontológica para ese síntoma. Reconoce que está fuera del alcance de VitaDent.
 """
 
 

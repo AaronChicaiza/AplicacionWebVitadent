@@ -174,6 +174,24 @@ class ComprensionTests(unittest.TestCase):
         self.assertIsNone(respuesta)
         self.assertIsNone(estado)
 
+    def test_dolor_fuera_de_la_boca_no_inicia_entrevista_dental(self):
+        for mensaje in ["me duele el pie", "tengo una molestia en la rodilla", "quiero un diagnóstico de la pierna"]:
+            with self.subTest(mensaje=mensaje):
+                respuesta, estado = responder_orientacion(mensaje, None, "describir_sintomas")
+                self.assertIn("no puedo orientar", respuesta)
+                self.assertNotIn("Desde cuándo", respuesta)
+                self.assertIsNone(estado)
+        _, estado = responder_orientacion("me duele una muela")
+        respuesta, nuevo_estado = responder_orientacion("me duele el pie", estado)
+        self.assertIn("profesional de salud", respuesta)
+        self.assertIsNone(nuevo_estado)
+        respuesta, estado = responder_orientacion("me duele una muela")
+        self.assertIn("Desde cuándo", respuesta)
+        self.assertEqual(estado["paso"], "evolucion")
+        respuesta, estado = responder_orientacion("me duele el pie y no puedo respirar")
+        self.assertIn("ECU 911", respuesta)
+        self.assertIsNone(estado)
+
     def test_acepta_cita_tras_orientacion_con_coma(self):
         self.assertTrue(acepta_valoracion("Sí, quiero"))
         historial = [{"rol": "bot", "texto": "¿Desea que le ayude a solicitar una valoración en VitaDent?"}]

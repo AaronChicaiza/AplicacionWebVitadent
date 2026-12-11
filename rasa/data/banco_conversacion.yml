@@ -244,6 +244,10 @@ nlu:
       - no era eso lo que quería agendar
   - intent: mensaje_fuera_de_alcance
     examples: |
+      - me duele el pie
+      - tengo una molestia en la rodilla
+      - me lastimé el tobillo
+      - quiero un diagnóstico de la pierna
       - dime el clima de mañana
       - escribe una poesía para mi amigo
       - resuelve este ejercicio de álgebra

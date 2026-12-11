@@ -8,6 +8,15 @@ def normalizar(texto):
                    if not unicodedata.combining(c))
 
 
+def sintoma_no_dental(texto):
+    """Rechaza molestias con localización explícita fuera del ámbito dental."""
+    t = normalizar(texto)
+    if re.search(r"\b(?:diente|dientes|muela|muelas|encia|encias|boca|mandibula|maxilar|odontolog\w*|dental)\b", t):
+        return False
+    return bool(re.search(r"\b(?:pie|pies|pierna|piernas|rodilla|rodillas|tobillo|tobillos|brazo|brazos|mano|manos|espalda|estomago|abdomen)\b", t)
+                and re.search(r"\b(?:duele|duelen|dolor|molest\w*|lastim\w*|hinchad\w*|problema|diagnostic\w*)\b", t))
+
+
 def afirmado(texto, palabras):
     """Detecta síntomas afirmados sin convertir 'no tengo fiebre' en fiebre."""
     for palabra in palabras:
@@ -56,6 +65,9 @@ def responder(texto, estado=None, intencion=None):
     if riesgo(texto) == "emergencia":
         return ("Si tiene dificultad para respirar o tragar, hinchazón en cuello u ojos o sangrado abundante, "
                 "busque atención de emergencia ahora o llame al ECU 911. No espere una cita por chat.", None)
+    if sintoma_no_dental(texto):
+        return ("VitaDent atiende consultas odontológicas; no puedo orientar sobre esa molestia. "
+                "Consulte con un profesional de salud para que la evalúe. Si necesita ayuda con sus dientes o encías, puedo orientarle.", None)
     # La medicación requiere una respuesta verificada, no una entrevista de síntomas.
     if re.search(r"\b(?:ibuprofeno|paracetamol|amoxicilina|antibiotico|analgesico|aspirina|pastilla|medicamento|medicina|automedicar|recet\w*|remedio casero|pomada)\b|\bque me (?:puedo )?tom\w*\b|\bque me aplico\b", t):
         return None, None
