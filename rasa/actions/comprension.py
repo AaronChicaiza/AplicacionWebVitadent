@@ -65,6 +65,12 @@ campo pendiente. Para una corrección concreta extrae el campo y valor corregido
 pero pide confirmación antes de cambiar datos ya recopilados.
 Si confirmacion_pendiente existe, un sí claro confirma esa propuesta.
 Un saludo, agradecimiento o una pregunta lateral no rellena ningún campo.
+Un «no» o «nop» tras ofrecer atención humana rechaza solo esa oferta;
+no termina la conversación. «Quiero conversar contigo» no pide un asesor
+humano ni cancela un trámite. «Especialistas» o «de los especialistas» pide
+la lista de profesionales, no consulta el estado de una cita. «¿Cómo que
+no haces diagnósticos?» pide explicar la diferencia entre orientación
+preliminar y diagnóstico confirmado por un odontólogo.
 Preguntas como «qué haces», «quiero información de la empresa» y «dame
 información de VitaDent» están dentro del alcance; nunca las marques fuera_de_alcance.
 «No quiero» no es un nombre, ni orden automática para cancelar una cita.

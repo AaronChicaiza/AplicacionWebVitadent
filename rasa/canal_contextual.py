@@ -109,6 +109,41 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     t = normalizar(texto).strip(" ¿?¡!.,")
     ultimo_bot = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"), "")
     tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot else None
+    if re.search(r"\b(?:no respondes bien|no me respondes|no contestas|no estas respondiendo|no entiendes lo que digo)\b", t):
+        return ("Perdón por la confusión. Quiero responder a lo que preguntaste, sin cambiar de tema. "
+                "¿Qué pregunta dejé sin responder?")
+    if re.search(r"\b(?:conversacion fluida|conversar contigo|hablar contigo|seguir conversando|seguir hablando)\b", t):
+        return "Claro, sigamos conversando aquí. Cuéntame qué quieres saber de VitaDent o qué te preocupa."
+    if re.search(r"\b(?:como que no (?:realizas|haces|das) diagnosticos|por que no (?:realizas|haces|das) diagnosticos)\b", t):
+        return ("Puedo escucharte, hacer preguntas y orientarte sobre posibles causas de una molestia dental. "
+                "El diagnóstico definitivo requiere que un odontólogo te examine. ¿Qué te preocupa?")
+    if t in {"no", "nop", "no gracias", "no quiero"} and re.search(r"\b(?:recepcion|persona|derivarte|derivarle)\b", normalizar(ultimo_bot)):
+        return "Está bien, seguimos conversando aquí. ¿Qué te gustaría saber?"
+    if t in {"no", "nop", "nope", "no gracias"} and not campo:
+        return "Está bien, seguimos conversando. ¿Qué te gustaría preguntar?"
+    if (re.search(r"\b(?:quien es|que especialidad tiene|a que se dedica|informacion de|info de)\b", t)
+            and not re.search(r"\b(?:cita|agendar|reservar|reprogramar)\b", t)):
+        candidatos = []
+        for item in catalogo.get("especialistas") or []:
+            nombre = normalizar(item.get("nombre_completo", ""))
+            primero = nombre.split(" ")[0]
+            if nombre and (nombre in t or (len(primero) >= 4 and re.search(r"\b" + re.escape(primero) + r"\b", t))):
+                candidatos.append(item)
+        if len(candidatos) == 1:
+            item = candidatos[0]
+            especialidad = item.get("especialidad")
+            if especialidad:
+                return f"{item['nombre_completo']} figura en VitaDent en el área de {especialidad}. ¿Qué te gustaría saber de esa atención?"
+            return (f"{item['nombre_completo']} figura entre los especialistas de VitaDent, pero no tengo una especialidad publicada "
+                    "para indicarte. Recepción puede confirmarla.")
+    if re.fullmatch(r"(?:(?:y |de |sobre |los |las )*especialistas?|(?:quiero |quisiera |necesito )?(?:saber|informacion|info|conocer|ver|lista|muestrame|dime)(?: de| sobre)?(?: los| las)? especialistas?)", t):
+        especialistas = catalogo.get("especialistas") or []
+        if not especialistas:
+            return "Ahora no puedo consultar la lista de especialistas. Inténtalo nuevamente en un momento."
+        lineas = [item["nombre_completo"] + (f" — {item['especialidad']}" if item.get("especialidad") else "")
+                  for item in especialistas if item.get("nombre_completo")]
+        cierre = "\nPuedes elegir uno de ellos o decir «cualquiera»." if campo == "especialista" else ""
+        return "Especialistas de VitaDent:\n" + "\n".join(lineas) + cierre
     if re.search(r"\b(?:wtf|nada que ver|no tiene(?: nada)? que ver|respuesta equivocada|respondiste mal|contestaste mal)\b", t):
         anterior = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "paciente"), "")
         if sintoma_no_dental(anterior):
@@ -120,7 +155,7 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
                     "para esa molestia consulte con un profesional de salud. ¿Qué parte quiere que le aclare?")
         if ultimo_bot:
             return "Perdón, mi respuesta anterior no atendió su pregunta. ¿Qué parte desea que aclare?"
-    if re.fullmatch(r"(?:hola|buenas|buenos dias|buenas tardes|buenas noches)(?: na|,? te estoy saludando)?", t):
+    if re.fullmatch(r"(?:hola|holap|holaa|holi|ola|buenas|buenos dias|buenas tardes|buenas noches)(?: na|,? te estoy saludando)?", t):
         return "¡Hola! Te leo. ¿En qué puedo ayudarte?"
     if t in {"como", "como asi"} and re.search(r"\b(?:vitadent|ayudarte|ayudarle)\b", normalizar(ultimo_bot)):
         return "¿Qué parte quieres que te aclare?"

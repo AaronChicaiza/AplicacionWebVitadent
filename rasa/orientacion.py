@@ -18,7 +18,7 @@ def sintoma_no_dental(texto):
     # «¿Es dental?» no convierte un dolor de pierna en una dolencia bucal.
     if re.search(r"\b(?:diente|dientes|muela|muelas|encia|encias|boca|mandibula|maxilar|quijada)\b", t):
         return False
-    return bool(re.search(r"\b(?:pie|pies|pierna|piernas|pantorrilla|pantorrillas|muslo|muslos|espinilla|espinillas|rodilla|rodillas|tobillo|tobillos|talon|talones|brazo|brazos|hombro|hombros|codo|codos|dedo|dedos|muneca|munecas|mano|manos|espalda|columna|cintura|pecho|torax|estomago|barriga|abdomen|cadera|caderas)\b", t)
+    return bool(re.search(r"\b(?:pelo|cabello|cuero cabelludo|pie|pies|pierna|piernas|pantorrilla|pantorrillas|muslo|muslos|espinilla|espinillas|rodilla|rodillas|tobillo|tobillos|talon|talones|brazo|brazos|hombro|hombros|codo|codos|dedo|dedos|muneca|munecas|mano|manos|espalda|columna|cintura|pecho|torax|estomago|barriga|abdomen|cadera|caderas)\b", t)
                 and re.search(r"\b(?:duele|duelen|dolor|molest\w*|lastim\w*|hinchad\w*|problema|diagnostic\w*)\b", t))
 
 

@@ -97,7 +97,26 @@ def main():
     texto = enviar(sender, "¿Cuánto cuesta una limpieza?")
     assert "valoración" in texto or "tarifa" in texto, texto
 
-    print("OK: procedimiento, queja, duración, medicación, síntomas, reserva, gingivitis, urgencia, pantorrilla, fuera de odontología, dolor de cabeza y precio")
+    sender = "qa-conversacion-" + uuid.uuid4().hex
+    enviar(sender, "holap")
+    texto = enviar(sender, "como que no realizas diagnosticos?")
+    assert "odontólogo" in texto and "diagnóstico" in texto, texto
+    texto = enviar(sender, "nop")
+    assert "seguimos conversando" in texto, texto
+    texto = enviar(sender, "pero quiero una conversacion fluida contigo")
+    assert "sigamos conversando" in texto, texto
+    texto = enviar(sender, "me duele el pelo")
+    assert "profesional de salud" in texto and "desde cuándo" not in texto, texto
+    texto = enviar(sender, "especialistas")
+    assert "daysi amores" in texto and "santiago salazar" in texto and "cita existente" not in texto, texto
+    texto = enviar(sender, "quiero saber de los especialistas")
+    assert "daysi amores" in texto and "cita existente" not in texto, texto
+    texto = enviar(sender, "¿Quién es Daysi?")
+    assert "odontología general" in texto, texto
+    texto = enviar(sender, "¿Qué especialidad tiene Santiago?")
+    assert "no tengo una especialidad publicada" in texto, texto
+
+    print("OK: procedimiento, queja, duración, medicación, síntomas, reserva, urgencia, dolor no dental, especialistas y conversación")
 
 
 if __name__ == "__main__":

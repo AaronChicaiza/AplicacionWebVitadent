@@ -193,7 +193,7 @@ class ComprensionTests(unittest.TestCase):
         self.assertIsNone(estado)
 
     def test_pantorrilla_y_otras_zonas_no_activan_entrevista_dental(self):
-        for texto in ("me duele la pantorrilla", "dolor en las pantorrillas",
+        for texto in ("me duele la pantorrilla", "dolor en las pantorrillas", "me duele el pelo",
                       "me duele el muslo", "me duele el hombro", "me duele la muñeca",
                       "me duele la pantorrilla, ¿es dental?"):
             with self.subTest(texto=texto):
@@ -204,6 +204,54 @@ class ComprensionTests(unittest.TestCase):
         respuesta, estado = responder_orientacion("me duele una muela")
         self.assertIn("Desde cuándo", respuesta)
         self.assertEqual(estado["paso"], "evolucion")
+
+    def test_preguntas_meta_y_negativa_no_cancelan_conversacion(self):
+        estado = {"slots": {}}
+        historial = [{"rol": "bot", "texto": "Si prefiere una persona, puedo derivarle a recepción. ¿Desea hacerlo?"}]
+        for texto in ("no", "nop", "no gracias"):
+            with self.subTest(texto=texto):
+                comando, respuesta, _ = decidir(texto, estado, interpretacion("abandonar_flujo"), {}, None, historial)
+                self.assertIsNone(comando)
+                self.assertIn("seguimos conversando", respuesta)
+        for texto in ("quiero una conversación fluida contigo", "pero quiero hablar contigo"):
+            with self.subTest(texto=texto):
+                comando, respuesta, _ = decidir(texto, estado, interpretacion("solicitar_asesor_humano"), {}, None)
+                self.assertIsNone(comando)
+                self.assertIn("sigamos conversando", respuesta)
+        _, respuesta, _ = decidir("¿Cómo que no realizas diagnósticos?", estado,
+                                  interpretacion("preguntar_si_es_bot"), {}, None)
+        self.assertIn("odontólogo", respuesta)
+        historial = [{"rol": "bot", "texto": respuesta}]
+        comando, respuesta, _ = decidir("nop", estado, interpretacion("abandonar_flujo"), {}, None, historial)
+        self.assertIsNone(comando)
+        self.assertIn("seguimos conversando", respuesta)
+
+    def test_especialistas_desde_catalogo_no_abren_cita(self):
+        catalogo = {"especialistas": [
+            {"nombre_completo": "Daysi Amores", "especialidad": "Odontología general"},
+            {"nombre_completo": "Santiago Salazar", "especialidad": ""}]}
+        estado = {"slots": {}}
+        for texto in ("especialistas", "quiero saber de los especialistas", "de los especialistas"):
+            with self.subTest(texto=texto):
+                comando, respuesta, _ = decidir(texto, estado, interpretacion("consultar_estado_cita"), catalogo, None)
+                self.assertIsNone(comando)
+                self.assertIn("Daysi Amores", respuesta)
+                self.assertIn("Santiago Salazar", respuesta)
+                self.assertNotIn("cita existente", respuesta)
+                self.assertNotIn("()", respuesta)
+        _, respuesta, _ = decidir("¿Quién es Daysi?", estado, interpretacion("consultar_estado_cita"), catalogo, None)
+        self.assertIn("Odontología general", respuesta)
+        _, respuesta, _ = decidir("¿Qué especialidad tiene Santiago?", estado,
+                                  interpretacion("consultar_estado_cita"), catalogo, None)
+        self.assertIn("no tengo una especialidad publicada", respuesta)
+
+    def test_queja_durante_formulario_no_repite_solicitud_de_nombre(self):
+        comando, respuesta, pendiente = decidir("nop, no respondes bien oye", self.estado,
+                                                interpretacion("queja_o_reclamo"), {}, None)
+        self.assertIsNone(comando)
+        self.assertIsNone(pendiente)
+        self.assertIn("Perdón", respuesta)
+        self.assertNotIn("nombre", respuesta)
 
     def test_zona_desconocida_se_aclara_antes_de_triaje_dental(self):
         respuesta, estado = responder_orientacion("me duele algo", None, "describir_sintomas")
@@ -355,7 +403,7 @@ class ComprensionTests(unittest.TestCase):
 
     def test_saludo_repetido_no_ofrece_menu_largo(self):
         estado = {"slots": {}}
-        for texto in ["hola ña", "hola, te estoy saludando"]:
+        for texto in ["hola ña", "hola, te estoy saludando", "holap"]:
             _, respuesta, _ = decidir(texto, estado, interpretacion("saludar"), {}, None)
             self.assertIn("Te leo", respuesta)
             self.assertNotIn("horarios, tratamientos", respuesta)
