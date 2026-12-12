@@ -18,6 +18,7 @@ import yaml
 from rasa.core.channels.rest import RestInput
 from actions.comprension import interpretar, INTENCIONES, FORMATOS, valor_valido
 from orientacion import responder as responder_orientacion, sintoma_no_dental
+from redaccion import puede_redactar, redactar
 
 logger = logging.getLogger(__name__)
 OPERACIONES = {"reservar_cita": "reserva_form", "reprogramar_cita": "reprogramar_form",
@@ -528,7 +529,25 @@ class ContextualRestInput(RestInput):
                         message.text = comando
                     message.metadata = dict(message.metadata or {}, texto_original=texto)
                     await on_new_message(message)
+                    intencion_respuesta = (message.text.split("{", 1)[0].lstrip("/")
+                                           if isinstance(message.text, str) and message.text.startswith("/") else None)
+                    mensajes = getattr(message.output_channel, "messages", [])
+                    if len(mensajes) == 1 and puede_redactar(
+                            mensajes[0].get("text"), intencion=intencion_respuesta,
+                            activo=bool(activo_actual), pendiente=bool(pendiente or guardado.get("pendiente")),
+                            evaluacion=bool(evaluacion), orientacion=bool(orientacion),
+                            verificada=bool(intencion_respuesta)):
+                        mensajes[0]["text"] = await asyncio.to_thread(
+                            redactar, texto, historial, mensajes[0]["text"], catalogo)
                 else:
+                    fuente = informacion_prioritaria(
+                        texto, catalogo, campo if activo_actual else None, historial)
+                    if puede_redactar(
+                            respuesta, intencion=None, activo=bool(activo_actual),
+                            pendiente=bool(pendiente or guardado.get("pendiente")),
+                            evaluacion=bool(evaluacion), orientacion=bool(orientacion),
+                            verificada=bool(respuesta == fuente)):
+                        respuesta = await asyncio.to_thread(redactar, texto, historial, respuesta, catalogo)
                     await message.output_channel.send_text_message(sender, respuesta)
                 respuestas = [m.get("text", "") for m in getattr(message.output_channel, "messages", []) if m.get("text")]
                 if not respuestas and respuesta:
