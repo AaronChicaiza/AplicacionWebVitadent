@@ -8,12 +8,17 @@ def normalizar(texto):
                    if not unicodedata.combining(c))
 
 
+def zona_dental(texto):
+    return bool(re.search(r"\b(?:diente|dientes|muela|muelas|encia|encias|boca|mandibula|maxilar|quijada|lengua|labio|labios)\b", normalizar(texto)))
+
+
 def sintoma_no_dental(texto):
     """Rechaza molestias con localización explícita fuera del ámbito dental."""
     t = normalizar(texto)
-    if re.search(r"\b(?:diente|dientes|muela|muelas|encia|encias|boca|mandibula|maxilar|odontolog\w*|dental)\b", t):
+    # «¿Es dental?» no convierte un dolor de pierna en una dolencia bucal.
+    if re.search(r"\b(?:diente|dientes|muela|muelas|encia|encias|boca|mandibula|maxilar|quijada)\b", t):
         return False
-    return bool(re.search(r"\b(?:pie|pies|pierna|piernas|rodilla|rodillas|tobillo|tobillos|brazo|brazos|mano|manos|espalda|estomago|abdomen)\b", t)
+    return bool(re.search(r"\b(?:pie|pies|pierna|piernas|pantorrilla|pantorrillas|muslo|muslos|espinilla|espinillas|rodilla|rodillas|tobillo|tobillos|talon|talones|brazo|brazos|hombro|hombros|codo|codos|dedo|dedos|muneca|munecas|mano|manos|espalda|columna|cintura|pecho|torax|estomago|barriga|abdomen|cadera|caderas)\b", t)
                 and re.search(r"\b(?:duele|duelen|dolor|molest\w*|lastim\w*|hinchad\w*|problema|diagnostic\w*)\b", t))
 
 
@@ -68,10 +73,17 @@ def responder(texto, estado=None, intencion=None):
     """Devuelve respuesta y estado; None deja pasar la consulta al flujo normal."""
     t = normalizar(texto).strip(" ¿?¡!.,")
     estado = estado or None
+    if afirmado(t, (r"(?:dolor|opresion) (?:en |del? )?(?:el )?pecho\b",
+                    r"(?:me )?duele (?:el )?pecho\b")):
+        return ("El dolor en el pecho necesita atención médica urgente. Busque un servicio de emergencia ahora "
+                "o llame al ECU 911; no espere una respuesta por este chat dental.", None)
     if riesgo(texto) == "emergencia":
         return ("Si tiene dificultad para respirar o tragar, hinchazón en cuello u ojos o sangrado abundante, "
                 "busque atención de emergencia ahora o llame al ECU 911. No espere una cita por chat.", None)
     if sintoma_no_dental(texto):
+        if re.search(r"\bpantorrillas?\b", t) and afirmado(t, (r"hinchad\w*", r"inflamad\w*")):
+            return ("El dolor y la hinchazón de la pantorrilla requieren valoración médica pronta. "
+                    "Si además aparece falta de aire o dolor de pecho, busque atención de emergencia o llame al ECU 911.", None)
         return ("VitaDent atiende consultas odontológicas; no puedo orientar sobre esa molestia. "
                 "Consulte con un profesional de salud para que la evalúe. Si necesita ayuda con sus dientes o encías, puedo orientarle.", None)
     if dolor_cabeza_aislado(texto):
@@ -106,7 +118,8 @@ def responder(texto, estado=None, intencion=None):
     if estado and t in {"gracias", "muchas gracias", "eso es todo", "hasta luego"}:
         return None, None
     if estado and t in {"no se", "nada", "no entiendo", "?"}:
-        preguntas = {"descripcion": "¿Qué siente y en qué parte de la boca?",
+        preguntas = {"zona": "¿En qué parte del cuerpo siente la molestia?",
+                     "descripcion": "¿Qué siente y en qué parte de la boca?",
                      "evolucion": "¿Desde cuándo ocurre y qué tan intensa es la molestia del 0 al 10?",
                      "signos": "¿Hay hinchazón, fiebre o dolor al morder, con frío o con calor?"}
         return "No quiero suponer datos que no me ha dado. " + preguntas[estado["paso"]], estado
@@ -121,10 +134,19 @@ def responder(texto, estado=None, intencion=None):
                     "Contacte a VitaDent para una cita pronta; si aparece dificultad para respirar o tragar, acuda a emergencias.", None)
         if t in {"diagnostico", "quiero un diagnostico", "puedes darme un diagnostico"}:
             return "Puedo orientarle con posibles causas, pero necesito conocer sus síntomas. ¿Qué siente y en qué parte de la boca?", {"paso": "descripcion", "datos": ""}
+        if not zona_dental(texto):
+            return "Para orientarle sin asumir que es un problema dental, ¿en qué parte del cuerpo siente la molestia?", {"paso": "zona", "datos": texto[:600]}
         if re.search(r"\b(?:desde|hace|ayer|hoy|anoche|semana|mes)\b", t) and re.search(r"\b(?:10\/10|[0-9]\/10|intens[oa]|leve|fuerte)\b", t):
             return "Para orientarle mejor, ¿hay hinchazón, fiebre o dolor al morder, con frío o con calor?", {"paso": "signos", "datos": texto[:600]}
         return "Entiendo. ¿Desde cuándo ocurre y qué tan intensa es la molestia del 0 al 10?", {"paso": "evolucion", "datos": texto[:600]}
     datos = (estado.get("datos", "") + ". " + texto[:600]).strip(". ")
+    if estado["paso"] == "zona":
+        if sintoma_no_dental(datos):
+            return ("VitaDent atiende consultas odontológicas; no puedo orientar sobre esa molestia. "
+                    "Consulte con un profesional de salud para que la evalúe.", None)
+        if not zona_dental(texto):
+            return "¿La molestia es en los dientes, encías o mandíbula, o en otra parte del cuerpo?", estado
+        return "Entiendo. ¿Desde cuándo ocurre y qué tan intensa es la molestia del 0 al 10?", {"paso": "evolucion", "datos": datos}
     if riesgo(datos) == "urgente":
         return ("La fiebre o hinchazón facial junto con una molestia dental requiere valoración odontológica urgente. "
                 "Contacte a VitaDent para una cita pronta; si aparece dificultad para respirar o tragar, acuda a emergencias.", None)

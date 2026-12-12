@@ -17,7 +17,7 @@ import requests
 import yaml
 from rasa.core.channels.rest import RestInput
 from actions.comprension import interpretar, INTENCIONES, FORMATOS, valor_valido
-from orientacion import responder as responder_orientacion
+from orientacion import responder as responder_orientacion, sintoma_no_dental
 
 logger = logging.getLogger(__name__)
 OPERACIONES = {"reservar_cita": "reserva_form", "reprogramar_cita": "reprogramar_form",
@@ -109,6 +109,14 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     t = normalizar(texto).strip(" ¿?¡!.,")
     ultimo_bot = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"), "")
     tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot else None
+    if re.search(r"\b(?:wtf|nada que ver|no tiene(?: nada)? que ver|respuesta equivocada|respondiste mal|contestaste mal)\b", t):
+        anterior = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "paciente"), "")
+        if sintoma_no_dental(anterior):
+            return ("Tiene razón, le hice preguntas dentales sobre una molestia fuera de la boca. Disculpe el error. "
+                    "VitaDent no puede valorar ese dolor; consulte con un profesional de salud. "
+                    "Si también tiene una molestia dental, cuéntemela por separado.")
+        if ultimo_bot:
+            return "Perdón, mi respuesta anterior no atendió su pregunta. ¿Qué parte desea que aclare?"
     if re.fullmatch(r"(?:hola|buenas|buenos dias|buenas tardes|buenas noches)(?: na|,? te estoy saludando)?", t):
         return "¡Hola! Te leo. ¿En qué puedo ayudarte?"
     if t in {"como", "como asi"} and re.search(r"\b(?:vitadent|ayudarte|ayudarle)\b", normalizar(ultimo_bot)):
@@ -119,7 +127,7 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
         if re.search(r"\b(?:dolor de cabeza|me duele la cabeza|cefalea)\b", tema):
             return ("El dolor de cabeza aislado no confirma un origen dental. A veces hay relación con molestias de mandíbula, "
                     "pero hace falta evaluar la causa. ¿También le duelen dientes, encías o mandíbula?")
-        if re.search(r"\b(?:pie|pierna|rodilla|brazo|mano|espalda)\b", tema):
+        if sintoma_no_dental(tema):
             return ("Esa molestia fuera de la boca no permite atribuirla a un problema dental. "
                     "Consulte con un profesional de salud para que la evalúe. ¿Tiene además alguna molestia en dientes, encías o mandíbula?")
         return "No puedo confirmar una relación dental sin saber qué molestia tiene. ¿Le duelen dientes, encías o mandíbula?"

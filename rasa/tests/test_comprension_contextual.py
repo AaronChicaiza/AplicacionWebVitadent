@@ -192,6 +192,44 @@ class ComprensionTests(unittest.TestCase):
         self.assertIn("ECU 911", respuesta)
         self.assertIsNone(estado)
 
+    def test_pantorrilla_y_otras_zonas_no_activan_entrevista_dental(self):
+        for texto in ("me duele la pantorrilla", "dolor en las pantorrillas",
+                      "me duele el muslo", "me duele el hombro", "me duele la muñeca",
+                      "me duele la pantorrilla, ¿es dental?"):
+            with self.subTest(texto=texto):
+                respuesta, estado = responder_orientacion(texto, None, "describir_sintomas")
+                self.assertIn("profesional de salud", respuesta)
+                self.assertNotIn("intensa", respuesta)
+                self.assertIsNone(estado)
+        respuesta, estado = responder_orientacion("me duele una muela")
+        self.assertIn("Desde cuándo", respuesta)
+        self.assertEqual(estado["paso"], "evolucion")
+
+    def test_zona_desconocida_se_aclara_antes_de_triaje_dental(self):
+        respuesta, estado = responder_orientacion("me duele algo", None, "describir_sintomas")
+        self.assertIn("parte del cuerpo", respuesta)
+        self.assertEqual(estado["paso"], "zona")
+        respuesta, nuevo_estado = responder_orientacion("la pantorrilla", estado, "describir_sintomas")
+        self.assertIn("profesional de salud", respuesta)
+        self.assertIsNone(nuevo_estado)
+        respuesta, estado = responder_orientacion("me duele algo", None, "describir_sintomas")
+        respuesta, estado = responder_orientacion("una muela", estado, "describir_sintomas")
+        self.assertIn("Desde cuándo", respuesta)
+        self.assertEqual(estado["paso"], "evolucion")
+
+    def test_dolor_toracico_no_se_envia_a_triaje_dental(self):
+        respuesta, estado = responder_orientacion("me duele el pecho")
+        self.assertIn("ECU 911", respuesta)
+        self.assertIsNone(estado)
+
+    def test_queja_por_error_no_se_envia_a_recepcion(self):
+        historial = [{"rol": "paciente", "texto": "me duele la pantorrilla"},
+                    {"rol": "bot", "texto": "¿Desde cuándo ocurre y qué tan intensa es la molestia?"}]
+        _, respuesta, _ = decidir("wtf y esa respuesta nada que ver?", {"slots": {}},
+                                  interpretacion("queja_o_reclamo"), {}, None, historial)
+        self.assertIn("Disculpe el error", respuesta)
+        self.assertNotIn("Recepción", respuesta)
+
     def test_dolor_de_cabeza_y_preguntas_interrumpen_el_triaje(self):
         respuesta, estado = responder_orientacion("y si me duele la cabeza", None, "describir_sintomas")
         self.assertIn("por sí solo", respuesta)
