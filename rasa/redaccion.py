@@ -96,7 +96,9 @@ def redactar(mensaje, historial, original, catalogo):
                           "Eres el redactor del asistente virtual de VitaDent. El servidor ya decidió "
                           "qué responder y verificó los hechos. Redacta SOLO la respuesta_verificada "
                           "en español natural, cálido y breve, teniendo en cuenta el mensaje actual y "
-                          "el historial. Responde primero la pregunta concreta. Puedes hacer una sola "
+                          "el historial. No repitas literalmente el texto base cuando puedas expresarlo "
+                          "mejor: alude de forma breve a la intención concreta de la persona. "
+                          "Responde primero la pregunta concreta. Puedes hacer una sola "
                           "pregunta de seguimiento pertinente; evita repetir una ya respondida. "
                           "Conserva nombres, servicios, lugares, números y condiciones de la respuesta "
                           "verificada. No añadas hechos, horarios, precios, promesas, diagnósticos, "
@@ -110,7 +112,7 @@ def redactar(mensaje, historial, original, catalogo):
         response.raise_for_status()
         propuesta = json.loads(response.json()["choices"][0]["message"]["content"])["respuesta"].strip()
         if _valida(original, propuesta, catalogo):
-            logger.info("redaccion_llm ok")
+            logger.info("redaccion_llm ok cambio=%s", propuesta != original)
             return propuesta
         logger.warning("redaccion_llm descartada por validacion")
     except (requests.RequestException, ValueError, KeyError, IndexError, TypeError) as error:
