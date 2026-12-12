@@ -140,6 +140,9 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
         especialistas = catalogo.get("especialistas") or []
         if not especialistas:
             return "Ahora no puedo consultar la lista de especialistas. Inténtalo nuevamente en un momento."
+        if any(x.get("rol") == "bot" and x.get("texto", "").startswith("Especialistas de VitaDent:")
+               for x in (historial or [])[-6:]):
+            return "Claro. ¿De qué especialista o área te gustaría saber más? Puedes decirme un nombre de la lista."
         lineas = [item["nombre_completo"] + (f" — {item['especialidad']}" if item.get("especialidad") else "")
                   for item in especialistas if item.get("nombre_completo")]
         cierre = "\nPuedes elegir uno de ellos o decir «cualquiera»." if campo == "especialista" else ""

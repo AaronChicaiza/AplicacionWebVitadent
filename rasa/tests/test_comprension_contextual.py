@@ -244,6 +244,11 @@ class ComprensionTests(unittest.TestCase):
         _, respuesta, _ = decidir("¿Qué especialidad tiene Santiago?", estado,
                                   interpretacion("consultar_estado_cita"), catalogo, None)
         self.assertIn("no tengo una especialidad publicada", respuesta)
+        historial = [{"rol": "bot", "texto": "Especialistas de VitaDent:\nDaysi Amores — Odontología general\nSantiago Salazar"}]
+        _, respuesta, _ = decidir("quiero saber de los especialistas", estado,
+                                  interpretacion("consultar_estado_cita"), catalogo, None, historial)
+        self.assertIn("¿De qué especialista o área", respuesta)
+        self.assertNotIn("Santiago Salazar", respuesta)
 
     def test_queja_durante_formulario_no_repite_solicitud_de_nombre(self):
         comando, respuesta, pendiente = decidir("nop, no respondes bien oye", self.estado,

@@ -110,7 +110,7 @@ def main():
     texto = enviar(sender, "especialistas")
     assert "daysi amores" in texto and "santiago salazar" in texto and "cita existente" not in texto, texto
     texto = enviar(sender, "quiero saber de los especialistas")
-    assert "daysi amores" in texto and "cita existente" not in texto, texto
+    assert "de qué especialista o área" in texto and "cita existente" not in texto, texto
     texto = enviar(sender, "¿Quién es Daysi?")
     assert "odontología general" in texto, texto
     texto = enviar(sender, "¿Qué especialidad tiene Santiago?")
