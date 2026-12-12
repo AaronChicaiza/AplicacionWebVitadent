@@ -111,7 +111,7 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     ultimo_bot = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"), "")
     tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot else None
     if re.fullmatch(r"(?:y |pero )?(?:en que|como|con que) (?:me |nos )?(?:puedes|podrias|puede|podria) ayudar(?:me|nos)?(?: aqui| en vitadent)?|(?:que|cuales) (?:cosas |gestiones )?(?:puedes|puede) hacer", t):
-        return ("Soy el asistente virtual de VitaDent. Puedo responder preguntas sobre la clínica, "
+        return ("Puedo responder preguntas sobre VitaDent, "
                 "sus horarios, ubicación, tratamientos y especialistas, y ayudarte a solicitar o consultar citas. "
                 "¿Qué necesitas saber?")
     if re.search(r"\b(?:no era (?:una )?queja|era una pregunta|solo (?:te )?preguntaba)\b", t) and re.search(

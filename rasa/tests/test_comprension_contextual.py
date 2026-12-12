@@ -422,7 +422,8 @@ class ComprensionTests(unittest.TestCase):
         comando, respuesta, _ = decidir("en que me puedes ayudar?", estado,
                                         interpretacion("consultar_procedimiento"), catalogo, None, historial)
         self.assertIsNone(comando)
-        self.assertIn("asistente virtual de VitaDent", respuesta)
+        self.assertIn("Puedo responder preguntas sobre VitaDent", respuesta)
+        self.assertNotIn("Soy el asistente", respuesta)
         self.assertNotIn("Sellantes", respuesta)
         self.assertNotIn("Catálogo", respuesta)
 
