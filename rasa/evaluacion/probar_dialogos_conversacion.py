@@ -82,7 +82,7 @@ def main():
     texto = enviar(sender, "me duele la pantorrilla")
     assert "profesional de salud" in texto and "desde cuándo" not in texto, texto
     texto = enviar(sender, "wtf y esa respuesta nada que ver?")
-    assert "disculpe" in texto and "recepción" not in texto, texto
+    assert "profesional de salud" in texto and "recepción" not in texto and "le hice preguntas" not in texto, texto
 
     sender = "qa-cabeza-" + uuid.uuid4().hex
     texto = enviar(sender, "y si me duele la cabeza")

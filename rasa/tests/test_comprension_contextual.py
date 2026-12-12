@@ -229,6 +229,11 @@ class ComprensionTests(unittest.TestCase):
                                   interpretacion("queja_o_reclamo"), {}, None, historial)
         self.assertIn("Disculpe el error", respuesta)
         self.assertNotIn("Recepción", respuesta)
+        historial[-1]["texto"] = "VitaDent atiende consultas odontológicas; consulte con un profesional de salud."
+        _, respuesta, _ = decidir("wtf y esa respuesta nada que ver?", {"slots": {}},
+                                  interpretacion("queja_o_reclamo"), {}, None, historial)
+        self.assertNotIn("le hice preguntas dentales", respuesta)
+        self.assertIn("profesional de salud", respuesta)
 
     def test_dolor_de_cabeza_y_preguntas_interrumpen_el_triaje(self):
         respuesta, estado = responder_orientacion("y si me duele la cabeza", None, "describir_sintomas")

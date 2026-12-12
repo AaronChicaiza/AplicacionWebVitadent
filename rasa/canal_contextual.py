@@ -112,9 +112,12 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     if re.search(r"\b(?:wtf|nada que ver|no tiene(?: nada)? que ver|respuesta equivocada|respondiste mal|contestaste mal)\b", t):
         anterior = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "paciente"), "")
         if sintoma_no_dental(anterior):
-            return ("Tiene razón, le hice preguntas dentales sobre una molestia fuera de la boca. Disculpe el error. "
-                    "VitaDent no puede valorar ese dolor; consulte con un profesional de salud. "
-                    "Si también tiene una molestia dental, cuéntemela por separado.")
+            if re.search(r"\b(?:desde cuando|que tan intensa|del 0 al 10|dolor al morder)\b", normalizar(ultimo_bot)):
+                return ("Tiene razón, le hice preguntas dentales sobre una molestia fuera de la boca. Disculpe el error. "
+                        "VitaDent no puede valorar ese dolor; consulte con un profesional de salud. "
+                        "Si también tiene una molestia dental, cuéntemela por separado.")
+            return ("Entiendo que mi respuesta no resolvió su duda. VitaDent solo puede orientar sobre salud bucal; "
+                    "para esa molestia consulte con un profesional de salud. ¿Qué parte quiere que le aclare?")
         if ultimo_bot:
             return "Perdón, mi respuesta anterior no atendió su pregunta. ¿Qué parte desea que aclare?"
     if re.fullmatch(r"(?:hola|buenas|buenos dias|buenas tardes|buenas noches)(?: na|,? te estoy saludando)?", t):
