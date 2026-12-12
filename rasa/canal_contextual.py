@@ -110,6 +110,22 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     t = normalizar(texto).strip(" ¿?¡!.,")
     ultimo_bot = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"), "")
     tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot else None
+    if re.fullmatch(r"(?:y |pero )?(?:en que|como|con que) (?:me |nos )?(?:puedes|podrias|puede|podria) ayudar(?:me|nos)?(?: aqui| en vitadent)?|(?:que|cuales) (?:cosas |gestiones )?(?:puedes|puede) hacer", t):
+        return ("Soy el asistente virtual de VitaDent. Puedo responder preguntas sobre la clínica, "
+                "sus horarios, ubicación, tratamientos y especialistas, y ayudarte a solicitar o consultar citas. "
+                "¿Qué necesitas saber?")
+    if re.search(r"\b(?:no era (?:una )?queja|era una pregunta|solo (?:te )?preguntaba)\b", t) and re.search(
+            r"\b(?:recepcion|reclamo|revisar lo ocurrido|pendiente)\b", normalizar(ultimo_bot)):
+        return ("Tienes razón, interpreté tu pregunta como una queja. No hacía falta derivarte. "
+                "Puedes seguir preguntándome por aquí; ¿qué quieres que te explique?")
+    if (re.search(r"\b(?:por que|porque)\b.{0,90}\b(?:mostraste|mostrabas|ensenaste|ensenabas|partiste|empezaste|diste)\b", t)
+            and re.search(r"\b(?:tratamientos|eso)\b", t)
+            and not re.search(r"\b(?:catalogo|lista)\b", t)
+            and any(x.get("rol") == "bot" and re.search(
+                r"\b(?:catalogo vitadent|tratamientos disponibles|le estaba mostrando los tratamientos)\b",
+                normalizar(x.get("texto", ""))) for x in (historial or [])[-6:])):
+        return ("Perdón, tienes razón: mostré el catálogo sin que lo pidieras. Interpreté mal tu pregunta. "
+                "Puedo explicarte qué hago o responder lo que quieras saber de VitaDent. ¿Qué te gustaría preguntar?")
     if re.search(r"\b(?:no respondes bien|no me respondes|no contestas|no estas respondiendo|no entiendes lo que digo)\b", t):
         return ("Perdón por la confusión. Quiero responder a lo que preguntaste, sin cambiar de tema. "
                 "¿Qué pregunta dejé sin responder?")
@@ -159,8 +175,8 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
                     "para esa molestia consulte con un profesional de salud. ¿Qué parte quiere que le aclare?")
         if ultimo_bot:
             return "Perdón, mi respuesta anterior no atendió su pregunta. ¿Qué parte desea que aclare?"
-    if re.fullmatch(r"(?:hola|holap|holaa|holi|ola|buenas|buenos dias|buenas tardes|buenas noches)(?: na|,? te estoy saludando)?", t):
-        return "¡Hola! Te leo. ¿En qué puedo ayudarte?"
+    if re.fullmatch(r"(?:hola|holap|holaa|holi|holis|ola|hey|buenas|buen dia|buenos dias|buenas tardes|buenas noches|saludos)(?: na|,? te estoy saludando)?", t):
+        return "¡Hola! Soy el asistente virtual de VitaDent. Te leo, ¿en qué puedo ayudarte?"
     if t in {"como", "como asi"} and re.search(r"\b(?:vitadent|ayudarte|ayudarle)\b", normalizar(ultimo_bot)):
         return "¿Qué parte quieres que te aclare?"
     if re.search(r"\b(?:tiene|tendra|puede tener|esta) que ver con\b.{0,55}\b(?:odontolog\w*|dental|dientes|boca)\b", t):

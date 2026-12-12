@@ -31,6 +31,7 @@ def puede_redactar(respuesta, *, intencion=None, activo=False, pendiente=False,
             not verificada or len(respuesta) > 750 or TRANSACCION.search(respuesta) or
             DATOS_PERSONALES.search(respuesta) or
             TEMAS_PROTEGIDOS.search(respuesta) or respuesta.startswith((
+                "¡Hola! Soy el asistente virtual de VitaDent.",
                 "Especialistas de VitaDent:", "Tratamientos disponibles en VitaDent:"))):
         return False
     return intencion in INTENCIONES_INFORMATIVAS or intencion is None

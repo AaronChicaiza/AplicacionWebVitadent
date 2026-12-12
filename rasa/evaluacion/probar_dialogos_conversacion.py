@@ -116,7 +116,14 @@ def main():
     texto = enviar(sender, "¿Qué especialidad tiene Santiago?")
     assert "no tengo una especialidad publicada" in texto, texto
 
-    print("OK: procedimiento, queja, duración, medicación, síntomas, reserva, urgencia, dolor no dental, especialistas y conversación")
+    sender = "qa-presentacion-" + uuid.uuid4().hex
+    texto = enviar(sender, "hola")
+    assert "asistente virtual de vitadent" in texto and "catálogo" not in texto, texto
+    texto = enviar(sender, "¿en qué me puedes ayudar?")
+    assert "horarios" in texto and "citas" in texto, texto
+    assert "catálogo vitadent:" not in texto and "sellantes" not in texto, texto
+
+    print("OK: procedimiento, queja, duración, medicación, síntomas, reserva, urgencia, dolor no dental, especialistas, presentación y conversación")
 
 
 if __name__ == "__main__":

@@ -410,8 +410,39 @@ class ComprensionTests(unittest.TestCase):
         estado = {"slots": {}}
         for texto in ["hola ña", "hola, te estoy saludando", "holap"]:
             _, respuesta, _ = decidir(texto, estado, interpretacion("saludar"), {}, None)
+            self.assertIn("asistente virtual de VitaDent", respuesta)
             self.assertIn("Te leo", respuesta)
             self.assertNotIn("horarios, tratamientos", respuesta)
+
+    def test_ayuda_general_no_muestra_catalogo_ni_deriva_una_pregunta(self):
+        estado = {"slots": {}}
+        catalogo = {"tratamientos": [{"area": "Odontología general", "nombre": "Sellantes"}]}
+        historial = [{"rol": "paciente", "texto": "hola"},
+                     {"rol": "bot", "texto": "¡Hola! Soy el asistente virtual de VitaDent. Te leo."}]
+        comando, respuesta, _ = decidir("en que me puedes ayudar?", estado,
+                                        interpretacion("consultar_procedimiento"), catalogo, None, historial)
+        self.assertIsNone(comando)
+        self.assertIn("asistente virtual de VitaDent", respuesta)
+        self.assertNotIn("Sellantes", respuesta)
+        self.assertNotIn("Catálogo", respuesta)
+
+        historial.extend([{"rol": "paciente", "texto": "en que me puedes ayudar?"},
+                          {"rol": "bot", "texto": "Catálogo VitaDent: Sellantes — Odontología general."},
+                          {"rol": "paciente", "texto": "y eso que es?"},
+                          {"rol": "bot", "texto": "Le estaba mostrando los tratamientos y servicios de VitaDent."}])
+        comando, respuesta, _ = decidir(
+            "pero por que partiste enseñandome eso en vez de explicarme en que me puedes ayudar?",
+            estado, interpretacion("queja_o_reclamo"), catalogo, None, historial)
+        self.assertIsNone(comando)
+        self.assertIn("sin que lo pidieras", respuesta)
+        self.assertNotIn("recepción", respuesta)
+
+        historial.append({"rol": "bot", "texto": "Recepción debe revisar lo ocurrido; dejaré la conversación pendiente."})
+        comando, respuesta, _ = decidir("no era una queja; era una pregunta", estado,
+                                        interpretacion("solicitar_asesor_humano"), catalogo, None, historial)
+        self.assertIsNone(comando)
+        self.assertIn("interpreté tu pregunta", respuesta)
+        self.assertNotIn("derivarte a recepción", respuesta)
 
     def test_catalogo_durante_reserva_no_rellena_tratamiento(self):
         estado = {"active_loop": {"name": "reserva_form"},
