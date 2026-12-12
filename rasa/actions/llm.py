@@ -55,7 +55,7 @@ def generar_respuesta_llm(mensaje: str, contexto: str = "") -> str | None:
             json={
                 "model": modelo,
                 "temperature": 0.2,
-                "max_tokens": 120,
+                ("max_completion_tokens" if modelo.startswith(("gpt-5", "gpt-6")) else "max_tokens"): 120,
                 "messages": [
                     {"role": "system", "content": system},
                     {"role": "user", "content": user},

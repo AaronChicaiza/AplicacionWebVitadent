@@ -214,6 +214,22 @@ class ComprensionTests(unittest.TestCase):
         self.assertIn("dolor de cabeza", respuesta)
         self.assertNotIn("hinchazón", respuesta)
 
+    def test_pregunta_lateral_no_hereda_dolor_de_cabeza(self):
+        historial = [{"rol": "paciente", "texto": "me duele el pie"},
+                    {"rol": "bot", "texto": "No puedo orientar sobre esa molestia."}]
+        _, respuesta, _ = decidir("¿eso tiene que ver con odontología?", {"slots": {}},
+                                  interpretacion("fuera_de_alcance"), {}, None, historial)
+        self.assertIn("fuera de la boca", respuesta)
+        self.assertNotIn("cabeza", respuesta)
+
+    def test_consulta_lateral_interrumpe_entrevista_de_sintomas(self):
+        _, estado = responder_orientacion("me duele una muela")
+        for frase, intencion in [("¿cuánto cuesta?", "consultar_precio"),
+                                 ("¿dónde están?", "preguntar_ubicacion"),
+                                 ("¿qué es la endodoncia?", "consultar_procedimiento")]:
+            with self.subTest(frase=frase):
+                self.assertEqual(responder_orientacion(frase, estado, intencion), (None, None))
+
     def test_consulta_de_procedimiento_interrumpe_sintomas(self):
         _, estado = responder_orientacion("me duele una muela")
         respuesta, nuevo_estado = responder_orientacion("oye y para hacerme una lipo papada?", estado)
@@ -349,6 +365,16 @@ class ComprensionTests(unittest.TestCase):
         self.assertIsNone(interpretar({}))
         post.side_effect = requests.Timeout()
         self.assertIsNone(interpretar({}))
+
+    @patch.dict("os.environ", {"OPENAI_API_KEY": "test", "OPENAI_MODEL": "gpt-5.4-mini"})
+    @patch("actions.comprension.requests.post")
+    def test_modelo_nuevo_usa_limite_compatible(self, post):
+        post.return_value = Mock(json=lambda: {"choices": [{"message": {"content": '{}'}}]})
+        self.assertIsNone(interpretar({}))
+        payload = post.call_args.kwargs["json"]
+        self.assertEqual(payload["model"], "gpt-5.4-mini")
+        self.assertEqual(payload["max_completion_tokens"], 650)
+        self.assertNotIn("max_tokens", payload)
 
 
 if __name__ == "__main__":

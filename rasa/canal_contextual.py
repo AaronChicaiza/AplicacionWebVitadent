@@ -114,8 +114,15 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     if t in {"como", "como asi"} and re.search(r"\b(?:vitadent|ayudarte|ayudarle)\b", normalizar(ultimo_bot)):
         return "¿Qué parte quieres que te aclare?"
     if re.search(r"\b(?:tiene|tendra|puede tener|esta) que ver con\b.{0,55}\b(?:odontolog\w*|dental|dientes|boca)\b", t):
-        return ("El dolor de cabeza aislado no confirma un origen dental. A veces hay relación con molestias de mandíbula, "
-                "pero hace falta evaluar la causa. ¿También le duelen dientes, encías o mandíbula?")
+        anterior = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "paciente"), "")
+        tema = normalizar(texto + " " + anterior)
+        if re.search(r"\b(?:dolor de cabeza|me duele la cabeza|cefalea)\b", tema):
+            return ("El dolor de cabeza aislado no confirma un origen dental. A veces hay relación con molestias de mandíbula, "
+                    "pero hace falta evaluar la causa. ¿También le duelen dientes, encías o mandíbula?")
+        if re.search(r"\b(?:pie|pierna|rodilla|brazo|mano|espalda)\b", tema):
+            return ("Esa molestia fuera de la boca no permite atribuirla a un problema dental. "
+                    "Consulte con un profesional de salud para que la evalúe. ¿Tiene además alguna molestia en dientes, encías o mandíbula?")
+        return "No puedo confirmar una relación dental sin saber qué molestia tiene. ¿Le duelen dientes, encías o mandíbula?"
     if re.search(r"\b(?:por que|porque)\b.{0,45}\b(?:repites|repetis|no respondes|ignoras)\b|\b(?:otra vez|de nuevo)\b.{0,25}\b(?:lo mismo|repites)\b", t):
         anterior = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "paciente"), "")
         if re.search(r"\b(?:tiene|tendra|puede tener|esta) que ver con\b", normalizar(anterior)):

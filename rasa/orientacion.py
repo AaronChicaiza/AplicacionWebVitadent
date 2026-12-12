@@ -77,6 +77,12 @@ def responder(texto, estado=None, intencion=None):
     if dolor_cabeza_aislado(texto):
         return ("El dolor de cabeza por sí solo no permite saber si tiene relación con la boca. "
                 "¿También tiene dolor en dientes, encías o mandíbula?", None)
+    # Una consulta lateral interrumpe la entrevista; el canal contextual responde
+    # la pregunta actual con el catálogo o con datos verificados.
+    if estado and intencion in {"consultar_procedimiento", "consultar_precio", "preguntar_ubicacion",
+                               "preguntar_horario", "preguntar_contacto", "preguntar_especialistas",
+                               "queja_o_reclamo", "preguntar_si_es_bot", "fuera_de_alcance"}:
+        return None, None
     # Una pregunta o una queja interrumpe la entrevista de síntomas; no es un signo clínico.
     if re.search(r"\b(?:tiene|tendra|puede tener|esta) que ver con\b.{0,55}\b(?:odontolog\w*|dental|dientes|boca)\b|\b(?:por que|porque)\b.{0,45}\b(?:repites|repetis|no respondes|ignoras)\b", t):
         return None, None

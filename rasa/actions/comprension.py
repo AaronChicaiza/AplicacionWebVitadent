@@ -128,11 +128,12 @@ def interpretar(contexto):
         token = os.environ.get("OPENAI_API_KEY", "")
         if not token:
             return None
+        modelo = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+        limite_tokens = "max_completion_tokens" if modelo.startswith(("gpt-5", "gpt-6")) else "max_tokens"
         response = requests.post(
             "https://api.openai.com/v1/chat/completions",
             headers={"Authorization": "Bearer " + token},
-            json={"model": os.environ.get("OPENAI_MODEL", "gpt-4o-mini"),
-                  "temperature": 0, "max_tokens": 650,
+            json={"model": modelo, "temperature": 0, limite_tokens: 650,
                   "response_format": {"type": "json_schema", "json_schema": {
                       "name": "comprension_vitadent", "strict": True, "schema": ESQUEMA}},
                   "messages": [{"role": "system", "content": PROMPT},
