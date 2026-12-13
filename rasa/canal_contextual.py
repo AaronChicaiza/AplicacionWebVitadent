@@ -18,7 +18,7 @@ import yaml
 from rasa.core.channels.rest import RestInput
 from actions.comprension import interpretar, INTENCIONES, FORMATOS, valor_valido
 from orientacion import responder as responder_orientacion, sintoma_no_dental, riesgo as riesgo_orientacion
-from redaccion import puede_redactar, redactar
+from redaccion import INTENCIONES_INFORMATIVAS, puede_redactar, redactar
 
 logger = logging.getLogger(__name__)
 OPERACIONES = {"reservar_cita": "reserva_form", "reprogramar_cita": "reprogramar_form",
@@ -105,15 +105,32 @@ def respuesta_duracion(item):
             "La clínica puede verificarlo según su valoración. ¿Desea que consulte otro detalle?")
 
 
+def ayuda_general(texto):
+    t = normalizar(texto).strip(" ¿?¡!.,")
+    return bool(re.fullmatch(
+        r"(?:y |pero )?(?:en que|como|con que) (?:me |nos )?(?:puedes|podrias|puede|podria) ayudar(?:me|nos)?(?: aqui| en vitadent)?|(?:que|cuales) (?:cosas |gestiones )?(?:puedes|puede) hacer",
+        t))
+
+
+RESPUESTA_AYUDA_GENERAL = (
+    "Puedo responder preguntas sobre VitaDent, sus horarios, ubicación, tratamientos y especialistas, "
+    "y ayudarte a solicitar o consultar citas. ¿Qué necesitas saber?")
+
+
+def cerrar_respuesta_informativa(respuesta):
+    """Mantiene una invitación breve a continuar cuando la respuesta no pregunta nada."""
+    if not respuesta or "?" in respuesta:
+        return respuesta
+    return respuesta.rstrip() + " ¿Qué más te gustaría saber de VitaDent?"
+
+
 def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     """Preguntas explícitas sobre la clínica tienen respuesta verificada."""
     t = normalizar(texto).strip(" ¿?¡!.,")
     ultimo_bot = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"), "")
     tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot else None
-    if re.fullmatch(r"(?:y |pero )?(?:en que|como|con que) (?:me |nos )?(?:puedes|podrias|puede|podria) ayudar(?:me|nos)?(?: aqui| en vitadent)?|(?:que|cuales) (?:cosas |gestiones )?(?:puedes|puede) hacer", t):
-        return ("Puedo responder preguntas sobre VitaDent, "
-                "sus horarios, ubicación, tratamientos y especialistas, y ayudarte a solicitar o consultar citas. "
-                "¿Qué necesitas saber?")
+    if ayuda_general(texto):
+        return RESPUESTA_AYUDA_GENERAL
     if re.search(r"\b(?:no era (?:una )?queja|era una pregunta|solo (?:te )?preguntaba)\b", t) and re.search(
             r"\b(?:recepcion|reclamo|revisar lo ocurrido|pendiente)\b", normalizar(ultimo_bot)):
         return ("Tienes razón, interpreté tu pregunta como una queja. No hacía falta derivarte. "
@@ -326,6 +343,8 @@ def informacion_clinica():
 
 def decidir(texto, estado, ia, catalogo, pendiente, historial=None, contexto_orientacion=None):
     """Devuelve comando, respuesta directa y propuesta pendiente."""
+    if ayuda_general(texto):
+        return None, RESPUESTA_AYUDA_GENERAL, pendiente
     slots = estado.get("slots", {})
     campo = slots.get("requested_slot")
     activo = (estado.get("active_loop") or {}).get("name")
@@ -547,6 +566,8 @@ class ContextualRestInput(RestInput):
                                       "datos": (guardado.get("evaluacion") or {}).get("datos", "")}
                     else:
                         evaluacion = None
+                elif ayuda_general(texto):
+                    comando, respuesta, pendiente = None, RESPUESTA_AYUDA_GENERAL, guardado.get("pendiente")
                 elif activo_actual and evaluacion and evaluacion.get("paso") == "oferta_cita" and acepta_valoracion(texto):
                     comando, respuesta, pendiente = decidir(texto, estado, ia, catalogo, guardado.get("pendiente"), historial, evaluacion)
                     evaluacion = None
@@ -585,15 +606,20 @@ class ContextualRestInput(RestInput):
                             verificada=bool(intencion_respuesta)):
                         mensajes[0]["text"] = await asyncio.to_thread(
                             redactar, texto, historial, mensajes[0]["text"], catalogo)
+                    if len(mensajes) == 1 and intencion_respuesta in INTENCIONES_INFORMATIVAS:
+                        mensajes[0]["text"] = cerrar_respuesta_informativa(mensajes[0].get("text"))
                 else:
                     fuente = informacion_prioritaria(
                         texto, catalogo, campo if activo_actual else None, historial)
+                    informativa = bool(fuente and respuesta == fuente)
                     if puede_redactar(
                             respuesta, intencion=None, activo=bool(activo_actual),
                             pendiente=bool(pendiente or guardado.get("pendiente")),
                             evaluacion=bool(evaluacion), orientacion=bool(orientacion),
                             verificada=bool(respuesta == fuente)):
                         respuesta = await asyncio.to_thread(redactar, texto, historial, respuesta, catalogo)
+                    if informativa:
+                        respuesta = cerrar_respuesta_informativa(respuesta)
                     await message.output_channel.send_text_message(sender, respuesta)
                 respuestas = [m.get("text", "") for m in getattr(message.output_channel, "messages", []) if m.get("text")]
                 if not respuestas and respuesta:

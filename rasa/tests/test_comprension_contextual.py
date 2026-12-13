@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import requests
-from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, tratamiento_elegido_en_cita, pregunta_sobre_indicacion
+from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, tratamiento_elegido_en_cita, pregunta_sobre_indicacion, cerrar_respuesta_informativa
 from orientacion import responder as responder_orientacion, servicio_afin
 from actions.comprension import interpretar, valor_valido
 
@@ -30,6 +30,12 @@ class ComprensionTests(unittest.TestCase):
 
     def test_endpoint_conservado(self):
         self.assertEqual(ContextualRestInput.name(), "rest")
+
+    def test_respuesta_informativa_invita_a_continuar_una_sola_vez(self):
+        texto = "Te puedo explicar un procedimiento."
+        cierre = cerrar_respuesta_informativa(texto)
+        self.assertIn("¿Qué más te gustaría saber", cierre)
+        self.assertEqual(cerrar_respuesta_informativa(cierre), cierre)
 
     def test_acepta_respuesta_coloquial_a_oferta_de_cita(self):
         self.assertTrue(acepta_valoracion("sí porfa"))
@@ -456,6 +462,13 @@ class ComprensionTests(unittest.TestCase):
         self.assertNotIn("Soy el asistente", respuesta)
         self.assertNotIn("Sellantes", respuesta)
         self.assertNotIn("Catálogo", respuesta)
+        for frase in ("¿en qué me puedes ayudar?", "en que me puedes ayudar?", "qué puedes hacer?"):
+            with self.subTest(frase=frase):
+                comando, respuesta, _ = decidir(frase, estado,
+                                                interpretacion("consultar_procedimiento"), catalogo, None, historial)
+                self.assertIsNone(comando)
+                self.assertIn("Puedo responder preguntas sobre VitaDent", respuesta)
+                self.assertNotIn("Catálogo", respuesta)
 
         historial.extend([{"rol": "paciente", "texto": "en que me puedes ayudar?"},
                           {"rol": "bot", "texto": "Catálogo VitaDent: Sellantes — Odontología general."},
