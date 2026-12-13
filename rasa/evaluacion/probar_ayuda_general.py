@@ -25,6 +25,16 @@ def main():
         assert "horarios" in respuesta and "citas" in respuesta, respuesta
         assert "catálogo vitadent:" not in respuesta and "sellantes" not in respuesta, respuesta
         assert "?" in respuesta, respuesta
+        assert "agendar citas" in respuesta, respuesta
+        respuesta = enviar(sender, "¿y en una cita?")
+        assert "agendar una cita" in respuesta and "nombre" not in respuesta, respuesta
+        respuesta = enviar(sender, "no osea te pregunto si me puedes ayudar con una cita?")
+        assert "agendar una cita" in respuesta and "nombre" not in respuesta, respuesta
+        assert "nombre" in enviar(sender, "quiero agendar una cita")
+    sender = "qa-calzas-" + uuid.uuid4().hex
+    enviar(sender, "¿Qué son las calzas?")
+    respuesta = enviar(sender, "¿cuándo se indican?")
+    assert "calzas" in respuesta and "odontólogo" in respuesta, respuesta
     print("OK: ayuda general sin catálogo y con pregunta de seguimiento")
 
 

@@ -458,7 +458,7 @@ class ComprensionTests(unittest.TestCase):
         comando, respuesta, _ = decidir("en que me puedes ayudar?", estado,
                                         interpretacion("consultar_procedimiento"), catalogo, None, historial)
         self.assertIsNone(comando)
-        self.assertIn("Puedo responder preguntas sobre VitaDent", respuesta)
+        self.assertIn("función principal es ayudarte a agendar citas", respuesta)
         self.assertNotIn("Soy el asistente", respuesta)
         self.assertNotIn("Sellantes", respuesta)
         self.assertNotIn("Catálogo", respuesta)
@@ -467,7 +467,7 @@ class ComprensionTests(unittest.TestCase):
                 comando, respuesta, _ = decidir(frase, estado,
                                                 interpretacion("consultar_procedimiento"), catalogo, None, historial)
                 self.assertIsNone(comando)
-                self.assertIn("Puedo responder preguntas sobre VitaDent", respuesta)
+                self.assertIn("función principal es ayudarte a agendar citas", respuesta)
                 self.assertNotIn("Catálogo", respuesta)
 
         historial.extend([{"rol": "paciente", "texto": "en que me puedes ayudar?"},
@@ -487,6 +487,31 @@ class ComprensionTests(unittest.TestCase):
         self.assertIsNone(comando)
         self.assertIn("interpreté tu pregunta", respuesta)
         self.assertNotIn("derivarte a recepción", respuesta)
+
+    def test_preguntar_por_ayuda_con_cita_no_inicia_reserva(self):
+        catalogo = {"tratamientos": [{"area": "Odontología general", "nombre": "Calzas"}]}
+        historial = [{"rol": "bot", "texto": "Mi función principal es ayudarte a agendar citas. ¿Qué necesitas?"}]
+        for frase in ("¿y en una cita?", "¿me puedes ayudar con una cita?",
+                      "no osea te pregunto si me puedes ayudar con una cita?"):
+            with self.subTest(frase=frase):
+                for estado in ({"slots": {}}, self.estado):
+                    comando, respuesta, _ = decidir(frase, estado, interpretacion("solicitar_cita"),
+                                                    catalogo, None, historial)
+                    self.assertIsNone(comando)
+                    self.assertIn("agendar una cita", respuesta)
+                    self.assertIn("¿Quieres", respuesta)
+        comando, _, _ = decidir("quiero agendar una cita", {"slots": {}},
+                                interpretacion("solicitar_cita"), catalogo, None, historial)
+        self.assertEqual(comando["intent"], "reservar_cita")
+
+    def test_cuando_se_indican_conserva_el_procedimiento(self):
+        catalogo = {"tratamientos": [{"area": "Odontopediatría", "nombre": "Calzas"}]}
+        historial = [{"rol": "bot", "texto": "Las calzas restauran dientes dañados."}]
+        comando, respuesta, _ = decidir("¿cuándo se indican?", {"slots": {}},
+                                        interpretacion("consultar_procedimiento"), catalogo, None, historial)
+        self.assertIsNone(comando)
+        self.assertIn("Calzas", respuesta)
+        self.assertIn("odontólogo", respuesta)
 
     def test_catalogo_durante_reserva_no_rellena_tratamiento(self):
         estado = {"active_loop": {"name": "reserva_form"},

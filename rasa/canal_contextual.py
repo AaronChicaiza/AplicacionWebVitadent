@@ -108,13 +108,33 @@ def respuesta_duracion(item):
 def ayuda_general(texto):
     t = normalizar(texto).strip(" ¿?¡!.,")
     return bool(re.fullmatch(
-        r"(?:y |pero )?(?:en que|como|con que) (?:me |nos )?(?:puedes|podrias|puede|podria) ayudar(?:me|nos)?(?: aqui| en vitadent)?|(?:que|cuales) (?:cosas |gestiones )?(?:puedes|puede) hacer",
+        r"(?:y |pero )?(?:en que|como|con que) (?:me |nos )?(?:pued(?:es|sg|sq|s)|podrias|puede|podria) ayudar(?:me|nos)?(?: aqui| en vitadent)?|(?:que|cuales) (?:cosas |gestiones )?(?:puedes|puede) hacer",
         t))
 
 
 RESPUESTA_AYUDA_GENERAL = (
-    "Puedo responder preguntas sobre VitaDent, sus horarios, ubicación, tratamientos y especialistas, "
-    "y ayudarte a solicitar o consultar citas. ¿Qué necesitas saber?")
+    "Mi función principal es ayudarte a agendar citas en VitaDent. También puedo consultar disponibilidad, "
+    "ayudarte con una cita existente y responder preguntas sobre horarios, ubicación, tratamientos y especialistas. "
+    "¿Qué necesitas?"
+)
+
+
+def pregunta_sobre_ayuda_con_cita(texto):
+    """Una pregunta sobre capacidades no inicia una reserva."""
+    t = normalizar(texto).strip(" ¿?¡!.,")
+    return bool(re.fullmatch(
+        r"(?:y )?(?:en|con) (?:una|la|las) citas?|"
+        r"(?:y )?(?:me )?puedes ayudar (?:con|a agendar) (?:una|la) cita|"
+        r"(?:no osea )?(?:te pregunto )?si (?:me )?puedes ayudar con (?:una|la) cita|"
+        r"(?:y )?como (?:me )?puedes ayudar con (?:una|la) cita",
+        t))
+
+
+RESPUESTA_AYUDA_CITA = (
+    "Sí. Mi función principal es ayudarte a agendar una cita: puedo pedirte los datos necesarios "
+    "y consultar la disponibilidad de VitaDent. También puedo ayudarte a consultar o reprogramar "
+    "una cita existente. ¿Quieres que empecemos a agendar una?"
+)
 
 
 def cerrar_respuesta_informativa(respuesta):
@@ -131,6 +151,8 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot else None
     if ayuda_general(texto):
         return RESPUESTA_AYUDA_GENERAL
+    if pregunta_sobre_ayuda_con_cita(texto):
+        return RESPUESTA_AYUDA_CITA
     if re.search(r"\b(?:no era (?:una )?queja|era una pregunta|solo (?:te )?preguntaba)\b", t) and re.search(
             r"\b(?:recepcion|reclamo|revisar lo ocurrido|pendiente)\b", normalizar(ultimo_bot)):
         return ("Tienes razón, interpreté tu pregunta como una queja. No hacía falta derivarte. "
@@ -223,6 +245,9 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     if re.fullmatch(r"(?:y )?(?:eso )?(?:cuanto cuesta|cuanto vale|el precio|precio)", t) and tema_anterior:
         return (f"No tengo una tarifa confirmada para {tema_anterior['nombre']}. "
                 "Recepción puede informarle el costo tras revisar lo que necesita. ¿Desea consultar otro detalle?")
+    if re.fullmatch(r"(?:y )?(?:cuando|en que casos) se indican?(?: eso| esas| esos)?", t) and tema_anterior:
+        return (f"La indicación de {tema_anterior['nombre']} depende de la valoración del odontólogo. "
+                "Debe revisar tu caso antes de decidir si corresponde. ¿Quieres que te explique en qué consiste la valoración?")
     if re.fullmatch(r"(?:y )?(?:eso )?(?:esta bien|es adecuado|me conviene)", t):
         if tema_anterior:
             return (f"La conveniencia de {tema_anterior['nombre']} depende de su valoración odontológica. "
@@ -283,7 +308,7 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
         cierre = "Indíqueme el nombre del tratamiento que desea agendar." if campo == "tratamiento" else "¿Sobre cuál tratamiento desea saber más?"
         return "Tratamientos disponibles en VitaDent:\n" + "\n".join(lineas) + "\n" + cierre
     if re.search(r"\b(que haces|que puedes hacer|en que ayudas)\b", t):
-        return "Puedo informarle sobre VitaDent, sus horarios, ubicación, tratamientos y especialistas; también puedo ayudarle con citas. ¿Qué necesita?"
+        return RESPUESTA_AYUDA_GENERAL
     datos = catalogo.get("informacion_clinica") or informacion_clinica()
     if re.search(r"\b(horario|horarios|a que hora|cuando abren)\b", t):
         return datos["utter_horarios_clinica"]
@@ -345,6 +370,8 @@ def decidir(texto, estado, ia, catalogo, pendiente, historial=None, contexto_ori
     """Devuelve comando, respuesta directa y propuesta pendiente."""
     if ayuda_general(texto):
         return None, RESPUESTA_AYUDA_GENERAL, pendiente
+    if pregunta_sobre_ayuda_con_cita(texto):
+        return None, RESPUESTA_AYUDA_CITA, pendiente
     slots = estado.get("slots", {})
     campo = slots.get("requested_slot")
     activo = (estado.get("active_loop") or {}).get("name")
@@ -566,8 +593,9 @@ class ContextualRestInput(RestInput):
                                       "datos": (guardado.get("evaluacion") or {}).get("datos", "")}
                     else:
                         evaluacion = None
-                elif ayuda_general(texto):
-                    comando, respuesta, pendiente = None, RESPUESTA_AYUDA_GENERAL, guardado.get("pendiente")
+                elif ayuda_general(texto) or pregunta_sobre_ayuda_con_cita(texto):
+                    respuesta = (RESPUESTA_AYUDA_GENERAL if ayuda_general(texto) else RESPUESTA_AYUDA_CITA)
+                    comando, pendiente = None, guardado.get("pendiente")
                 elif activo_actual and evaluacion and evaluacion.get("paso") == "oferta_cita" and acepta_valoracion(texto):
                     comando, respuesta, pendiente = decidir(texto, estado, ia, catalogo, guardado.get("pendiente"), historial, evaluacion)
                     evaluacion = None
