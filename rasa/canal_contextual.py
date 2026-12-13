@@ -17,7 +17,7 @@ import requests
 import yaml
 from rasa.core.channels.rest import RestInput
 from actions.comprension import interpretar, INTENCIONES, FORMATOS, valor_valido
-from orientacion import responder as responder_orientacion, sintoma_no_dental
+from orientacion import responder as responder_orientacion, sintoma_no_dental, riesgo as riesgo_orientacion
 from redaccion import puede_redactar, redactar
 
 logger = logging.getLogger(__name__)
@@ -324,11 +324,28 @@ def informacion_clinica():
         "utter_clinica", "utter_horarios_clinica", "utter_precios", "utter_politica_citas", "utter_preparacion")}
 
 
-def decidir(texto, estado, ia, catalogo, pendiente, historial=None):
+def decidir(texto, estado, ia, catalogo, pendiente, historial=None, contexto_orientacion=None):
     """Devuelve comando, respuesta directa y propuesta pendiente."""
     slots = estado.get("slots", {})
     campo = slots.get("requested_slot")
     activo = (estado.get("active_loop") or {}).get("name")
+    servicio_orientacion = (contexto_orientacion or {}).get("servicio")
+    if servicio_orientacion not in [x.get("nombre") for x in catalogo.get("tratamientos", [])]:
+        servicio_orientacion = None
+    t = normalizar(texto)
+    if (activo == "reserva_form" and servicio_orientacion
+            and re.search(r"\b(?:sobre mi dolor|sobre mi molestia|segun mis sintomas|segun lo que te conte|tratamiento afin|tratamiento a fin|para mi dolor)\b", t)):
+        pregunta = {
+            "nombre": "¿Cuál es tu nombre y apellido para continuar con la cita?",
+            "identificacion": "¿Cuál es tu número de identificación para continuar?",
+            "tratamiento": "¿Confirmas que use ese servicio como motivo de la solicitud?",
+            "especialista": "¿Tienes preferencia de especialista? Puedes decir un nombre o «cualquiera».",
+            "fecha_hora": "¿Qué fecha y hora prefieres para la valoración?",
+        }.get(campo, "¿Qué dato de la solicitud quieres aclarar?")
+        return None, (f"Por la molestia que me contaste, «{servicio_orientacion}» quedó como motivo de valoración, "
+                      "no como tratamiento definitivo. " + pregunta), None
+    if activo == "reserva_form" and campo == "tratamiento" and servicio_orientacion and acepta_valoracion(texto):
+        return dato_validado("tratamiento", servicio_orientacion), None, None
     if activo and campo == "tratamiento" and pregunta_sobre_indicacion(texto):
         opcion = tratamiento_exacto("Diagnóstico general", catalogo)
         sugerencia = ("Si desea una valoración, puede elegir «Diagnóstico general» del catálogo; "
@@ -507,6 +524,8 @@ class ContextualRestInput(RestInput):
                     ia, catalogo = None, {}
                 orientacion, evaluacion = (None, guardado.get("evaluacion"))
                 activo_actual = (estado.get("active_loop") or {}).get("name")
+                if not activo_actual and evaluacion and evaluacion.get("paso") == "reserva_sugerida":
+                    evaluacion = None
                 iniciar_valoracion = bool(not activo_actual and evaluacion and evaluacion.get("paso") == "oferta_cita"
                                          and acepta_valoracion(texto))
                 consulta_indicacion = bool(activo_actual and campo == "tratamiento" and pregunta_sobre_indicacion(texto))
@@ -514,21 +533,32 @@ class ContextualRestInput(RestInput):
                                       (estado.get("active_loop") or {}).get("name") in {"reserva_form", "disponibilidad_form"}
                                       and campo == "tratamiento" else None)
                 if (not tratamiento_elegido and not consulta_indicacion and not guardado.get("pendiente")
-                        and not estado.get("slots", {}).get("esperando_confirmacion")):
+                        and not estado.get("slots", {}).get("esperando_confirmacion")
+                        and not (activo_actual and evaluacion and evaluacion.get("paso") == "reserva_sugerida"
+                                 and not riesgo_orientacion(texto))):
                     orientacion, evaluacion = responder_orientacion(
-                        texto, guardado.get("evaluacion"), ia["intencion"] if ia else None)
+                        texto, evaluacion, ia["intencion"] if ia else None, catalogo)
                 if iniciar_valoracion:
                     comando, respuesta, pendiente = cambio_operacion("reservar_cita"), None, None
-                    evaluacion = None
+                    sugerido = (guardado.get("evaluacion") or {}).get("servicio")
+                    if sugerido in [x.get("nombre") for x in catalogo.get("tratamientos", [])]:
+                        comando["events"].append({"event": "slot", "name": "tratamiento", "value": sugerido})
+                        evaluacion = {"paso": "reserva_sugerida", "servicio": sugerido,
+                                      "datos": (guardado.get("evaluacion") or {}).get("datos", "")}
+                    else:
+                        evaluacion = None
                 elif activo_actual and evaluacion and evaluacion.get("paso") == "oferta_cita" and acepta_valoracion(texto):
-                    comando, respuesta, pendiente = decidir(texto, estado, ia, catalogo, guardado.get("pendiente"), historial)
+                    comando, respuesta, pendiente = decidir(texto, estado, ia, catalogo, guardado.get("pendiente"), historial, evaluacion)
                     evaluacion = None
                 elif tratamiento_elegido and not guardado.get("pendiente") and not slots.get("esperando_confirmacion"):
                     comando, respuesta, pendiente = dato_validado("tratamiento", tratamiento_elegido), None, None
                 elif orientacion:
                     comando, respuesta, pendiente = None, orientacion, None
                 else:
-                    comando, respuesta, pendiente = decidir(texto, estado, ia, catalogo, guardado.get("pendiente"), historial)
+                    comando, respuesta, pendiente = decidir(texto, estado, ia, catalogo, guardado.get("pendiente"), historial, evaluacion)
+                if (isinstance(comando, dict) and comando.get("intent") == "informar_nombre"
+                        and any(e.get("entity") == "tratamiento" for e in comando.get("entities", []))):
+                    evaluacion = None
                 if ia:
                     logger.info("comprension_decision campo=%s valido=%s accion=%s confianza=%s ejecutar=%s",
                                 ia["campo_esperado"]["nombre"], ia["campo_esperado"]["valido"],

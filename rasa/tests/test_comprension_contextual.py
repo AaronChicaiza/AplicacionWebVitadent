@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 
 import requests
 from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, tratamiento_elegido_en_cita, pregunta_sobre_indicacion
-from orientacion import responder as responder_orientacion
+from orientacion import responder as responder_orientacion, servicio_afin
 from actions.comprension import interpretar, valor_valido
 
 
@@ -155,6 +155,36 @@ class ComprensionTests(unittest.TestCase):
         respuesta, estado = responder_orientacion("no gracias", estado)
         self.assertIsNone(estado)
 
+    def test_dataset_molestias_y_motivo_de_valoracion_del_catalogo(self):
+        catalogo = {"tratamientos": [{"nombre": "Diagnóstico general"},
+                                     {"nombre": "Alivio del dolor"},
+                                     {"nombre": "Muelas del juicio"}]}
+        for frase in ("me duele mi dientecito", "se me cayó una calza", "me sangran las encias"):
+            with self.subTest(frase=frase):
+                respuesta, estado = responder_orientacion(frase, None, "describir_sintomas", catalogo)
+                self.assertIn("Desde cuándo", respuesta)
+                self.assertEqual(estado["paso"], "evolucion")
+        self.assertEqual(servicio_afin("me sangran las encías", catalogo), "Diagnóstico general")
+        self.assertEqual(servicio_afin("me duele un diente", catalogo), "Alivio del dolor")
+        self.assertEqual(servicio_afin("me duele un diente y tengo hinchazón", catalogo), "Diagnóstico general")
+        self.assertIsNone(servicio_afin("me duele un diente", {"tratamientos": []}))
+
+    def test_la_valoracion_conserva_el_motivo_y_no_decide_tratamiento(self):
+        catalogo = {"tratamientos": [{"nombre": "Diagnóstico general"}]}
+        _, estado = responder_orientacion("me sangra la encía", None, "describir_sintomas", catalogo)
+        respuesta, estado = responder_orientacion("desde ayer, un 8", estado, catalogo=catalogo)
+        self.assertIn("hinchazón", respuesta)
+        respuesta, estado = responder_orientacion("un poco de hinchazón", estado, catalogo=catalogo)
+        self.assertEqual(estado["paso"], "oferta_cita")
+        self.assertEqual(estado["servicio"], "Diagnóstico general")
+        self.assertIn("no determina qué procedimiento necesitarás", respuesta)
+        self.assertIn("valore pronto", respuesta)
+        formulario = {"active_loop": {"name": "reserva_form"}, "slots": {"requested_slot": "tratamiento"}}
+        comando, respuesta, _ = decidir("sobre mi dolor", formulario, interpretacion("describir_sintomas"),
+                                         catalogo, None, contexto_orientacion=estado)
+        self.assertIsNone(comando)
+        self.assertIn("Diagnóstico general", respuesta)
+
     def test_orientacion_deriva_urgencias_sin_esperar_preguntas(self):
         for frase in ["No puedo respirar", "Tengo dificultad para tragar"]:
             with self.subTest(frase=frase):
@@ -172,7 +202,7 @@ class ComprensionTests(unittest.TestCase):
         self.assertEqual(conservado, estado)
         respuesta, estado = responder_orientacion("¿cuánto cuesta una limpieza?", estado)
         self.assertIsNone(respuesta)
-        self.assertIsNone(estado)
+        self.assertEqual(estado["paso"], "evolucion")
 
     def test_dolor_fuera_de_la_boca_no_inicia_entrevista_dental(self):
         for mensaje in ["me duele el pie", "tengo una molestia en la rodilla", "quiero un diagnóstico de la pierna"]:
@@ -296,7 +326,7 @@ class ComprensionTests(unittest.TestCase):
         respuesta, nuevo_estado = responder_orientacion(
             "¿Y eso tiene que ver con malestares relacionados a odontología?", estado, "describir_sintomas")
         self.assertIsNone(respuesta)
-        self.assertIsNone(nuevo_estado)
+        self.assertEqual(nuevo_estado, estado)
         historial = [{"rol": "paciente", "texto": "y si me duele la cabeza"},
                     {"rol": "bot", "texto": "El dolor de cabeza por sí solo no permite saber si tiene relación con la boca."}]
         _, respuesta, _ = decidir("¿Y eso tiene que ver con malestares relacionados a odontología?",
@@ -324,13 +354,13 @@ class ComprensionTests(unittest.TestCase):
                                  ("¿dónde están?", "preguntar_ubicacion"),
                                  ("¿qué es la endodoncia?", "consultar_procedimiento")]:
             with self.subTest(frase=frase):
-                self.assertEqual(responder_orientacion(frase, estado, intencion), (None, None))
+                self.assertEqual(responder_orientacion(frase, estado, intencion), (None, estado))
 
     def test_consulta_de_procedimiento_interrumpe_sintomas(self):
         _, estado = responder_orientacion("me duele una muela")
         respuesta, nuevo_estado = responder_orientacion("oye y para hacerme una lipo papada?", estado)
         self.assertIsNone(respuesta)
-        self.assertIsNone(nuevo_estado)
+        self.assertEqual(nuevo_estado, estado)
         catalogo = {"tratamientos": [{"nombre": "Lipopapada", "area": "Cirugía maxilofacial"}]}
         _, respuesta, _ = decidir("oye y para hacerme una lipo papada?", {"slots": {}},
                                   interpretacion("consultar_procedimiento"), catalogo, None)

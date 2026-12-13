@@ -9,7 +9,7 @@ def normalizar(texto):
 
 
 def zona_dental(texto):
-    return bool(re.search(r"\b(?:diente|dientes|muela|muelas|encia|encias|boca|mandibula|maxilar|quijada|lengua|labio|labios)\b", normalizar(texto)))
+    return bool(re.search(r"\b(?:diente|dientes|dientecito|dientecitos|dientito|dientitos|dente|muela|muelas|muelita|muelitas|encia|encias|boca|mandibula|maxilar|quijada|lengua|labio|labios|calza|empaste|bracket)\b", normalizar(texto)))
 
 
 def sintoma_no_dental(texto):
@@ -34,7 +34,7 @@ def afirmado(texto, palabras):
         for hallazgo in re.finditer(palabra, texto):
             antes = texto[max(0, hallazgo.start() - 28):hallazgo.start()]
             antes = re.split(r"[,.;!?]", antes)[-1]
-            if not re.search(r"\b(?:no|sin|niego|tampoco)\b(?:\s+\w+){0,3}\s*$", antes):
+            if not re.search(r"\b(?:no|sin|niego|tampoco|ni)\b(?:\s+\w+){0,3}\s*$", antes):
                 return True
     return False
 
@@ -69,7 +69,57 @@ def orientacion(descripcion):
     return "Hay varias explicaciones posibles para lo que describe."
 
 
-def responder(texto, estado=None, intencion=None):
+def servicio_afin(descripcion, catalogo):
+    """Motivo de valoración del catálogo activo, nunca diagnóstico o terapia indicada."""
+    disponibles = {normalizar(x.get("nombre", "")): x["nombre"]
+                   for x in (catalogo or {}).get("tratamientos", []) if x.get("nombre")}
+    t = normalizar(descripcion)
+    if re.search(r"\b(?:muela del juicio|muelas del juicio|cordal|cordales)\b", t):
+        preferido = "Muelas del juicio"
+    elif re.search(r"\b(?:sangr\w*|inflamad\w*)\b.{0,25}\bencias?\b|\bencias?\b.{0,25}\b(?:sangr\w*|inflamad\w*)\b", t) or afirmado(t, (r"hinchaz\w*",)):
+        preferido = "Diagnóstico general"
+    elif re.search(r"\b(?:duele|duelen|dolor|punzadas|sensibilidad|sensibl\w*)\b", t) and zona_dental(t):
+        preferido = "Alivio del dolor"
+    else:
+        preferido = "Diagnóstico general"
+    return disponibles.get(normalizar(preferido)) or disponibles.get(normalizar("Diagnóstico general"))
+
+
+def intensidad_reportada(texto):
+    t = normalizar(texto).strip()
+    match = re.search(r"\b(10|[0-9])\s*(?:/|de)\s*10\b", t)
+    if not match:
+        match = next((x for parte in re.split(r"[,.;!?]", t)
+                      if (x := re.fullmatch(r"(?:un |una )?(10|[0-9])(?: nomas)?", parte.strip()))), None)
+    return int(match.group(1)) if match else None
+
+
+def duracion_reportada(texto):
+    return bool(re.search(r"\b(?:desde|hace|ayer|hoy|anoche|esta manana|el lunes|el martes|el miercoles|el jueves|el viernes|semana|mes|dias?)\b", normalizar(texto)))
+
+
+def signos_mencionados(texto):
+    return bool(re.search(r"\b(?:hinchaz\w*|inflamad\w*|fiebre|morder|masticar|frio|calor|sangr\w*|supur\w*)\b", normalizar(texto)))
+
+
+def cerrar_orientacion(datos, catalogo):
+    posible = orientacion(datos)
+    intenso = (intensidad_reportada(datos) or 0) >= 7
+    hinchazon = afirmado(normalizar(datos), (r"hinchaz\w*", r"inflamad\w*"))
+    prioridad = (" Por la intensidad que describes y la hinchazón, conviene que un odontólogo te valore pronto."
+                 if intenso and hinchazon else "")
+    servicio = servicio_afin(datos, catalogo)
+    if servicio:
+        oferta = (f" En el catálogo de VitaDent, «{servicio}» es un motivo de cita afín para valorar esa molestia; "
+                  "no determina qué procedimiento necesitarás. "
+                  f"¿Quieres solicitar una valoración usando «{servicio}»?")
+    else:
+        oferta = " ¿Quieres que te ayude a solicitar una valoración en VitaDent?"
+    return (posible + prioridad + " Un odontólogo debe examinarte para confirmar la causa y decidir la atención." + oferta,
+            {"paso": "oferta_cita", "datos": datos[:1800], "servicio": servicio})
+
+
+def responder(texto, estado=None, intencion=None, catalogo=None):
     """Devuelve respuesta y estado; None deja pasar la consulta al flujo normal."""
     t = normalizar(texto).strip(" ¿?¡!.,")
     estado = estado or None
@@ -93,30 +143,33 @@ def responder(texto, estado=None, intencion=None):
     # la pregunta actual con el catálogo o con datos verificados.
     if estado and intencion in {"consultar_procedimiento", "consultar_precio", "preguntar_ubicacion",
                                "preguntar_horario", "preguntar_contacto", "preguntar_especialistas",
-                               "queja_o_reclamo", "preguntar_si_es_bot", "fuera_de_alcance"}:
+                               "queja_o_reclamo", "preguntar_si_es_bot", "fuera_de_alcance",
+                               "saludar", "agradecer", "pausar"}:
+        return None, estado
+    if estado and intencion in {"solicitar_cita", "consultar_disponibilidad", "reprogramar_cita", "cancelar_cita"}:
         return None, None
     # Una pregunta o una queja interrumpe la entrevista de síntomas; no es un signo clínico.
     if re.search(r"\b(?:tiene|tendra|puede tener|esta) que ver con\b.{0,55}\b(?:odontolog\w*|dental|dientes|boca)\b|\b(?:por que|porque)\b.{0,45}\b(?:repites|repetis|no respondes|ignoras)\b", t):
-        return None, None
+        return None, estado
     if estado and re.search(r"\b(?:hacerme|realizarme|quiero|quisiera)\b.{0,35}\blipo ?papada\b", t):
-        return None, None
+        return None, estado
     # La medicación requiere una respuesta verificada, no una entrevista de síntomas.
     if re.search(r"\b(?:ibuprofeno|paracetamol|amoxicilina|antibiotico|analgesico|aspirina|pastilla|medicamento|medicina|automedicar|recet\w*|remedio casero|pomada)\b|\bque me (?:puedo )?tom\w*\b|\bque me aplico\b", t):
-        return None, None
+        return None, estado
     if estado and re.fullmatch(r"(?:salir|cancelar|dejemos|ya no|no quiero continuar)", t):
         return "De acuerdo, dejamos esta orientación. ¿En qué más puedo ayudarle?", None
     # Una pregunta de seguimiento sobre un procedimiento pertenece al diálogo
     # contextual, aunque el LLM la haya clasificado como síntoma.
     if re.fullmatch(r"(?:y )?(?:eso )?(?:duele|duele mucho|es doloroso|me va a doler)", t):
-        return None, None
+        return None, estado
     if estado and estado.get("paso") == "oferta_cita":
         if t in {"no", "no gracias", "por ahora no"}:
             return "De acuerdo. Si la molestia persiste o empeora, solicite una valoración odontológica.", None
         return None, None
     if estado and re.search(r"\b(?:cuanto cuesta|precio|catalogo|tratamientos|horario|ubicacion|que es|quien es)\b", t):
-        return None, None
+        return None, estado
     if estado and t in {"gracias", "muchas gracias", "eso es todo", "hasta luego"}:
-        return None, None
+        return None, estado if t in {"gracias", "muchas gracias"} else None
     if estado and t in {"no se", "nada", "no entiendo", "?"}:
         preguntas = {"zona": "¿En qué parte del cuerpo siente la molestia?",
                      "descripcion": "¿Qué siente y en qué parte de la boca?",
@@ -136,9 +189,9 @@ def responder(texto, estado=None, intencion=None):
             return "Puedo orientarle con posibles causas, pero necesito conocer sus síntomas. ¿Qué siente y en qué parte de la boca?", {"paso": "descripcion", "datos": ""}
         if not zona_dental(texto):
             return "Para orientarle sin asumir que es un problema dental, ¿en qué parte del cuerpo siente la molestia?", {"paso": "zona", "datos": texto[:600]}
-        if re.search(r"\b(?:desde|hace|ayer|hoy|anoche|semana|mes)\b", t) and re.search(r"\b(?:10\/10|[0-9]\/10|intens[oa]|leve|fuerte)\b", t):
-            return "Para orientarle mejor, ¿hay hinchazón, fiebre o dolor al morder, con frío o con calor?", {"paso": "signos", "datos": texto[:600]}
-        return "Entiendo. ¿Desde cuándo ocurre y qué tan intensa es la molestia del 0 al 10?", {"paso": "evolucion", "datos": texto[:600]}
+        if duracion_reportada(texto) and intensidad_reportada(texto) is not None:
+            return "Gracias por explicármelo. ¿Has notado hinchazón, fiebre o dolor al morder, con frío o con calor?", {"paso": "signos", "datos": texto[:600]}
+        return "Entiendo que te molesta esa zona. ¿Desde cuándo empezó y qué tan fuerte es del 0 al 10?", {"paso": "evolucion", "datos": texto[:600]}
     datos = (estado.get("datos", "") + ". " + texto[:600]).strip(". ")
     if estado["paso"] == "zona":
         if sintoma_no_dental(datos):
@@ -146,14 +199,20 @@ def responder(texto, estado=None, intencion=None):
                     "Consulte con un profesional de salud para que la evalúe.", None)
         if not zona_dental(texto):
             return "¿La molestia es en los dientes, encías o mandíbula, o en otra parte del cuerpo?", estado
-        return "Entiendo. ¿Desde cuándo ocurre y qué tan intensa es la molestia del 0 al 10?", {"paso": "evolucion", "datos": datos}
+        return "Gracias, ya sé dónde te molesta. ¿Desde cuándo empezó y qué tan fuerte es del 0 al 10?", {"paso": "evolucion", "datos": datos}
     if riesgo(datos) == "urgente":
         return ("La fiebre o hinchazón facial junto con una molestia dental requiere valoración odontológica urgente. "
                 "Contacte a VitaDent para una cita pronta; si aparece dificultad para respirar o tragar, acuda a emergencias.", None)
     if estado["paso"] == "descripcion":
-        return "Gracias por contármelo. ¿Desde cuándo ocurre y qué tan intensa es la molestia del 0 al 10?", {"paso": "evolucion", "datos": datos}
+        return "Gracias por contármelo. ¿Desde cuándo empezó y qué tan fuerte es del 0 al 10?", {"paso": "evolucion", "datos": datos}
     if estado["paso"] == "evolucion":
-        return "Para orientarle mejor, ¿hay hinchazón, fiebre o dolor al morder, con frío o con calor?", {"paso": "signos", "datos": datos}
-    posible = orientacion(datos)
-    return (f"{posible} Es solo una orientación: un odontólogo debe examinarle para confirmar la causa y decidir el tratamiento. "
-            "¿Desea que le ayude a solicitar una valoración en VitaDent?", {"paso": "oferta_cita", "datos": ""})
+        if (duracion_reportada(datos) and intensidad_reportada(datos) is not None) or signos_mencionados(texto):
+            if signos_mencionados(texto):
+                return cerrar_orientacion(datos, catalogo)
+            return "Gracias. ¿Has notado hinchazón, fiebre o dolor al morder, con frío o con calor?", {"paso": "signos", "datos": datos}
+        if intensidad_reportada(datos) is not None:
+            return "Gracias por indicar la intensidad. ¿Desde cuándo comenzó la molestia?", {"paso": "evolucion", "datos": datos}
+        if duracion_reportada(datos):
+            return "Gracias. Del 0 al 10, ¿qué tan fuerte es la molestia?", {"paso": "evolucion", "datos": datos}
+        return "Para orientarte necesito saber desde cuándo empezó y qué tan fuerte es del 0 al 10.", {"paso": "evolucion", "datos": datos}
+    return cerrar_orientacion(datos, catalogo)

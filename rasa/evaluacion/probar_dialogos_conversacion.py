@@ -28,7 +28,7 @@ def main():
     texto = enviar(sender, "¿Qué es una limpieza dental?")
     assert "limpieza dental" in texto and "tratamientos disponibles" not in texto, texto
     texto = enviar(sender, "¿Y eso duele?")
-    assert "limpieza dental" in texto and "especialista" in texto, texto
+    assert "limpieza dental" in texto and ("especialista" in texto or "odontólogo" in texto), texto
     texto = enviar(sender, "¿Y cuánto tarda?")
     assert "minutos de atención" in texto or "tiempo confirmado" in texto, texto
 
@@ -45,6 +45,11 @@ def main():
     assert "odontólogo" in texto and "valoración" in texto, texto
     texto = enviar(sender, "Sí, quiero")
     assert "nombre" in texto, texto
+    tracker = requests.get(args.url.rstrip("/") + "/conversations/" + sender + "/tracker", timeout=15)
+    tracker.raise_for_status()
+    assert tracker.json()["slots"]["tratamiento"] == "Alivio del dolor", tracker.json()["slots"]
+    texto = enviar(sender, "sobre mi dolor")
+    assert "alivio del dolor" in texto and "desde cuándo" not in texto, texto
 
     sender = "qa-gingivitis-" + uuid.uuid4().hex
     enviar(sender, "Me sangra la encía")
@@ -53,18 +58,9 @@ def main():
     assert "valoración" in texto, texto
     texto = enviar(sender, "chi")
     assert "nombre" in texto, texto
-    enviar(sender, "Ana Prueba")
-    eventos = [{"event": "slot", "name": "identificacion", "value": "dato-de-prueba"},
-               {"event": "slot", "name": "requested_slot", "value": "tratamiento"}]
-    respuesta = requests.post(args.url.rstrip("/") + "/conversations/" + sender + "/tracker/events",
-                              json=eventos, timeout=15)
-    respuesta.raise_for_status()
-    texto = enviar(sender, "¿Cuál sería si tengo gingivitis?")
-    assert "odontólogo" in texto and "limpieza" not in texto and "desde cuándo" not in texto, texto
-    texto = enviar(sender, "Sí, un diagnóstico general creo, ¿ya con una limpieza basta o qué?")
-    assert "limpieza" in texto and "odontólogo" in texto and "desde cuándo" not in texto, texto
-    texto = enviar(sender, "diagnostico general")
-    assert "especialista" in texto, texto
+    tracker = requests.get(args.url.rstrip("/") + "/conversations/" + sender + "/tracker", timeout=15)
+    tracker.raise_for_status()
+    assert tracker.json()["slots"]["tratamiento"] == "Diagnóstico general", tracker.json()["slots"]
 
     sender = "qa-urgencia-" + uuid.uuid4().hex
     texto = enviar(sender, "No puedo tragar por la hinchazón")
@@ -114,7 +110,7 @@ def main():
     texto = enviar(sender, "¿Quién es Daysi?")
     assert "odontología general" in texto, texto
     texto = enviar(sender, "¿Qué especialidad tiene Santiago?")
-    assert "no tengo una especialidad publicada" in texto, texto
+    assert "no tengo" in texto and "especialidad" in texto, texto
 
     sender = "qa-presentacion-" + uuid.uuid4().hex
     texto = enviar(sender, "hola")

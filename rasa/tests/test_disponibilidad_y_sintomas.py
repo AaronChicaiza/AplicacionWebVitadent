@@ -11,13 +11,13 @@ from actions.actions import ActionConsultarDisponibilidad, ActionOrientarSintoma
 class ConsultaTests(unittest.TestCase):
     def test_fecha_sin_hora_consulta_los_bloques_del_dia(self):
         accion = ValidateDisponibilidadForm()
-        valor = accion.validate_fecha_hora("12/12/2026", CollectingDispatcher(), Mock(), {})
-        self.assertEqual(valor, {"fecha_hora": "12/12/2026 00:00"})
+        valor = accion.validate_fecha_hora("12/12/2027", CollectingDispatcher(), Mock(), {})
+        self.assertEqual(valor, {"fecha_hora": "12/12/2027 00:00"})
 
         tracker = Mock()
         tracker.get_slot.side_effect = {"fecha_hora": valor["fecha_hora"], "tratamiento": "Limpieza dental", "especialista": "Dra. Verónica Martínez"}.get
         dispatcher = CollectingDispatcher()
-        with patch("actions.actions._consultar_bloques", return_value=[{"especialista": "Dra. Verónica Martínez", "inicio": "2026-12-12T10:00:00-05:00"}]):
+        with patch("actions.actions._consultar_bloques", return_value=[{"especialista": "Dra. Verónica Martínez", "inicio": "2027-12-12T10:00:00-05:00"}]):
             ActionConsultarDisponibilidad().run(dispatcher, tracker, {})
         self.assertIn("10:00", dispatcher.messages[0]["text"])
 

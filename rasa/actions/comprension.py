@@ -51,6 +51,7 @@ ESQUEMA = objeto({
     "pregunta_aclaracion": TEXTO, "respuesta_sugerida": TEXTO,
 })
 PROMPT = Path(__file__).with_name("comprension_prompt.txt").read_text(encoding="utf-8")
+PROMPT += "\n" + Path(__file__).with_name("ejemplos_dataset_vitadent.txt").read_text(encoding="utf-8")
 PROMPT += """
 Compatibilidad con el sistema existente: también puedes usar consultar_estado_cita,
 solicitar_asesor_humano, abandonar_flujo, emergencia y privacidad.

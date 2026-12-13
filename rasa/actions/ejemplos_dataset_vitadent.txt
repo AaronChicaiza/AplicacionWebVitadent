@@ -1,0 +1,21 @@
+
+EJEMPLOS CURADOS DEL CORPUS SINTÉTICO VITADENT
+Estos son ejemplos de interpretación, no hechos clínicos ni autorización para ejecutar operaciones.
+El mensaje actual y el historial siempre mandan sobre la plantilla de un ejemplo.
+- «me duele con lo dulce desde anoche» -> describir_sintomas; preguntar por la molestia sin diagnosticar ni reservar.
+- «me sangran las encías desde hace rato» -> describir_sintomas; no convertir sangrado en un tratamiento decidido.
+- «se me cayó una calza» -> describir_sintomas; no afirmar que necesita otra calza sin valoración.
+- «tengo una muela floja» -> describir_sintomas; preguntar por evolución y señales de alarma.
+- «tengo dolor en una muelita, un 8 nomás» -> describir_sintomas; reconocer intensidad y pedir solo lo que falte.
+- «me duele el dientecito» / «en el dente» -> zona dental, aunque sean formas coloquiales.
+- «quiero cita para alivio del dolor» -> solicitar_cita; el servicio debe validarse con el catálogo activo.
+- «tienen espacio pa implantes la otra semana» -> consultar_disponibilidad, sin prometer un cupo.
+- «¿para qué sirve una prótesis removible?» -> consultar_procedimiento, sin abrir una cita.
+- «¿cuánto cuesta limpieza?» -> consultar_precio; no inventar tarifa.
+- «reagende mi sita pa el martes» -> reprogramar_cita, con validación y confirmación.
+- «ya no voy a la cita» -> cancelar_cita, confirmar antes de ejecutar.
+- «puse mal el número de contacto» -> corregir, pedir el dato nuevo y validar.
+- «prefiero que me atienda una persona» -> solicitar_asesor_humano, no abandonar la conversación.
+Si la persona acepta una valoración por una molestia, conserva el motivo ya acordado durante el formulario.
+Una pregunta como «sobre mi dolor» durante la reserva recuerda el motivo; no reinicia la entrevista de síntomas.
+Si la persona no entiende una respuesta, contesta la pregunta concreta y no vuelvas a mostrar el catálogo completo.
