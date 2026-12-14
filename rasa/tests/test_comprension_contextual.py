@@ -208,7 +208,7 @@ class ComprensionTests(unittest.TestCase):
         self.assertIn("No tengo un tiempo confirmado", respuesta)
         _, respuesta, _ = decidir("¿Y cuánto cuesta?", estado, interpretacion("consultar_precio"), catalogo, None, historial)
         self.assertIn("Limpieza dental", respuesta)
-        self.assertIn("No tengo una tarifa confirmada", respuesta)
+        self.assertIn("No tengo una tarifa activa verificada", respuesta)
         _, respuesta, _ = decidir("¿Y eso está bien?", estado, interpretacion("fuera_de_alcance"), catalogo, None, historial)
         self.assertIn("valoración odontológica", respuesta)
 
@@ -493,6 +493,7 @@ class ComprensionTests(unittest.TestCase):
 
     def test_si_retorna_a_explicacion_de_pernos_sin_abrir_cita(self):
         catalogo = {"tratamientos": [{"nombre": "Pernos", "area": "Endodoncia",
+                                      "descripcion": "Se coloca un soporte intrarradicular tras evaluar el diente.",
                                       "proposito": "Dan soporte a una reconstrucción."}]}
         historial = [{"rol": "paciente", "texto": "si sobre los pernos"},
                      {"rol": "bot", "texto": (
@@ -502,14 +503,14 @@ class ComprensionTests(unittest.TestCase):
             with self.subTest(ia=ia and ia["intencion"]):
                 comando, respuesta, _ = decidir("sí", {"slots": {}}, ia, catalogo, None, historial)
                 self.assertIsNone(comando)
-                self.assertIn("prepara un espacio dentro del conducto", respuesta)
+                self.assertIn("Se coloca un soporte intrarradicular", respuesta)
                 self.assertNotIn("agendar una cita o consultar información", respuesta)
         historial += [{"rol": "paciente", "texto": "sí"},
                       {"rol": "bot", "texto": "¿Desea agendar una cita o consultar información de VitaDent?"}]
         comando, respuesta, _ = decidir("quiero que me expliques como se colocan, por eso te puse que si",
                                         {"slots": {}}, interpretacion("fuera_de_alcance"), catalogo, None, historial)
         self.assertIsNone(comando)
-        self.assertIn("prepara un espacio dentro del conducto", respuesta)
+        self.assertIn("Se coloca un soporte intrarradicular", respuesta)
 
         historial = [{"rol": "bot", "texto": (
             "Pernos: pueden dar soporte a una reconstrucción. "
@@ -517,6 +518,55 @@ class ComprensionTests(unittest.TestCase):
         comando, respuesta, _ = decidir("sí", {"slots": {}}, interpretacion("afirmar"), catalogo, None, historial)
         self.assertIsNone(comando)
         self.assertIn("seguimos con Pernos", respuesta)
+
+    def test_si_explicacion_todos_los_tratamientos_usa_su_descripcion(self):
+        catalogo = {"tratamientos": [
+            {"nombre": "Sellantes", "area": "Odontología general",
+             "descripcion": "Se limpia la superficie y se aplica material protector."},
+            {"nombre": "Brackets convencionales", "area": "Ortodoncia",
+             "descripcion": "Se fijan brackets y se conectan con arcos."},
+            {"nombre": "Pernos", "area": "Endodoncia",
+             "descripcion": "Se evalúa la estructura y se coloca el soporte."}]}
+        for item in catalogo["tratamientos"]:
+            historial = [{"rol": "bot", "texto": (
+                f"{item['nombre']}: es un servicio de VitaDent. "
+                "¿Quieres que te explique cómo se realiza?")}]
+            with self.subTest(tratamiento=item["nombre"]):
+                comando, respuesta, _ = decidir("sí", {"slots": {}},
+                                                interpretacion("afirmar"), catalogo, None, historial)
+                self.assertIsNone(comando)
+                self.assertIn(item["descripcion"], respuesta)
+                _, directa, _ = decidir(f"¿Cómo se realiza {item['nombre']}?", {"slots": {}},
+                                        interpretacion("consultar_procedimiento"), catalogo, None)
+                self.assertIn(item["descripcion"], directa)
+
+    def test_precios_vigentes_y_contexto_sin_inventar_total(self):
+        catalogo = {"tratamientos": [
+            {"nombre": "Sellantes", "area": "Odontología general"},
+            {"nombre": "Brackets convencionales", "area": "Ortodoncia"},
+            {"nombre": "Invisalign", "area": "Ortodoncia"}],
+            "tarifas": [{"nombre": "Sellantes", "precio": "15.00"},
+                        {"nombre": "Sellantes", "precio": "25.00"},
+                        {"nombre": "Colocación brackets", "precio": "50.00"},
+                        {"nombre": "Colocación brackets", "precio": "125.00"}]}
+        _, respuesta, _ = decidir("¿Cuánto cuestan los sellantes?", {"slots": {}}, None, catalogo, None)
+        self.assertIn("$15.00", respuesta)
+        self.assertIn("$25.00", respuesta)
+        self.assertIn("valor final puede cambiar", respuesta)
+        _, respuesta, _ = decidir("¿y cuánto cuestan los brackets convencionales?",
+                                  {"slots": {}}, None, catalogo, None)
+        self.assertIn("$50.00", respuesta)
+        self.assertIn("no el costo total", respuesta)
+        historial = [{"rol": "bot", "texto": "Sellantes: protegen los surcos. ¿Qué más te gustaría saber?"}]
+        _, respuesta, _ = decidir("¿y cuánto cuesta eso?", {"slots": {}}, None, catalogo, None, historial)
+        self.assertIn("Sellantes", respuesta)
+        _, respuesta, _ = decidir("¿cuánto cuesta Invisalign?", {"slots": {}}, None, catalogo, None)
+        self.assertIn("No tengo una tarifa activa", respuesta)
+        for pregunta in ("¿a cómo sale sellantes?", "¿qué valor tienen los sellantes?",
+                         "¿cuánto toca pagar por sellantes?"):
+            with self.subTest(pregunta=pregunta):
+                _, respuesta, _ = decidir(pregunta, {"slots": {}}, None, catalogo, None)
+                self.assertIn("$15.00", respuesta)
 
     def test_si_sin_oferta_informativa_no_inventa_explicacion(self):
         catalogo = {"tratamientos": [{"nombre": "Pernos", "area": "Endodoncia"}]}

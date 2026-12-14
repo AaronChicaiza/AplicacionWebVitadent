@@ -6,6 +6,7 @@ import logging
 import os
 import re
 import unicodedata
+from decimal import Decimal, InvalidOperation
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
@@ -105,6 +106,86 @@ def respuesta_duracion(item):
             "La clínica puede verificarlo según su valoración. ¿Desea que consulte otro detalle?")
 
 
+def explicar_desde_catalogo(item, pregunta=""):
+    """Usa la descripción vigente de PostgreSQL para cualquier tratamiento activo."""
+    t = normalizar(pregunta)
+    como = bool(re.search(r"\b(?:como|coloc\w*|aplic\w*|realiz\w*|hacen|hace|pasos)\b", t))
+    para_que = bool(re.search(r"\b(?:para que|sirve|beneficio|objetivo)\b", t))
+    cuando = bool(re.search(r"\b(?:cuando|en que casos|indic\w*)\b", t))
+    descripcion = (item.get("descripcion") or "").strip()
+    proposito = (item.get("proposito") or "").strip()
+    nombre = item["nombre"]
+    if como:
+        if descripcion:
+            return (f"Claro. Así se realiza, en términos generales, {nombre}: {descripcion} "
+                    "Los pasos concretos dependen de la valoración del especialista. "
+                    "¿Quieres saber para qué sirve o cuándo se indica?")
+        disponible = f" El catálogo sí indica su propósito: {proposito}" if proposito else ""
+        return (f"No tengo una descripción verificada de los pasos de {nombre}.{disponible} "
+                "El especialista puede explicarlos según tu caso. ¿Quieres saber para qué sirve?")
+    if cuando:
+        if proposito:
+            return (f"{nombre} se considera para el objetivo que figura en VitaDent: {proposito} "
+                    "El especialista determina si corresponde después de evaluarte. "
+                    "¿Quieres que te cuente cómo se realiza en general?")
+        return (f"No tengo criterios verificados para indicar {nombre} en un caso particular. "
+                "Eso requiere una valoración profesional. ¿Quieres saber cómo se realiza en general?")
+    if para_que and proposito:
+        return f"{nombre}: {proposito} ¿Quieres que te cuente cómo se realiza en general?"
+    if descripcion:
+        return (f"Claro. {nombre}: {descripcion} "
+                "¿Te interesa para qué sirve o cuándo se indica?")
+    if proposito:
+        return (f"Claro. {nombre}: {proposito} "
+                "¿Qué otro detalle te gustaría saber?")
+    return (f"{nombre} figura en el catálogo de VitaDent, pero no tengo una explicación "
+            "verificada del procedimiento. ¿Quieres consultar a un especialista?")
+
+
+TARIFAS_EQUIVALENTES = {
+    "diagnostico general": "Diagnósticos", "limpieza dental": "Profilaxis", "limpiezas": "Profilaxis",
+    "extracciones": "Exodoncias", "muelas del juicio": "Terceros molares",
+    "calzas": "Restauraciones", "blanqueamiento dental": "Blanqueamiento",
+    "bichectomias": "Bichectomía", "protesis removible": "Prótesis removibles",
+    "cirugias orales de alta complejidad": "Cirugías de alta complejidad",
+    "brackets convencionales": "Colocación brackets",
+    "brackets de autoligado": "Colocación brackets",
+    "brackets linguales": "Colocación brackets",
+    "brackets para ninos": "Colocación brackets",
+    "implantes unitarios": "Implante",
+    "panoramica": "Radiografías", "periapical": "Radiografías",
+    "lateral de craneo": "Radiografías", "carpal": "Radiografías",
+}
+TARIFAS_PARCIALES = {"Colocación brackets", "Radiografías", "Implante"}
+
+
+def respuesta_precio_tratamiento(item, catalogo):
+    """Cotiza solo opciones activas del tarifario, sin inventar un total clínico."""
+    nombre = item["nombre"]
+    grupo = TARIFAS_EQUIVALENTES.get(normalizar(nombre), nombre)
+    precios = []
+    for tarifa in catalogo.get("tarifas") or []:
+        if normalizar(tarifa.get("nombre", "")) != normalizar(grupo):
+            continue
+        try:
+            valor = Decimal(str(tarifa["precio"]))
+            if valor > 0:
+                precios.append(valor)
+        except (KeyError, InvalidOperation, TypeError):
+            continue
+    if not precios:
+        return (f"No tengo una tarifa activa verificada para {nombre}. "
+                "Recepción puede confirmarte un presupuesto después de la valoración. "
+                "¿Quieres consultar otro tratamiento?")
+    bajo, alto = min(precios), max(precios)
+    rango = f"${bajo:.2f}" if bajo == alto else f"entre ${bajo:.2f} y ${alto:.2f}"
+    alcance = (f"Es la referencia para «{grupo}», no el costo total del tratamiento. "
+               if grupo in TARIFAS_PARCIALES else "")
+    return (f"Para {nombre}, VitaDent tiene una tarifa de referencia de {rango} USD "
+            f"en el concepto «{grupo}». {alcance}El valor final puede cambiar después "
+            "de la evaluación del especialista. ¿Quieres saber algo más sobre este tratamiento?")
+
+
 def respuesta_a_oferta_de_explicacion(texto, catalogo, historial):
     """Resuelve un sí usando la pregunta informativa anterior, no la intención aislada."""
     t = normalizar(texto)
@@ -121,26 +202,12 @@ def respuesta_a_oferta_de_explicacion(texto, catalogo, historial):
         item = procedimiento_mencionado(anterior, catalogo)
         if not item:
             continue
-        if not re.search(r"\b(?:quieres|quiere|deseas|desea|gustaria)\b.{0,60}\b(?:explique|explicar|cuente)\b", pregunta):
+        if not re.search(r"\b(?:quieres|quiere|deseas|desea|gustaria)\b.{0,60}\b(?:explique|explicar|cuente)\b|\b(?:te|le) explico\b", pregunta):
             if acepta and "?" in anterior and re.search(r"\b(?:que mas|que te gustaria|desea preguntar|quedo claro)\b", pregunta):
                 return (f"Claro, seguimos con {item['nombre']}. "
                         "¿Qué te gustaría saber en concreto sobre ese procedimiento?")
             continue
-        if normalizar(item["nombre"]) == "pernos" and re.search(r"\bcoloc\w*\b", pregunta):
-            return ("Claro, te explico cómo se colocan los pernos dentales. Cuando un diente ya recibió "
-                    "endodoncia y queda poca estructura para sostener la reconstrucción, el odontólogo "
-                    "prepara un espacio dentro del conducto, ajusta y fija el perno, y reconstruye la "
-                    "parte visible del diente. Según el caso, puede completar la restauración con una "
-                    "corona. No todos los dientes necesitan perno: eso se decide al examinarlos. "
-                    "¿Quieres que te explique para qué sirve la corona o cuándo se considera un perno?")
-        detalle = item.get("proposito")
-        if detalle:
-            return (f"Claro. Sobre {item['nombre']}: {detalle} "
-                    "No tengo aquí más detalles verificados sobre cómo se realiza; el especialista "
-                    "puede explicarte los pasos para tu caso. ¿Qué parte te interesa conocer?")
-        return (f"Claro. {item['nombre']} figura en el catálogo de VitaDent. "
-                "No tengo aquí una descripción verificada de sus pasos; "
-                "¿quieres que te ayude a consultar al especialista?")
+        return explicar_desde_catalogo(item, pregunta)
     return None
 
 
@@ -267,6 +334,22 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
         return RESPUESTA_AYUDA_CITA
     if pregunta_como_agendar(texto):
         return RESPUESTA_COMO_AGENDAR
+    if re.search(r"\b(?:cuanto\s+(?:me\s+|toca\s+)?(?:cuesta|cuestan|vale|valen|sale|salen|cobran|pagar)|"
+                 r"a como|precio|precios|tarifa|valor(?: estimado)?|que valor tiene|cuanto me saldria)\b", t):
+        item = procedimiento_mencionado(texto, catalogo) or tema_anterior
+        if not item and "brackets" in t and any("brackets" in normalizar(x["nombre"])
+                                               for x in catalogo.get("tratamientos", [])):
+            item = {"nombre": "Colocación brackets"}
+        if not item and re.search(r"\bradiograf\w*\b", t) and any(
+                x.get("area") == "Rayos-X" for x in catalogo.get("tratamientos", [])):
+            item = {"nombre": "Radiografías"}
+        if item:
+            return respuesta_precio_tratamiento(item, catalogo)
+        return "¿De qué tratamiento quieres conocer el precio estimado? Dime su nombre para consultar el tarifario vigente."
+    if re.search(r"\bcomo (?:se |lo |los |las )?(?:coloc\w*|realiz\w*|hac\w*|aplic\w*|pon\w*)\b", t):
+        item = procedimiento_mencionado(texto, catalogo) or tema_anterior
+        if item:
+            return explicar_desde_catalogo(item, texto)
     if not campo:
         nombre = tratamiento_exacto(texto, catalogo)
         if nombre:
@@ -455,9 +538,7 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
             return "La cirugía ortognática corrige la posición de los maxilares cuando es necesario; suele planificarse junto con ortodoncia." + detalle + " El especialista determina si aplica en su caso."
         item = procedimiento_mencionado(texto, catalogo)
         if item:
-            proposito = item.get("proposito")
-            return ((f"{item['nombre']}: {proposito} " if proposito else f"{item['nombre']} figura en el catálogo de VitaDent. ")
-                    + "La indicación para su caso la define el odontólogo. ¿Le quedó claro o desea preguntar algún detalle?")
+            return explicar_desde_catalogo(item, texto)
         areas = sorted({x["area"] for x in catalogo.get("tratamientos", []) if x.get("area")}, key=len, reverse=True)
         area = next((x for x in areas if normalizar(x) in t), None)
         if area:
@@ -524,6 +605,14 @@ def catalogos():
                                 headers=headers, timeout=4, allow_redirects=False)
         response.raise_for_status()
         result[tipo] = response.json()["results"]
+    try:
+        response = requests.get(base + "/api/interna/catalogos/tarifas/",
+                                headers=headers, timeout=4, allow_redirects=False)
+        response.raise_for_status()
+        result["tarifas"] = response.json()["results"]
+    except (requests.RequestException, ValueError, KeyError):
+        logger.warning("catalogo_tarifas no disponible; no se cotizaran importes")
+        result["tarifas"] = []
     result["areas"] = sorted({x["area"] for x in result["tratamientos"] if x.get("area")})
     result["informacion_clinica"] = informacion_clinica()
     return result
@@ -823,7 +912,10 @@ class ContextualRestInput(RestInput):
                     fuente = informacion_prioritaria(
                         texto, catalogo, campo if activo_actual else None, historial)
                     informativa = bool(fuente and respuesta == fuente)
-                    if puede_redactar(
+                    descripcion_verificada = bool(informativa and any(
+                        item.get("descripcion") and item["descripcion"] in respuesta
+                        for item in catalogo.get("tratamientos", [])))
+                    if not descripcion_verificada and puede_redactar(
                             respuesta, intencion=None, activo=bool(activo_actual),
                             pendiente=bool(pendiente or guardado.get("pendiente")),
                             evaluacion=bool(evaluacion), orientacion=bool(orientacion),

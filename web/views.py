@@ -235,7 +235,11 @@ def api_interna_catalogo_rasa(request, tipo):
     if not _token_rasa_valido(request):
         return JsonResponse({"error": "No autorizado."}, status=401)
     if tipo == "tratamientos":
-        resultados = list(Tratamiento.objects.filter(activo=True).order_by("nombre").values("id", "nombre", "area", "proposito", "duracion_minutos")[:100])
+        resultados = list(Tratamiento.objects.filter(activo=True).order_by("nombre").values(
+            "id", "nombre", "area", "descripcion", "proposito", "duracion_minutos")[:100])
+    elif tipo == "tarifas":
+        resultados = list(TarifaProcedimiento.objects.filter(activa=True).order_by("nombre", "precio").values(
+            "nombre", "precio")[:300])
     elif tipo == "especialistas":
         resultados = list(Especialista.objects.filter(activo=True).order_by("nombre_completo").values("id", "nombre_completo", "especialidad")[:100])
     elif tipo == "sucursales":

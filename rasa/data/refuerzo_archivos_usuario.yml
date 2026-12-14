@@ -1,0 +1,1289 @@
+version: '3.1'
+nlu:
+- intent: afirmar
+  examples: '- por supuesto
+
+    - okey
+
+    - sí, esa misma
+
+    - eso es
+
+    - está bien
+
+    - vale
+
+    - bueno, dale
+
+    - aja
+
+    - sí, confirmo
+
+    - sí pues
+
+    - sii
+
+    - de una'
+- intent: agradecer
+  examples: '- gracias por todo
+
+    - se agradece
+
+    - grax por la auda
+
+    - gracias!!
+
+    - muchísimas gracias
+
+    - grax!!
+
+    - gracias por su atencin
+
+    - mil grax por la información
+
+    - gracias por su atención
+
+    - se lo agradezco
+
+    - gracias, qué amables
+
+    - mil gracias por la información
+
+    - grax
+
+    - grax, muy amablle
+
+    - muy amabl, grax
+
+    - se agradese
+
+    - muchas grax'
+- intent: cancelar_cita
+  examples: '- hola, anule la reserva de sellantes el jueves le agradezco
+
+    - buenas tardes, deje sin efecto mi turno de pernos este fin de semana gracias
+
+    - nanito, quite mi turno de panoramica el martes
+
+    - oiga, deje sin efecto mi turno de carpal el sábado gracias
+
+    - disculpe, no quiero mantener mi cita de extracciones de odontologia general
+    el jueves si me ayuda
+
+    - una preguntita, ya no voy a la cita de alivio del dolor el viernes de una
+
+    - hola buenas, no quiero mantener mi cita de técnica 4x2 la otra semana por favor
+
+    - vea, libere mi cupo de carpal el lunes plis
+
+    - una preguntita, deje sin efecto mi turno de lipopapada la otra semana por favor
+
+    - holaa, deje sin efecto mi turno de invisalign la próxima semana x favor
+
+    - hola buenas, anule la reserva de periapical en unos días de favor
+
+    - buenas noches, deje sin efecto mi turno de endodoncias el martes de una
+
+    - vea, cancele mi sita de lateral de cráneo el próximo lunes de favor
+
+    - estimados, cancele mi cita de sellantes el jueves le agradezco
+
+    - oiga, anule la reserva de frenectomías el jueves cuando pueda
+
+    - anule la reserva de panorámica la próxima semana de una
+
+    - hola buenas, anule la reserva de bichectomías el jueves xf
+
+    - oiga, anule la reserva de prótesis fijas la próxima semana por favor
+
+    - cancélame la cita de el sábado
+
+    - cancela la cita q agendé
+
+    - anule mi cita la próxima semana
+
+    - no voy a ir a mi cita, cancélenla
+
+    - anule mi cita este viernes
+
+    - ya no quiero la cita
+
+    - cancélame la cita de esta semana
+
+    - cancela la cita que agendé
+
+    - quiero cancelar mi cita del el miércoles
+
+    - nesesito cansalar mi turno
+
+    - quiero eliminar mi cita
+
+    - ya no voy a poder asistir, la anulo
+
+    - cancélame la cita de el jueves
+
+    - cancéélame la sita de el viernes
+
+    - me salió un viaj,e cancelen mi sita
+
+    - cansalar sita
+
+    - kiero cansalar mi sita del esta semana
+
+    - anule mi cita el viernes
+
+    - cancélame la cita de el martes
+
+    - anuel mi ciita el lunes que viene
+
+    - anule mi cita esta semana
+
+    - anule mi cita el lunes que viene
+
+    - ya no necesito la cita
+
+    - cancelen mi cita por favor'
+- intent: consultar_area
+  examples: '- cirugía maxilofacial, q orecen
+
+    - qué servicios tiene cirugía maxilofacial
+
+    - me cuenta de endodoncia
+
+    - odontología general, qué ofrecen?
+
+    - rayos x, qué ofrecen?
+
+    - me cuenta de odontopediatria
+
+    - qué procedimientos hay en odontólogo general
+
+    - qué inlcuye implantólogo
+
+    - qué tratamientos de cirugia maxilofacial tienen
+
+    - qué procedimeintos ai en implantólogo
+
+    - cirugía maxilofacial, qué ofrecen?
+
+    - dentista de niños, qué ofrecen?
+
+    - qué tratamientos de rehabilitador oral tienen
+
+    - qué haccen en rehabilitacion oral
+
+    - ortodoncista, qué ofrecen?
+
+    - qué se hace en radiografías
+
+    - qué servicios tiene endodoncia
+
+    - me cuenta de odontologia general
+
+    - qué servicios tiene rehabilitación oral
+
+    - q tratamientos de cirugía maxilofacial tienen
+
+    - qué se hace en implantologia
+
+    - qué hacen en implantólogo'
+- intent: consultar_clinica
+  examples: '- cual es la direccóin de la clinica
+
+    - telefono de vitadent
+
+    - cómo llego a la clínica?
+
+    - envíeme el mapa
+
+    - tienen ubicación en google maps?
+
+    - doonde atienden
+
+    - ubicación de vitadent
+
+    - adonde queda
+
+    - la clíniac keda en pujili centro?
+
+    - cómo lllegar dedse laatcunga?
+
+    - cuál es su número de teléfono?
+
+    - en qué calle están?
+
+    - qué formas de pago tienen?
+
+    - tienen cuenta para transferir?
+
+    - pudo pagr en cutoas?
+
+    - puedo pagar en cuotas?
+
+    - me pasa la ubicación por favor
+
+    - dóne están ubicdos
+
+    - pudo pagar en cuotas?'
+- intent: consultar_disponibilidad
+  examples: '- vea, hay cupo para muelas del juicio la próxima semana será
+
+    - ñañito, qué turnos quedan pa lateral de cráneo el miércoles quedo pendiente
+
+    - qué tal, qué turnos quedan para muelas del juicio la otra semana plis
+
+    - buenas tardes, hay cupo para prótesis fijas mañana si es posible
+
+    - hola buenas, esta libre alguna hora para muelas del juicio en unos dias gracias
+
+    - hola, qué turnos quedan para brackets para niños el sábado si es posible
+
+    - una preguntita, que turnos quedan para periapical el proximo lunes le agradezco
+
+    - hola, tienen espacio para muelas del juicio el lunes me avisa
+
+    - disculpita, hay cupo para invisalign el jueves x favor
+
+    - que tal, atienden bichectomias el viernes con cupo cuando pueda
+
+    - qué tal, atienden periapical el miércoles con cupo si me ayuda
+
+    - disculpita, qué horas tienen pa implantes unitarios hoy si me ayuda
+
+    - una preguntita, hay cupo para frenectomías la próxima semana si me ayuda
+
+    - buenas, atienden calzas pasado mañana con cupo x favor
+
+    - disculpita, atienden regeneraciones óseas el martes con cupo cuando pueda
+
+    - qué tal, qué horas tienen pa regeneraciones óseas el jueves x favor
+
+    - buenas, me averigua disponibilidad de blanqueamiento dental el sábado
+
+    - disculpe, me averigua disponibilidad de aparatos ortopédicos hoy por favorcito
+
+    - doctor, hay cupo para el lunes?
+
+    - hay citas en la noche?
+
+    - tienen espacio hoy a las 4 pm?
+
+    - doctor, hay citas el viernes después de las 4?
+
+    - me puede atender el 15 de diciembre?
+
+    - tienen espacio el 15 de diciembre en la tarde?
+
+    - qué horarios tienen disponibles para esta semana?
+
+    - tienen algo pa esat semana
+
+    - una consulta, está libre el odontólogo el lunes?
+
+    - a qué hora hay espacio mañana?
+
+    - hay horarios los fines de semana?
+
+    - doctor, hay citas el sábado a las 9:30?
+
+    - tienen disponibilidad con la doctora Karen Iza el sábado en la mañana?
+
+    - oiga, qué horarios tienen disponibles para el jueves?
+
+    - una consulta, tienen disponibilidad con Wilson Moya el 5 de enero?
+
+    - buenas tardes, me puede atender el viernes?
+
+    - buenas tardes, tienen espacio el sábado en la mañana a las 10?
+
+    - una consulta, etsá atediendo Odalis Monar el martes
+
+    - buennas tarde, tienen espcio el sábado en la mañana a las 10
+
+    - doctor, me puede atender el lunes que viene?
+
+    - una consulta, está atendiendo Odalis Monar el martes?
+
+    - oiga, tienen disponibilidad con Daniela Delgado la próxima semana?
+
+    - qué horarios tienen disponibles?
+
+    - hay citas el 5 de enero a las 14:00?
+
+    - bunas tarde, ai espacio pa perno el viernes?
+
+    - hola, hay cupo para el sábado en la mañana?
+
+    - disculpe, tienen espacio el lunes a las 3 de la tarde?
+
+    - disculpe, tienen espacio el 15 de diciembre a primera hora?
+
+    - buenos días, hay espacio para cirugía del frenillo el sábado?
+
+    - buenos días, hay cupo para el lunes que viene?
+
+    - hay cupo para esta tarde?
+
+    - buenas, tienen disponibilidad con la doctora Daysi el 15 de diciembre?
+
+    - me puede atender esta semana?
+
+    - qué día me pueden dar sita?'
+- intent: consultar_especialistas
+  examples: '- tienen odontólogo?
+
+    - tienen endodoncista?
+
+    - q especiallidades tienn
+
+    - tienen odontopediatra?
+
+    - hay ortodoncista en la clínica?
+
+    - con quién me atiendo?
+
+    - tienen doctor?
+
+    - quién es el director de la clínica?
+
+    - quién es el cirujano?
+
+    - tienen odontopediatra para niños?
+
+    - qué doctores tienen?
+
+    - quiénes atienden en la clínica?
+
+    - atiende Santiago Salazar los sábados?
+
+    - quién es la doctora Verónica?
+
+    - quién es el ortodoncista?
+
+    - quién hace cirugia compleja?
+
+    - en qué se especializa la doctora Karen Iza?
+
+    - quién atiende prótesis total?
+
+    - con quién me atiendo para limpiezas?
+
+    - quién atiende implantología?
+
+    - qué hace Mishel?
+
+    - quién atiende odontopediatria?
+
+    - quien es el ortodonsia?
+
+    - hay rehabilitación en la clínica?
+
+    - tienen ortodonsia?
+
+    - con quién me atiendo para evaluación?
+
+    - qué hace la doctora Verónica?
+
+    - con quién me atienndo para brackets linguales
+
+    - con quin me atindo pa brackets linguales
+
+    - hay ortodoncia en la clínica?
+
+    - quién atiende bichectomías?
+
+    - quién atiende endodonsia?
+
+    - cunátos especialistsa hay'
+- intent: consultar_horarios_clinica
+  examples: '- abren en feriados?
+
+    - orario de atencion
+
+    - qué días atienden?
+
+    - atienden al mediodía?
+
+    - a qué hora cierran?
+
+    - en q orario puedo ir
+
+    - atienden los fines de semana?
+
+    - a qué hora atienden?
+
+    - atienden de lunes a viernes?
+
+    - hasta qué hora atienden hoy?
+
+    - en qué horario puedo ir?
+
+    - cuál es el horario de atención?
+
+    - a qué hora atienden
+
+    - oraio de attencion
+
+    - hassta q hora atiendne hoy
+
+    - q dísa atienden?
+
+    - atiendn mañna?
+
+    - hasta qué hora atienden los sábados?
+
+    - hasta qué hora abren?'
+- intent: consultar_precios
+  examples: '- buenas tardes, a como sale extracciones de odontopediatria porfis
+
+    - estimados, cuánto cuesta lipopapada cuando pueda
+
+    - disculpita, a cómo sale diagnóstico general cuando pueda
+
+    - holaa, cuanto toca pagar por protesis fijas gracias
+
+    - una preguntita, cuánto cuesta lateral de cráneo quedo pendiente
+
+    - disculpita, a cómo sale ortopedia quedo pendiente
+
+    - oiga, me da el valor de muelas del juicio x favor
+
+    - una preguntita, qué costo manejan para cirugías orales de alta complejidad gracias
+
+    - holaa, en cuánto sale brackets para niños me avisa
+
+    - buenas tardes, en cuanto sale pernos cuando pueda
+
+    - disculpe, qué costo manejan para carpal me avisa
+
+    - qué tal, en cuánto sale periapical de una
+
+    - disculpe, me da el valor de panorámica si es posible
+
+    - disculpe, qué precio tiene bichectomías de una
+
+    - disculpita, cuánto cuesta ortopedia si me ayuda
+
+    - vea, en cuánto sale lateral de cráneo gracias
+
+    - vea, a cómo sale panorámica x favor
+
+    - buenas noches, que costo manejan para apicectomias
+
+    - qué precio tiene valoración
+
+    - cuánto sale endodoncia
+
+    - qué precio tiene cirugía de muela del juicio
+
+    - cuánto es blanqueamiento
+
+    - costo de placa de descarga
+
+    - la valoración tiene costo?
+
+    - cuánto sale valoración
+
+    - cuánto me costaría arreglar mis dientes?
+
+    - qué precios manejan?
+
+    - valor de prótesis
+
+    - cuánto es la consulta de emergencia?
+
+    - me pueden dar un presupuesto?
+
+    - me dice el costo de profilaxis
+
+    - cuánto sale lipopapada
+
+    - cuanto cueta una prótesis removible
+
+    - cuánto cuesta una prótesis removible
+
+    - valor de diseño sonrisa
+
+    - qué precio tiene muela del juisio
+
+    - cuánto es prótesis fijas
+
+    - tienen planes de pago?
+
+    - me diice el costo de cirugia compleja
+
+    - cuánto cuesta una conducto de un diente de leche
+
+    - cuánto cuesta radiografia carpal
+
+    - precio de sellantes dentales
+
+    - valor de calzas
+
+    - cuánto cobran por apicectomia
+
+    - valor de coronas
+
+    - valor de regeneraciones óseas
+
+    - me dice el costo de muela de juicio'
+- intent: consultar_tratamientos
+  examples: '- envíame la lista de procedimientos
+
+    - quiero ver todos los servicios
+
+    - cuáles son sus servicios?
+
+    - q ofreece viitadent
+
+    - qué procedimientos manejan?
+
+    - qué ofrece vitadent?
+
+    - qué especialidades y tratamientos hay?
+
+    - dame la lista compleat de tratamientos
+
+    - qué hacen en la clínica?
+
+    - qué áreas tienen?
+
+    - que tratamientos hacen
+
+    - méustrame todos los tratamientos
+
+    - q ofrece vtadent
+
+    - tienen una lista de precios y tratamientos'
+- intent: corregir_datos
+  examples: '- holaa, no era correcto el procedimiento q mandé plis
+
+    - disculpe, corrija el dato del paciente que escribí por favor
+
+    - holaa, rectifique el dato del paciente de mi borrador porfa
+
+    - una preguntita, le pasé mal la hora quedo pendiente
+
+    - estimados, hay un error en el dato del paciente que anotó por favorcito
+
+    - hola buenas, corrija el dato del paciente que escribí cuando pueda
+
+    - hola, rectifique la hora de mi borrador xfa
+
+    - corrija el procedimiento que escribí si no es molestia
+
+    - holaa, perdón puse mal la hora plis
+
+    - qué tal, rectifique el área de mi borrador
+
+    - holaa, le pase mal el nombre si no es molestia
+
+    - buen día, perdón puse mal la hora si no es molestia
+
+    - buen día, perdón puse mal el dato del paciente plis
+
+    - oiga, corrija el número de contacto q escribí
+
+    - buenas tardes, no era correcto el día que mandé por favorcito
+
+    - ñañito, corrija el dato del paciente que escribí de favor
+
+    - está errado el dato del paciente de mi solicitud plis
+
+    - disculpe, perdón puse mal el nombre cuando pueda
+
+    - eso no es correcto, déjame corregir
+
+    - yo nunca dije eso
+
+    - te equivocaste
+
+    - no me refería a eso
+
+    - eso está mal
+
+    - corrijo: pasado mañana por la mañana
+
+    - no, no es así
+
+    - no, era con la ortodoncista
+
+    - eso esá mal
+
+    - yo no dije eso
+
+    - no, la hora es a primera hora
+
+    - eso no fue lo que escribí
+
+    - corrijo: el lunes a las 14:00
+
+    - no, la hora es temprano
+
+    - me equivoqué, era blanqueo dental
+
+    - eso no es correcto, déame corergir
+
+    - no era eso, me refería a dentadura postiza
+
+    - no enendiste
+
+    - no era pa ese procedimienot'
+- intent: describir_sintomas
+  examples: '- estimados, resulta que me incomoda la mordida esta mañana si es posible
+
+    - vea, siento punzadas en una muela desde hace una semana gracias
+
+    - buen día, lo que pasa es que tengo una encía hinchada desde hace rato por favorcito
+
+    - disculpe, vea siento punzadas en una muela desde hoy si es posible
+
+    - vea, una consulta siento punzadas en una muela desde hace rato de favor
+
+    - disculpe, ando preocupado porque me duele al masticar desde hace unos días
+
+    - buenas noches, ando preocupado porque me duele con lo dulce esta manana de una
+
+    - buenas noches, lo que pasa es que me duele una muela desde ayer le agradezco
+
+    - buen día, vea tengo una encía hinchada desde ayer cuando pueda
+
+    - vea me duele una muela desde hace unos días le agradezco
+
+    - una preguntita, vea me incomoda la mordida desde ayer de una
+
+    - buenas noches, una consulta me duele al masticar desde el fin de semana me avisa
+
+    - disculpe, me molesta un diente cada vez que como si es posible
+
+    - oiga me duele al masticar de vez en cuando sera
+
+    - una preguntita, siento punzadas en una muela cada vez que como cuando pueda
+
+    - una preguntita, resulta q tengo una muela floja desde hace rato plis
+
+    - buenas noches, una consulta me duele con lo dulce cada vez que como si no es
+    molestia
+
+    - disculpe, ando preocupado porque me molesta la mandíbula desde anoche si me
+    ayuda
+
+    - se me rompió un diente y siento dolor
+
+    - siento sensibilidad en los dientes desde ayer
+
+    - doctor, me duele la muela hace unas horas
+
+    - una consulta, tengo sensibilidad en el colmillo con lo frío
+
+    - me suena la mandíbula al abrir la boca
+
+    - buenas tardes, el diente de adelante me está matando hace dos meses
+
+    - tengo sensibilidad en el paladar con lo frío
+
+    - se me movió un diente solito
+
+    - buenas, no puedo dormir por el dolor de la muela del juicio
+
+    - buenas tardes, tengo un dolor bastante en el labio hace una semana
+
+    - disculpe, me molesta el diente de adelante al masticar hace unas horas
+
+    - hola, me molesta la lengua al masticar hace dos meses
+
+    - me duele el paladar desde ayer
+
+    - quiero que me alineen los dientes
+
+    - se me quebró un deinte de mi puente
+
+    - doctor, tengo un dolor fuerte en la muela
+
+    - se me salió un diente por un golpe
+
+    - me duele cuando como dulces
+
+    - no aguanto el dolor de la muela, es constante
+
+    - tengo el frenillo muy marcado y me separa los dientes
+
+    - se me quebró una muela y quedó filuda
+
+    - se me ve una mancha negra en el diente'
+- intent: despedida
+  examples: '- chaaito
+
+    - eso es todo por ahorita
+
+    - que estén bien
+
+    - eso es todo por ahora
+
+    - buenas noches, hasta luego
+
+    - nos vems
+
+    - que tengan buen día
+
+    - naa más, gracais, caho
+
+    - nada más, gracias, chao
+
+    - hasta mañna
+
+    - listo, eso era todo
+
+    - buenas noches, hasat luego
+
+    - ya no neceito nadda más
+
+    - que tegnan bune día
+
+    - chaito
+
+    - buenaz noche, hasta luego'
+- intent: emergencia
+  examples: '- tengo una inflamación que me baja al cuello
+
+    - tengo pus y fiebre
+
+    - no puedo tragar por la inflamación de la muela
+
+    - tengo la cara hinchada
+
+    - tngo la cara hinchada y muxo dolr
+
+    - me sangra mucho despés de una extracción
+
+    - me cuesa resppirar y tegno la cara hinchada
+
+    - me cuesta respirar y tengo la cara hinchada'
+- intent: explicar_tratamiento
+  examples: '- disculpita, me explica de qué trata periapical será
+
+    - una preguntita, cómo funciona brackets para niños le agradezco
+
+    - holaa, quisiera información sobre prótesis fijas de favor
+
+    - buenas tardes, cómo funciona lateral de cráneo xf
+
+    - hola, quisiera información sobre injertos gracias
+
+    - cómo funciona frenectomías cuando pueda
+
+    - hola, cómo funciona brackets linguales plis
+
+    - hola buenas, qué es extracciones de odontopediatría cuando pueda
+
+    - oiga, qué hacen en calzas plis
+
+    - hola buenas, me cuenta sobre panorámica
+
+    - una preguntita, qué hacen en aparatos ortopédicos de una
+
+    - disculpita, me explica de q trata panorámica xfacito
+
+    - hola buenas, me cuenta sobre aparatos ortopédicos porfa
+
+    - estimados, para qué sirve regeneraciones óseas porfis
+
+    - buenas noches, me cuenta sobre limpiezas de una
+
+    - hola buenas, cómo funciona carpal x favor
+
+    - ñañito, cómo funciona prótesis total gracias
+
+    - estimados, me cuenta sobre brackets de autoligado si me ayuda
+
+    - carillas duele?
+
+    - qué incluye placa de descarga
+
+    - placa de descarga duele?
+
+    - qué servicios ofrecen?
+
+    - en qué consiste valoración
+
+    - hacen cirugías?
+
+    - tienen radiografía?
+
+    - tienen ortodoncia
+
+    - teinen puente dental?
+
+    - hacn valoración?
+
+    - haccen tratamietos estétcos?
+
+    - atienden emergencias?
+
+    - qué tiempo se necesita para ortogmatica
+
+    - aparato ortopédico, de qué trata?
+
+    - brackets de mi hijo, de qué trata?
+
+    - cuánto dura extraccion
+
+    - realzian protesis fijas
+
+    - es doloroso 4 por 2?
+
+    - qué es un ortopedia
+
+    - hacen lipopapada?
+
+    - cuánto me demoro en blanqueamiento de dientes
+
+    - cómo es el proceso de cefalometría
+
+    - me puede explicar qué es cordales
+
+    - cuánto dura la cita de muela del juisio
+
+    - me explican sobre protesis fija
+
+    - qué es eso de radiografía de un diente
+
+    - qué es eso de selladores
+
+    - qué incluye muela del juisio
+
+    - cuátnos minutoos dura prótesis total
+
+    - tecnica 4x2, de qué trata?
+
+    - para qué sirve implante dental
+
+    - realizan panoramica?
+
+    - quiero información sobre brackets infantiles
+
+    - placa panorámica duele?
+
+    - cuándo se recomienda implante de un diente
+
+    - qué es regeneraciones óseas'
+- intent: mensaje_fuera_de_alcance
+  examples: '- tengo gripe, qué me tomo?
+
+    - traduce esto al inglés
+
+    - cómo arreglo mi computadora?
+
+    - juguemos adivinanzas
+
+    - me recomiendas una película?
+
+    - cuál es la mejor universidad?
+
+    - tienes novia?
+
+    - cuál es la capital de Francia?
+
+    - ayúdame a escribir un coreo pa mi jefe
+
+    - cómo se hace un pastel de chocolate?
+
+    - dame una receta de ceviche
+
+    - cuál es el mejor celular?
+
+    - ccd /opt/vtiadent
+
+    - qué me puedo tomar para el dolor de muela?
+
+    - cuánto ibuprofeno puedo tomar?
+
+    - me das algo para el dolor?
+
+    - donde pudo comrpar ropa en latacunga
+
+    - siento dolor en el brazo
+
+    - me duele el codo
+
+    - me lastimé el estómago
+
+    - me duele todo el cuerpo
+
+    - siento dolor en la mano'
+- intent: negar
+  examples: '- no gracias
+
+    - no me sive
+
+    - no, gacias
+
+    - no, ese día no
+
+    - tampoco
+
+    - no grax
+
+    - no es eso
+
+    - no, otra hora
+
+    - no gracias, ya no
+
+    - no, esa no
+
+    - nada de eso
+
+    - no por ahorita
+
+    - tmpoco
+
+    - no grax, ya no
+
+    - no, nada de eso
+
+    - naada de eso
+
+    - no me srive
+
+    - no, mejor otro
+
+    - no tngo
+
+    - no, mejor oto
+
+    - paa ndaa'
+- intent: preguntar_si_es_bot
+  examples: '- eres una persona?
+
+    - hay alguien ahí?
+
+    - eres un bot?
+
+    - me atiende un asistente virtual?
+
+    - pásame con una persona
+
+    - eres un robot o una persona?
+
+    - puedo hablar con un humano?
+
+    - me attiende un asistente virtual
+
+    - tú eres real?
+
+    - comunícame con un agente
+
+    - quiero que me atienda una recepcionista
+
+    - estoy hablando con una inteligencia artificial?
+
+    - me atiende alguien real?
+
+    - kiero habalr con alguien de la clinica'
+- intent: reclamo
+  examples: '- me hiceiron esperar mucho
+
+    - no me avisaron que cancelaron mi cita
+
+    - quiero poner un reclamo
+
+    - estoy muy molesta con el servicio
+
+    - llevo media hora hablando y no me ayudas
+
+    - estoy muy molesat con el serviicio
+
+    - llevo días esperando respuesta
+
+    - qué mal servicio
+
+    - me pusieron mal la resina y se cayó
+
+    - estoy molesto, nadie me responde
+
+    - nadie me contesta el teléfono
+
+    - me hicieron esperar mucho
+
+    - me prometieron una cosa y hicieron otra
+
+    - quiero que me devuelvan mi dinero
+
+    - la atencion fue péssima
+
+    - me duele más que antes del tratamiento
+
+    - estoy muy molsta con el serbicio'
+- intent: reprogramar_cita
+  examples: '- una preguntita, me cambia la reserva de regeneraciones óseas a este
+    fin de semana si es posible
+
+    - oiga, quiero cambiar mi cita de carpal para hoy le agradezco
+
+    - puede mover mi cita de protesis fijas a el lunes cuando pueda
+
+    - holaa, pásenme el turno de brackets para niños a hoy si no es molestia
+
+    - buenas tardes, necesito otro día para mi sita de limpieza dental: este fin de
+    semana será
+
+    - disculpe, puede mover mi cita de prótesis fijas a en unos días xf
+
+    - buenas noches, mi turno de periapical mejor para en unos dias por favor
+
+    - buenas noches, puede mover mi cita de injertos a este fin de semana x favor
+
+    - holaa, kiero cambiar mi sita de muelas del juicio para el martes si me ayuda
+
+    - hola buenas, mi turno de ortopedia mejor para la proxima semana cuando pueda
+
+    - qué tal, pásenme el turno de lateral de cráneo a el sábado xf
+
+    - buenas tardes, me cambia la reserva de frenectomías a pasado mañana xf
+
+    - estimados, reagende mi cita de alivio del dolor para el próximo lunes por favorcito
+
+    - una preguntita, mi turno de blanqueamiento dental mejor para este fin de semana
+    si no es molestia
+
+    - buenas tardes, ya tengo sita de muelas del juicio pero prefiero este fin de
+    semana gracias
+
+    - oiga, mi turno de apicectomías mejor para el sábado le agradezco
+
+    - buenas tardes, puede mover mi cita de apicectomías a el sábado xf
+
+    - oiga, puede mover mi cita de prótesis fijas a hoy por favorcito
+
+    - me pueden cambiar la cita a el 15 de diciembre?
+
+    - nesesito cambiar mi citta para el lunes
+
+    - no voy a poder ir mañana, la muevo?
+
+    - cambien mi cita por favor
+
+    - necesito cambiar mi cita para pasado mañana
+
+    - no puedo ir a la hora que me dieron, la cambian?
+
+    - reagendar mi cita
+
+    - puedo pasar mi cita para esta semana a las 9:30?
+
+    - no voy a poder ir el miércoles, la muevo?
+
+    - puedo pasar mi cita para el 5 de enero después de las 4?
+
+    - necesito cambiar mi cita para el lunes
+
+    - tengo cita pero necesito cambiarla
+
+    - kiero reprrogramar mi ciat
+
+    - quiero reprogramar mi cita para a las 3 de la tarde
+
+    - quiero reprogramar mi cita para a las 17:30
+
+    - necesito cambiar mi cita para el viernes
+
+    - quiero reprogramar mi cita para a las 10
+
+    - mi cita es mañana y no voy a poder, me la cambian?
+
+    - no voy a poder ir el sábado en la mañana, la muevo?
+
+    - puedo atrasar mi cita un día?
+
+    - pudo atrasar mi sita un día
+
+    - necesito cambiar mi cita para el sábado
+
+    - puedo pasar mi cita para esta tarde a las 11?
+
+    - pueedo pasra mi cta pa el viernes a las 11?
+
+    - puedo pasar mi cita para el viernes a las 11?
+
+    - quiero reprogramar mi cita para por la mañana'
+- intent: reservar_cita
+  examples: '- buenas tardes, deme reservando para invisalign el lunes xfa
+
+    - hola buenas, quiero agendar extracciones de odontología general pasado mañana
+    me avisa
+
+    - oiga, necesito una cita de muelas del juicio hoy xfa
+
+    - porfa reserve sellantes la próxima semana por favorcito
+
+    - qué tal, quiero agendar brackets linguales mañana xfa
+
+    - ñañito, quisiera sacar turno para muelas del juicio el miércoles de favor
+
+    - estimados, me ayuda con una cita para extracciones de odontología general el
+    martes porfa
+
+    - una preguntita, quiero coger cita para prótesis total el martes por favorcito
+
+    - oiga, me puede anotar para prótesis total a fin de mes si me ayuda
+
+    - hola buenas, quiero agendar calzas mañana por favorcito
+
+    - holaa, porfa reserve brackets convencionales mañana xf
+
+    - qué tal, quiero coger cita para diseño de sonrisa a fin de mes xf
+
+    - disculpita, deme reservando para periapical el proximo lunes
+
+    - holaa, quisiera sacar turno para brackets para niños el jueves si es posible
+
+    - oiga, deme reservando para frenectomías a fin de mes gracias
+
+    - una preguntita, quiero agendar brackets linguales a fin de mes porfis
+
+    - buenas noches, me ayuda con una cita para regeneraciones óseas el miércoles
+    le agradezco
+
+    - buenas tardes, necesito una cita de lipopapada el miercoles quedo pendiente
+
+    - oiga, necesito turno con el dentista
+
+    - me puede agendar con el doctor
+
+    - cómo agendo una cita?
+
+    - quisiera sacar un turno para una consulta de resina para hoy a las 3 de la tarde
+
+    - necesito una cita urgente
+
+    - hola buenas, quiero agendar una cita para una consulta de carillas para el lunes
+
+    - quiero agendar
+
+    - resérveme un turno
+
+    - quiero agendar la cita que me recomendó
+
+    - una consulta, puedo reservar una cita para hoy
+
+    - hola, busco una cita odontológica para el miércoles temprano
+
+    - sí, búsqueme un horario
+
+    - una consulta, quiero una cita para poner un implante para esta tarde
+
+    - disculpe, podrían darme una cita para ortopedia funcional
+
+    - necesito reducir la papada
+
+    - buenaz, podrían daarme una sita pa el 5 de enero a las 9:30
+
+    - quiero ponerme brackets
+
+    - disculpe, quisiera sacar un turno para diseño de la sonrisa a primera hora con
+    endodonsia
+
+    - hola, quisiera sacar un turno por extracciones para este viernes
+
+    - me gustaría que me revisen
+
+    - una consulta, podrían darme una cita para este viernes
+
+    - una consulta, puedo reservar una cita temprano
+
+    - buenas tardes, me gustaría agendar una consulta para el martes
+
+    - quiero que me traten el nervio
+
+    - buenas, puedo reservar una cita para operarme la muela del juicio para el lunes
+    que viene a las 11 con la doctora Daysi
+
+    - necesito turno con el dentista a primera hora con ortodonsia'
+- intent: saludo
+  examples: '- hola doctor
+
+    - hola, ¿quién me atiende?
+
+    - buen día, una pregunta
+
+    - hola cómo están
+
+    - hola, necesito ayuda
+
+    - hol, ¿quién me atiende?
+
+    - hola hola
+
+    - epa
+
+    - buennos díías
+
+    - hola, me pueden ayudar?
+
+    - buenaz
+
+    - hola, buen día
+
+    - salludos
+
+    - ola, me pueden ayuar?
+
+    - buenos díías
+
+    - solo estaba saludando
+
+    - hola ña
+
+    - hola q tal
+
+    - hoola, beun día
+
+    - hola, buenaz, soo saludo
+
+    - hola ñ
+
+    - hola como va todo
+
+    - solo saludaba
+
+    - ola ke ase'
+- intent: solicitar_asesor_humano
+  examples: '- hola buenas, prefiero que me atienda una persona por aparatos ortopedicos
+    si me ayuda
+
+    - ñañito, me ayuda una recepcionista con panorámica x favor
+
+    - holaa, prefiero que me atienda una persona por periapical por favor
+
+    - ñañito, me comunica con una persona por lipopapada xf
+
+    - estimados, prefiero que me atienda una persona por bichectomías porfa
+
+    - hola, me ayuda una recepcionista con diseno de sonrisa porfis
+
+    - holaa, me ayuda una recepcionista con blanqueamiento dental gracias
+
+    - hola buenas, puedo hablar con alguien de la clínica sobre periapical
+
+    - disculpita, quiero atención humana para bichectomías le agradezco
+
+    - qué tal, quiero atención humana pa sellantes de una
+
+    - vea, quiero atención humana para regeneraciones óseas le agradezco
+
+    - buenas tardes, prefiero que me atienda una persona por brackets linguales si
+    me ayuda
+
+    - buenas, me ayuda una recepcionista con prótesis fijas
+
+    - vea, me ayuda una recepcionista con aparatos ortopedicos xfa
+
+    - ñañito, me comunica con una persona por diagnostico y plan de tratamiento de
+    cirugía ortognática si es posible
+
+    - disculpita, necesito un humano para lo de brackets convencionales le agradezco
+
+    - buenas tardes, me ayuda una recepcionista con invisalign gracias
+
+    - vea, prefiero que me atienda una persona por alivio del dolor gracias'

@@ -10,7 +10,7 @@ from django.test import Client, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from web.models import Cita, Conversacion, Especialista, MensajeConversacion, Paciente, Tratamiento
+from web.models import Cita, Conversacion, Especialista, MensajeConversacion, Paciente, TarifaProcedimiento, Tratamiento
 from web.servicios_whatsapp import procesar_evento_whatsapp
 
 
@@ -31,7 +31,9 @@ def test_internal_booking_rejects_missing_token():
 @override_settings(VITADENT_RASA_TOKEN="test-internal-token")
 def test_rasa_catalog_and_availability_endpoints_require_internal_token():
     specialist = Especialista.objects.create(nombre_completo="Dra. Prueba", especialidad="Odontología")
-    treatment = Tratamiento.objects.create(nombre="Tratamiento de prueba", area="Odontología", duracion_minutos=30)
+    treatment = Tratamiento.objects.create(nombre="Tratamiento de prueba", area="Odontología",
+                                           descripcion="Descripción verificada de prueba.", duracion_minutos=30)
+    TarifaProcedimiento.objects.create(nombre="Tratamiento de prueba", precio="25.00")
     dia = timezone.localdate() + timedelta(days=7)
     if dia.weekday() == 6:
         dia += timedelta(days=1)
@@ -39,6 +41,8 @@ def test_rasa_catalog_and_availability_endpoints_require_internal_token():
 
     catalogo_sin_token = client.get(reverse("api_interna_catalogo_rasa", args=["tratamientos"]))
     catalogo = client.get(reverse("api_interna_catalogo_rasa", args=["tratamientos"]), HTTP_AUTHORIZATION="Bearer test-internal-token")
+    tarifas_sin_token = client.get(reverse("api_interna_catalogo_rasa", args=["tarifas"]))
+    tarifas = client.get(reverse("api_interna_catalogo_rasa", args=["tarifas"]), HTTP_AUTHORIZATION="Bearer test-internal-token")
     disponibilidad_sin_token = client.get(reverse("api_interna_disponibilidad_rasa"), {"fecha": dia.isoformat(), "especialista": specialist.pk, "tratamiento": treatment.pk})
     disponibilidad = client.get(
         reverse("api_interna_disponibilidad_rasa"),
@@ -50,6 +54,9 @@ def test_rasa_catalog_and_availability_endpoints_require_internal_token():
     assert catalogo.status_code == 200
     assert any(item["nombre"] == treatment.nombre for item in catalogo.json()["results"])
     assert next(item for item in catalogo.json()["results"] if item["id"] == treatment.pk)["duracion_minutos"] == 30
+    assert next(item for item in catalogo.json()["results"] if item["id"] == treatment.pk)["descripcion"] == treatment.descripcion
+    assert tarifas_sin_token.status_code == 401
+    assert {"nombre": "Tratamiento de prueba", "precio": "25.00"} in tarifas.json()["results"]
     assert disponibilidad_sin_token.status_code == 401
     assert disponibilidad.status_code == 200
     assert disponibilidad.json()["bloques"]

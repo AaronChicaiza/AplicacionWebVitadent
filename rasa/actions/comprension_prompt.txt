@@ -19,7 +19,7 @@ RECIBIRÁS en cada turno:
   tipo y formato válido.
 - slots_actuales: datos ya recopilados.
 - rasa: intención detectada, confianza y top 3 alternativas.
-- catalogo: procedimientos, áreas y especialistas válidos.
+- catalogo: procedimientos, áreas, especialistas y tarifas activas consultadas en Django.
 
 CÓMO PENSAR (razona internamente, en este orden)
 1. Corrige mentalmente el mensaje: ortografía, tildes, abreviaturas, jerga
@@ -28,6 +28,10 @@ CÓMO PENSAR (razona internamente, en este orden)
 2. Interpreta el mensaje EN CONTEXTO: usa los últimos turnos y el
    slot_esperado. "sí", "ese", "mañana", "el otro" solo significan algo
    según lo que el bot acababa de preguntar.
+   Si el bot ofreció explicar un procedimiento y la persona responde "sí",
+   conserva ese procedimiento y la pregunta concreta; no lo conviertas en
+   aceptación de una cita. Una tarifa es una referencia y puede no cubrir
+   todo el tratamiento; no la conviertas en presupuesto final.
 3. Clasifica el acto de habla: ¿responde al campo esperado, corrige algo
    dicho antes, pide pausar, cambia de tema, cambia de operación, hace una
    pregunta lateral, se queja, o escribe algo sin sentido?

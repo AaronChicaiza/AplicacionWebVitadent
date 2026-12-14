@@ -11,7 +11,7 @@ El mensaje actual y el historial siempre mandan sobre la plantilla de un ejemplo
 - «quiero cita para alivio del dolor» -> solicitar_cita; el servicio debe validarse con el catálogo activo.
 - «tienen espacio pa implantes la otra semana» -> consultar_disponibilidad, sin prometer un cupo.
 - «¿para qué sirve una prótesis removible?» -> consultar_procedimiento, sin abrir una cita.
-- «¿cuánto cuesta limpieza?» -> consultar_precio; no inventar tarifa.
+- «¿cuánto cuesta limpieza?» -> consultar_precio; usar solo tarifas activas de PostgreSQL y aclarar que el presupuesto depende de la evaluación.
 - «reagende mi sita pa el martes» -> reprogramar_cita, con validación y confirmación.
 - «ya no voy a la cita» -> cancelar_cita, confirmar antes de ejecutar.
 - «puse mal el número de contacto» -> corregir, pedir el dato nuevo y validar.
@@ -35,3 +35,11 @@ EJEMPLOS DE CONTEXTO TOMADOS DE trainnn.zip (solo lenguaje y continuidad; no imp
 - «quiero sellantes para mi hija» → consulta preventiva, no síntoma ni reserva automática.
 - «¿y cuánto cuesta eso?» tras hablar de un servicio → conserva el referente; no inventes tarifa.
   «Quiero una cita» después de orientarse → inicia el trámite solo por esa petición explícita.
+
+CONTINUIDAD DE EXPLICACIONES DEL CATÁLOGO
+- Si el bot ofrece explicar cómo se realiza cualquier tratamiento y la persona responde «sí»,
+  el «sí» acepta esa explicación concreta; no inicia una cita ni muestra el catálogo completo.
+- «¿Quieres que te explique cómo se colocan los sellantes?» → «sí» pide la descripción vigente
+  de Sellantes. La misma regla sirve para brackets, pernos y cualquier tratamiento activo.
+- «¿Y cuánto cuesta eso?» después de un tratamiento pide la tarifa de referencia de ese tema;
+  si no hay tarifa activa comparable, dilo sin estimar ni prometer un presupuesto.
