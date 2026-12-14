@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import requests
-from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, tratamiento_elegido_en_cita, pregunta_sobre_indicacion, cerrar_respuesta_informativa, pregunta_por_turno_libre, mejorar_inicio_reserva
+from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, tratamiento_elegido_en_cita, pregunta_sobre_indicacion, cerrar_respuesta_informativa, pregunta_por_turno_libre, mejorar_inicio_reserva, humanizar_prompt_reserva
 from orientacion import responder as responder_orientacion, servicio_afin
 from actions.comprension import interpretar, valor_valido
 
@@ -67,6 +67,15 @@ class ComprensionTests(unittest.TestCase):
             mejorar_inicio_reserva("Perfecto. ¿Cuál es tu nombre?", "sí", historial),
             "Perfecto. ¿Cuál es tu nombre?",
         )
+
+    def test_los_siguientes_pasos_de_reserva_conservan_el_tono(self):
+        self.assertIn("Gracias", humanizar_prompt_reserva("¿Cuál es tu número de identificación?"))
+        self.assertIn("Muy bien", humanizar_prompt_reserva(
+            "¿Qué tratamiento deseas consultar o agendar? Usa el nombre del catálogo de VitaDent."
+        ))
+        self.assertIn("Ya casi terminamos", humanizar_prompt_reserva(
+            "Indica fecha y hora preferidas como DD/MM/AAAA HH:MM. Recepción verificará disponibilidad."
+        ))
 
     def test_pregunta_sobre_limpieza_conserva_tratamiento_pendiente(self):
         estado = {"active_loop": {"name": "reserva_form"}, "slots": {"requested_slot": "tratamiento"}}

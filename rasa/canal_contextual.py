@@ -187,6 +187,28 @@ def mejorar_inicio_reserva(respuesta, texto, historial):
     return "Perfecto, para agendar tu cita necesito unos datos. Empecemos por tu nombre y apellido: " + respuesta
 
 
+def humanizar_prompt_reserva(respuesta):
+    """Actualiza preguntas antiguas del modelo sin cambiar la validación del formulario."""
+    if not respuesta or any(
+        saludo in normalizar(respuesta)
+        for saludo in ("perfecto", "gracias", "muy bien", "ya casi terminamos")
+    ):
+        return respuesta
+    reemplazos = {
+        "¿Cuál es tu nombre y apellido?":
+            "Perfecto. Para agendar tu cita necesito unos datos. Empecemos por tu nombre y apellido: ¿cuál es?",
+        "¿Cuál es tu número de identificación?":
+            "Gracias. Ahora necesito tu número de identificación para registrar la solicitud: ¿cuál es?",
+        "¿Qué tratamiento deseas consultar o agendar? Usa el nombre del catálogo de VitaDent.":
+            "Muy bien. ¿Cuál es el tratamiento o motivo de consulta que deseas agendar? Puedes decirme el nombre del catálogo de VitaDent.",
+        "¿Tienes preferencia de especialista? Escribe el nombre o «cualquiera».":
+            "Gracias. ¿Tienes preferencia por algún especialista? Puedes decirme su nombre o responder «cualquiera».",
+        "Indica fecha y hora preferidas como DD/MM/AAAA HH:MM. Recepción verificará disponibilidad.":
+            "Ya casi terminamos. ¿Qué fecha y hora prefieres? Escríbela como DD/MM/AAAA HH:MM y comprobaré la disponibilidad.",
+    }
+    return reemplazos.get(respuesta, respuesta)
+
+
 def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     """Preguntas explícitas sobre la clínica tienen respuesta verificada."""
     t = normalizar(texto).strip(" ¿?¡!.,")
@@ -738,6 +760,8 @@ class ContextualRestInput(RestInput):
                     intencion_respuesta = (message.text.split("{", 1)[0].lstrip("/")
                                            if isinstance(message.text, str) and message.text.startswith("/") else None)
                     mensajes = getattr(message.output_channel, "messages", [])
+                    if len(mensajes) == 1:
+                        mensajes[0]["text"] = humanizar_prompt_reserva(mensajes[0].get("text", ""))
                     if (len(mensajes) == 1 and intencion_respuesta == "reservar_cita"):
                         mensajes[0]["text"] = mejorar_inicio_reserva(mensajes[0].get("text", ""), texto, historial)
                     if len(mensajes) == 1 and puede_redactar(
