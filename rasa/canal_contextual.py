@@ -156,7 +156,7 @@ TARIFAS_EQUIVALENTES = {
     "panoramica": "Radiografías", "periapical": "Radiografías",
     "lateral de craneo": "Radiografías", "carpal": "Radiografías",
 }
-TARIFAS_PARCIALES = {"Colocación brackets", "Radiografías", "Implante"}
+TARIFAS_PARCIALES = {"Colocación brackets", "Implante"}
 
 
 def respuesta_precio_tratamiento(item, catalogo):
@@ -345,6 +345,10 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
                 f"Por ejemplo, {detalle} ¿Sobre cuál te gustaría saber más?") if detalle else (
                 f"Me refería al área de {area_anterior}, que reúne varios servicios de VitaDent. "
                 "¿Sobre cuál quieres que te explique su propósito?")
+    if tema_anterior and re.fullmatch(
+            r"(?:y )?(?:para que sirve|cuando se indica|en que casos se indica|en que consiste)"
+            r"(?: eso| esto)?", t):
+        return explicar_desde_catalogo(tema_anterior, texto)
     if not campo:
         respuesta_oferta = respuesta_a_oferta_de_explicacion(texto, catalogo, historial)
         if respuesta_oferta:
@@ -355,6 +359,11 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
         return RESPUESTA_AYUDA_CITA
     if pregunta_como_agendar(texto):
         return RESPUESTA_COMO_AGENDAR
+    if re.search(r"\btarifa de referencia\b", normalizar(ultimo_bot)) and re.fullmatch(
+            r"(?:y |pero )?(?:los? |las? )?[a-z0-9\s-]{3,70}", t):
+        siguiente = procedimiento_mencionado(texto, catalogo)
+        if siguiente and (not tema_anterior or siguiente["nombre"] != tema_anterior["nombre"]):
+            return respuesta_precio_tratamiento(siguiente, catalogo)
     if re.search(r"\b(?:cuanto\s+(?:me\s+|toca\s+)?(?:cuesta|cuestan|vale|valen|sale|salen|cobran|pagar)|"
                  r"a como|precio|precios|tarifa|valor(?: estimado)?|que valor tiene|cuanto me saldria)\b", t):
         item = procedimiento_mencionado(texto, catalogo) or tema_anterior

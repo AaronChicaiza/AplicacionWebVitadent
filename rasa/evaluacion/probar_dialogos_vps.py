@@ -22,6 +22,10 @@ ESCENARIOS = {
         "qué es ortodoncia?", "y eso para qué sirve?", "puedo agendar?",
         "cómo agendo una cita?",
     ],
+    "aceptación de detalles": [
+        "qué son los sellantes?", "cómo se colocan?", "sí", "para qué sirve",
+        "cuánto cuestan?", "sí", "y los pernos?", "cómo se colocan?", "sí",
+    ],
 }
 
 

@@ -581,6 +581,12 @@ class ComprensionTests(unittest.TestCase):
                     self.assertIsNone(comando)
                     self.assertIn(item["nombre"], respuesta)
                     self.assertNotIn("agendar una cita", respuesta)
+            historial = [{"rol": "bot", "texto":
+                         f"Claro, seguimos con {item['nombre']}. "
+                         "¿Cuál de los dos detalles te interesa: para qué sirve o cuándo se indica?"}]
+            _, respuesta, _ = decidir("para qué sirve", {"slots": {}},
+                                      interpretacion("ininteligible"), catalogo, None, historial)
+            self.assertIn(item["proposito"], respuesta)
 
     def test_precios_vigentes_y_contexto_sin_inventar_total(self):
         catalogo = {"tratamientos": [
@@ -609,6 +615,13 @@ class ComprensionTests(unittest.TestCase):
             with self.subTest(pregunta=pregunta):
                 _, respuesta, _ = decidir(pregunta, {"slots": {}}, None, catalogo, None)
                 self.assertIn("$15.00", respuesta)
+        historial = [{"rol": "bot", "texto": (
+            "Para Sellantes, VitaDent tiene una tarifa de referencia de entre $15.00 y "
+            "$25.00 USD. ¿Quieres saber algo más sobre este tratamiento?")}]
+        _, respuesta, _ = decidir("¿y los brackets convencionales?", {"slots": {}},
+                                  interpretacion("explicar_tratamiento"), catalogo, None, historial)
+        self.assertIn("$50.00", respuesta)
+        self.assertIn("Brackets convencionales", respuesta)
 
     def test_si_sin_oferta_informativa_no_inventa_explicacion(self):
         catalogo = {"tratamientos": [{"nombre": "Pernos", "area": "Endodoncia"}]}
