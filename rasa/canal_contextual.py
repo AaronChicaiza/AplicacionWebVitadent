@@ -140,6 +140,16 @@ def pregunta_como_agendar(texto):
         r"(?:una |la )?cita(?: en vitadent)?", t))
 
 
+def pregunta_por_turno_libre(texto):
+    """Distingue un hueco en la agenda de uno en un diente."""
+    t = normalizar(texto)
+    return bool(
+        re.search(r"\b(?:huecos?|turnos?|espacios?|cupos?)\b", t)
+        and re.search(r"\b(?:tienen|hay|queda|quedan|libres?|disponibles?)\b", t)
+        and not re.search(r"\b(?:dientes?|muelas?|encias?|boca)\b", t)
+    )
+
+
 RESPUESTA_COMO_AGENDAR = (
     "Para agendar una cita en VitaDent te pediré nombre, identificación, motivo de la consulta, "
     "especialista si tienes preferencia y fecha y hora. Luego comprobaré la disponibilidad "
@@ -386,7 +396,7 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     if re.search(r"\b(que haces|que puedes hacer|en que ayudas)\b", t):
         return RESPUESTA_AYUDA_GENERAL
     datos = catalogo.get("informacion_clinica") or informacion_clinica()
-    if re.search(r"\b(horario|horarios|a que hora|cuando abren)\b", t):
+    if re.search(r"\b(horario|horarios|a que hora|cuando abren)\b", t) and not pregunta_por_turno_libre(texto):
         return datos["utter_horarios_clinica"]
     if re.search(r"\b(direccion|ubicacion|donde estan|como llegar|inf[oi]r\w* (?:de|sobre) (?:la )?(?:empresa|clinica|vitadent))\b", t):
         return datos["utter_clinica"]
@@ -483,6 +493,8 @@ def decidir(texto, estado, ia, catalogo, pendiente, historial=None, contexto_ori
         return pendiente, None, None
     if pendiente and texto.strip().lower() in {"no", "no confirmo"}:
         return None, "De acuerdo, no haré ese cambio. Conservamos el trámite anterior. ¿Cómo desea continuar?", None
+    if not activo and not pendiente and not slots.get("esperando_confirmacion") and pregunta_por_turno_libre(texto):
+        return cambio_operacion("consultar_disponibilidad"), None, None
     if not pendiente and not slots.get("esperando_confirmacion"):
         informacion = informacion_prioritaria(texto, catalogo, campo if activo else None, historial)
         if informacion:

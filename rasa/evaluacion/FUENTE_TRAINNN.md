@@ -7,6 +7,7 @@ El archivo entregado por el usuario (SHA-256 `5d0cc774df10d6b3fa0c5c92cd75a0a813
 `evaluar_trainnn.py` separa frases de evaluación de los ejemplos seleccionados e incluye controles que no expresan molestias. El conjunto `pruebas` del ZIP se reserva para medir el modelo terminado. Es una comprobación de reconocimiento lingüístico, no de calidad clínica ni de conversaciones reales.
 
 `data/controles_trainnn.yml` refuerza consultas de disponibilidad y de información general para evitar que palabras ambiguas, como «hueco» en la agenda, se interpreten como una molestia dental.
+`canal_contextual.py` distingue además la pregunta por un turno libre de la pregunta por el horario general; esta comprobación es necesaria porque el canal responde algunas consultas informativas antes de ejecutar la intención de Rasa.
 
 ## Evaluación local
 

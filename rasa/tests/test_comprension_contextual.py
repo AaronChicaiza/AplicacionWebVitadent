@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import requests
-from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, tratamiento_elegido_en_cita, pregunta_sobre_indicacion, cerrar_respuesta_informativa
+from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, tratamiento_elegido_en_cita, pregunta_sobre_indicacion, cerrar_respuesta_informativa, pregunta_por_turno_libre
 from orientacion import responder as responder_orientacion, servicio_afin
 from actions.comprension import interpretar, valor_valido
 
@@ -36,6 +36,20 @@ class ComprensionTests(unittest.TestCase):
         cierre = cerrar_respuesta_informativa(texto)
         self.assertIn("¿Qué más te gustaría saber", cierre)
         self.assertEqual(cerrar_respuesta_informativa(cierre), cierre)
+
+    def test_hueco_en_agenda_inicia_disponibilidad_sin_confundir_horario_general(self):
+        self.assertTrue(pregunta_por_turno_libre("a que hora tienen un hueco el viernes"))
+        self.assertFalse(pregunta_por_turno_libre("hay un hueco en mi diente"))
+        comando, respuesta, _ = decidir(
+            "a que hora tienen un hueco el viernes", {"slots": {}}, None,
+            {"informacion_clinica": {"utter_horarios_clinica": "Horario general"}}, None)
+        self.assertEqual(comando["intent"], "consultar_disponibilidad")
+        self.assertIsNone(respuesta)
+        comando, respuesta, _ = decidir(
+            "a que hora abren", {"slots": {}}, None,
+            {"informacion_clinica": {"utter_horarios_clinica": "Horario general"}}, None)
+        self.assertIsNone(comando)
+        self.assertEqual(respuesta, "Horario general")
 
     def test_acepta_respuesta_coloquial_a_oferta_de_cita(self):
         self.assertTrue(acepta_valoracion("sí porfa"))
