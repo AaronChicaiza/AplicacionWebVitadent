@@ -134,6 +134,10 @@ class ComprensionTests(unittest.TestCase):
                     self.assertIsNone(comando)
                     self.assertIn("catálogo de VitaDent", respuesta)
                     self.assertNotIn("Tratamientos disponibles", respuesta)
+        historial.append({"rol": "bot", "texto": "Es el catálogo de VitaDent: muestra los tratamientos disponibles."})
+        comando, respuesta, _ = decidir("¿Y qué es eso?", {"slots": {}}, None, catalogo, None, historial)
+        self.assertIsNone(comando)
+        self.assertIn("catálogo de VitaDent", respuesta)
 
     def test_nombre_solo_de_tratamiento_no_se_trata_como_dato_sin_formulario(self):
         catalogo = {"tratamientos": [{"nombre": "Extracciones", "area": "Odontología general",

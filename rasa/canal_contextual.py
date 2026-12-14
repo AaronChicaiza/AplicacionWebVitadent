@@ -213,7 +213,7 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     """Preguntas explícitas sobre la clínica tienen respuesta verificada."""
     t = normalizar(texto).strip(" ¿?¡!.,")
     ultimo_bot = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"), "")
-    catalogo_anterior = bool(re.search(r"\b(?:tratamientos disponibles|catalogo vitadent)\b",
+    catalogo_anterior = bool(re.search(r"\b(?:tratamientos disponibles|catalogo (?:de )?vitadent)\b",
                                       normalizar(ultimo_bot)))
     especialistas_anteriores = "especialistas de vitadent" in normalizar(ultimo_bot)
     lista_anterior = catalogo_anterior or especialistas_anteriores
