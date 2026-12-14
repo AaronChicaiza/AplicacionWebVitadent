@@ -296,6 +296,19 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
         if not item and re.search(r"\b(?:eso|esa|ese)\b", t):
             item = tema_anterior
         if item and normalizar(item["nombre"]) == "extracciones":
+            recientes = " ".join(normalizar(x.get("texto", "")) for x in (historial or [])[-6:]
+                                if x.get("rol") == "bot")
+            if "si preguntas por cuando programarla" in recientes:
+                return ("Para orientarte sobre tu situación necesito un dato más: ¿te duele un diente, "
+                        "está fracturado o te recomendaron extraerlo tras una revisión?")
+            if "mas concretamente, puede indicarse" in recientes:
+                return ("Si preguntas por cuándo programarla: primero el odontólogo examina la pieza y "
+                        "confirma si puede conservarse. El dolor por sí solo no determina que haya que "
+                        "extraerla. ¿Te han revisado ya ese diente?")
+            if "una extraccion se considera" in recientes:
+                return ("Más concretamente, puede indicarse si una caries o fractura dañó tanto el diente "
+                        "que no puede repararse, o si una infección no puede resolverse conservándolo. "
+                        "El odontólogo debe confirmar si hay alternativas. ¿Te preocupa alguna pieza en particular?")
             return ("Una extracción se considera cuando no es viable conservar el diente o existe otra "
                     "indicación clínica. Para saber si te conviene, el odontólogo debe valorar la pieza "
                     "y las alternativas. ¿Te preocupa algún diente en particular?")

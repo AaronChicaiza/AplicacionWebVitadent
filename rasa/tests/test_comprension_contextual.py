@@ -111,6 +111,20 @@ class ComprensionTests(unittest.TestCase):
                 self.assertIn("cuando no es viable conservar el diente", respuesta)
                 self.assertIn("odontólogo", respuesta)
 
+    def test_preguntas_repetidas_sobre_extraccion_amplian_sin_repetir(self):
+        catalogo = {"tratamientos": [{"nombre": "Extracciones", "area": "Odontología general"}]}
+        historial = [{"rol": "bot", "texto": "Extracciones: retiran una pieza."}]
+        respuestas = []
+        for pregunta in ("o sea cuando se debe hacer eso?", "cuando se realiza la extraccion?",
+                         "pero dime cuando conviene hacerse una extraccion?"):
+            _, respuesta, _ = decidir(pregunta, {"slots": {}},
+                                      interpretacion("consultar_procedimiento"), catalogo, None, historial)
+            self.assertNotIn(respuesta, respuestas)
+            respuestas.append(respuesta)
+            historial.extend([{"rol": "paciente", "texto": pregunta}, {"rol": "bot", "texto": respuesta}])
+        self.assertIn("caries o fractura", respuestas[1])
+        self.assertIn("dolor por sí solo", respuestas[2])
+
     def test_como_agendar_pide_autorizacion_y_no_abre_formulario(self):
         for ia in (None, interpretacion("solicitar_cita")):
             comando, respuesta, _ = decidir("¿Cómo agendo una cita?", {"slots": {}}, ia, {}, None)
