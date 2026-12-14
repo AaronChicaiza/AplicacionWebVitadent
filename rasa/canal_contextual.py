@@ -105,6 +105,40 @@ def respuesta_duracion(item):
             "La clínica puede verificarlo según su valoración. ¿Desea que consulte otro detalle?")
 
 
+def respuesta_a_oferta_de_explicacion(texto, catalogo, historial):
+    """Resuelve un sí usando la pregunta informativa anterior, no la intención aislada."""
+    t = normalizar(texto)
+    acepta = acepta_valoracion(texto)
+    correccion = bool(re.search(r"\b(?:explic\w*|coloc\w*)\b", t)
+                      and re.search(r"\b(?:por eso|te puse que si|te dije que si)\b", t))
+    if not acepta and not correccion:
+        return None
+    bots = [x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"]
+    for anterior in bots[:3 if correccion else 1]:
+        pregunta = normalizar(anterior)
+        if not re.search(r"\b(?:quieres|quiere|deseas|desea|gustaria)\b.{0,60}\b(?:explique|explicar|cuente)\b", pregunta):
+            continue
+        item = procedimiento_mencionado(anterior, catalogo)
+        if not item:
+            continue
+        if normalizar(item["nombre"]) == "pernos" and re.search(r"\bcoloc\w*\b", pregunta):
+            return ("Claro, te explico cómo se colocan los pernos dentales. Cuando un diente ya recibió "
+                    "endodoncia y queda poca estructura para sostener la reconstrucción, el odontólogo "
+                    "prepara un espacio dentro del conducto, ajusta y fija el perno, y reconstruye la "
+                    "parte visible del diente. Según el caso, puede completar la restauración con una "
+                    "corona. No todos los dientes necesitan perno: eso se decide al examinarlos. "
+                    "¿Quieres que te explique para qué sirve la corona o cuándo se considera un perno?")
+        detalle = item.get("proposito")
+        if detalle:
+            return (f"Claro. Sobre {item['nombre']}: {detalle} "
+                    "No tengo aquí más detalles verificados sobre cómo se realiza; el especialista "
+                    "puede explicarte los pasos para tu caso. ¿Qué parte te interesa conocer?")
+        return (f"Claro. {item['nombre']} figura en el catálogo de VitaDent. "
+                "No tengo aquí una descripción verificada de sus pasos; "
+                "¿quieres que te ayude a consultar al especialista?")
+    return None
+
+
 def ayuda_general(texto):
     t = normalizar(texto).strip(" ¿?¡!.,")
     return bool(re.fullmatch(
@@ -218,6 +252,10 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     especialistas_anteriores = "especialistas de vitadent" in normalizar(ultimo_bot)
     lista_anterior = catalogo_anterior or especialistas_anteriores
     tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot and not lista_anterior else None
+    if not campo:
+        respuesta_oferta = respuesta_a_oferta_de_explicacion(texto, catalogo, historial)
+        if respuesta_oferta:
+            return respuesta_oferta
     if ayuda_general(texto):
         return RESPUESTA_AYUDA_GENERAL
     if pregunta_sobre_ayuda_con_cita(texto):

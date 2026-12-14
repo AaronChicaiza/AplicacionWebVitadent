@@ -491,6 +491,32 @@ class ComprensionTests(unittest.TestCase):
         comando, _, _ = decidir("Sí, quiero", {"slots": {}}, interpretacion("afirmar"), {}, None, historial)
         self.assertEqual(comando, "/reservar_cita")
 
+    def test_si_retorna_a_explicacion_de_pernos_sin_abrir_cita(self):
+        catalogo = {"tratamientos": [{"nombre": "Pernos", "area": "Endodoncia",
+                                      "proposito": "Dan soporte a una reconstrucción."}]}
+        historial = [{"rol": "paciente", "texto": "si sobre los pernos"},
+                     {"rol": "bot", "texto": (
+                         "Pernos: pueden dar soporte a una reconstrucción cuando queda poca "
+                         "estructura dental. ¿Quieres que te explique cómo se colocan?")}]
+        for ia in (None, interpretacion("afirmar"), interpretacion("ininteligible")):
+            with self.subTest(ia=ia and ia["intencion"]):
+                comando, respuesta, _ = decidir("sí", {"slots": {}}, ia, catalogo, None, historial)
+                self.assertIsNone(comando)
+                self.assertIn("prepara un espacio dentro del conducto", respuesta)
+                self.assertNotIn("agendar una cita o consultar información", respuesta)
+        historial += [{"rol": "paciente", "texto": "sí"},
+                      {"rol": "bot", "texto": "¿Desea agendar una cita o consultar información de VitaDent?"}]
+        comando, respuesta, _ = decidir("quiero que me expliques como se colocan, por eso te puse que si",
+                                        {"slots": {}}, interpretacion("fuera_de_alcance"), catalogo, None, historial)
+        self.assertIsNone(comando)
+        self.assertIn("prepara un espacio dentro del conducto", respuesta)
+
+    def test_si_sin_oferta_informativa_no_inventa_explicacion(self):
+        catalogo = {"tratamientos": [{"nombre": "Pernos", "area": "Endodoncia"}]}
+        historial = [{"rol": "bot", "texto": "Pernos figuran en el catálogo de VitaDent."}]
+        _, respuesta, _ = decidir("sí", {"slots": {}}, interpretacion("afirmar"), catalogo, None, historial)
+        self.assertNotIn("prepara un espacio", respuesta)
+
     def test_pausas_correcciones_y_ruido_no_mutan_slots(self):
         original = copy.deepcopy(self.estado)
         for texto, intent in [("zy", "ininteligible"), ("pero espera un rto", "pausar"),

@@ -17,7 +17,7 @@ INTENCIONES_INFORMATIVAS = {
 TEMAS_PROTEGIDOS = re.compile(
     r"\b(?:dolor|duele|sangr|fiebre|hinchaz|urgencia|emergencia|diagn[oó]stic|"
     r"medicamento|antibi[oó]tic|dosis|tratamiento indicado|respirar|tragar|"
-    r"pago|precio|tarifa|costo|extracc)\w*\b", re.I)
+    r"pago|precio|tarifa|costo|extracc|perno)\w*\b", re.I)
 DATOS_PERSONALES = re.compile(r"\b\d{8,}\b|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
 NUMEROS = re.compile(r"\d+(?:[.,]\d+)*")
 TRANSACCION = re.compile(r"^\s*[¿¡]?(?:confirma\b|¿?cu[aá]l es (?:su|tu) (?:n[uú]mero|nombre)|"
