@@ -116,10 +116,15 @@ def respuesta_a_oferta_de_explicacion(texto, catalogo, historial):
     bots = [x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"]
     for anterior in bots[:3 if correccion else 1]:
         pregunta = normalizar(anterior)
-        if not re.search(r"\b(?:quieres|quiere|deseas|desea|gustaria)\b.{0,60}\b(?:explique|explicar|cuente)\b", pregunta):
+        if "tratamientos disponibles" in pregunta or "catalogo vitadent" in pregunta:
             continue
         item = procedimiento_mencionado(anterior, catalogo)
         if not item:
+            continue
+        if not re.search(r"\b(?:quieres|quiere|deseas|desea|gustaria)\b.{0,60}\b(?:explique|explicar|cuente)\b", pregunta):
+            if acepta and "?" in anterior and re.search(r"\b(?:que mas|que te gustaria|desea preguntar|quedo claro)\b", pregunta):
+                return (f"Claro, seguimos con {item['nombre']}. "
+                        "¿Qué te gustaría saber en concreto sobre ese procedimiento?")
             continue
         if normalizar(item["nombre"]) == "pernos" and re.search(r"\bcoloc\w*\b", pregunta):
             return ("Claro, te explico cómo se colocan los pernos dentales. Cuando un diente ya recibió "

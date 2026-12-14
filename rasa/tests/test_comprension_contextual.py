@@ -511,6 +511,13 @@ class ComprensionTests(unittest.TestCase):
         self.assertIsNone(comando)
         self.assertIn("prepara un espacio dentro del conducto", respuesta)
 
+        historial = [{"rol": "bot", "texto": (
+            "Pernos: pueden dar soporte a una reconstrucción. "
+            "La indicación requiere valoración profesional. ¿Qué más te gustaría saber de VitaDent?")}]
+        comando, respuesta, _ = decidir("sí", {"slots": {}}, interpretacion("afirmar"), catalogo, None, historial)
+        self.assertIsNone(comando)
+        self.assertIn("seguimos con Pernos", respuesta)
+
     def test_si_sin_oferta_informativa_no_inventa_explicacion(self):
         catalogo = {"tratamientos": [{"nombre": "Pernos", "area": "Endodoncia"}]}
         historial = [{"rol": "bot", "texto": "Pernos figuran en el catálogo de VitaDent."}]
