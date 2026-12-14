@@ -171,6 +171,22 @@ def cerrar_respuesta_informativa(respuesta):
     return respuesta.rstrip() + " ¿Qué más te gustaría saber de VitaDent?"
 
 
+def mejorar_inicio_reserva(respuesta, texto, historial):
+    """Da contexto humano cuando la persona acepta iniciar una cita."""
+    if not respuesta or "perfecto" in normalizar(respuesta):
+        return respuesta
+    if not acepta_valoracion(texto):
+        return respuesta
+    ofrecimiento = any(
+        re.search(r"\b(?:agendar|solicitar|valoracion|cita)\b", normalizar(turno.get("texto", "")))
+        for turno in (historial or [])[-4:]
+        if turno.get("rol") == "bot"
+    )
+    if not ofrecimiento:
+        return respuesta
+    return "Perfecto, para agendar tu cita necesito unos datos. Empecemos por tu nombre y apellido: " + respuesta
+
+
 def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     """Preguntas explícitas sobre la clínica tienen respuesta verificada."""
     t = normalizar(texto).strip(" ¿?¡!.,")
@@ -722,6 +738,8 @@ class ContextualRestInput(RestInput):
                     intencion_respuesta = (message.text.split("{", 1)[0].lstrip("/")
                                            if isinstance(message.text, str) and message.text.startswith("/") else None)
                     mensajes = getattr(message.output_channel, "messages", [])
+                    if (len(mensajes) == 1 and intencion_respuesta == "reservar_cita"):
+                        mensajes[0]["text"] = mejorar_inicio_reserva(mensajes[0].get("text", ""), texto, historial)
                     if len(mensajes) == 1 and puede_redactar(
                             mensajes[0].get("text"), intencion=intencion_respuesta,
                             activo=bool(activo_actual), pendiente=bool(pendiente or guardado.get("pendiente")),

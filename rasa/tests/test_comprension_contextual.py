@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 import requests
-from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, tratamiento_elegido_en_cita, pregunta_sobre_indicacion, cerrar_respuesta_informativa, pregunta_por_turno_libre
+from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, tratamiento_elegido_en_cita, pregunta_sobre_indicacion, cerrar_respuesta_informativa, pregunta_por_turno_libre, mejorar_inicio_reserva
 from orientacion import responder as responder_orientacion, servicio_afin
 from actions.comprension import interpretar, valor_valido
 
@@ -54,6 +54,19 @@ class ComprensionTests(unittest.TestCase):
     def test_acepta_respuesta_coloquial_a_oferta_de_cita(self):
         self.assertTrue(acepta_valoracion("sí porfa"))
         self.assertTrue(acepta_valoracion("chi"))
+
+    def test_aceptar_cita_recibe_transicion_humana_antes_del_nombre(self):
+        historial = [{"rol": "bot", "texto": "¿Quieres que empecemos a agendar una cita?"}]
+        respuesta = mejorar_inicio_reserva("¿Cuál es tu nombre y apellido?", "sí", historial)
+        self.assertEqual(
+            respuesta,
+            "Perfecto, para agendar tu cita necesito unos datos. "
+            "Empecemos por tu nombre y apellido: ¿Cuál es tu nombre y apellido?",
+        )
+        self.assertEqual(
+            mejorar_inicio_reserva("Perfecto. ¿Cuál es tu nombre?", "sí", historial),
+            "Perfecto. ¿Cuál es tu nombre?",
+        )
 
     def test_pregunta_sobre_limpieza_conserva_tratamiento_pendiente(self):
         estado = {"active_loop": {"name": "reserva_form"}, "slots": {"requested_slot": "tratamiento"}}
