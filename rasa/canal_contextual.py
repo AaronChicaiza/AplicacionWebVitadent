@@ -176,6 +176,14 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
         return RESPUESTA_AYUDA_CITA
     if pregunta_como_agendar(texto):
         return RESPUESTA_COMO_AGENDAR
+    if not campo:
+        nombre = tratamiento_exacto(texto, catalogo)
+        if nombre:
+            item = next(x for x in catalogo["tratamientos"] if x["nombre"] == nombre)
+            detalle = item.get("proposito")
+            return (f"{nombre}: {detalle} " if detalle else f"{nombre} es un servicio del catálogo de VitaDent. ") + (
+                "La indicación para tu caso requiere valoración profesional. "
+                "¿Qué te gustaría saber de este tratamiento?")
     if re.fullmatch(r"(?:y |pero )?(?:que es eso|que significa eso|a que te refieres con eso|eso que es)", t):
         if catalogo_anterior:
             return ("Es el catálogo de VitaDent: muestra los tratamientos y servicios que ofrece la clínica, "
@@ -545,6 +553,8 @@ def decidir(texto, estado, ia, catalogo, pendiente, historial=None, contexto_ori
         if acepta_valoracion(texto) and re.search(r"\b(?:agendar|solicitar|buscar)\b.{0,40}\b(?:cita|valoracion)\b", normalizar(anterior)):
             return "/reservar_cita", None, None
         return None, "¿Desea agendar una cita o consultar información de VitaDent?", None
+    if intent == "informar_nombre" and not activo:
+        return None, "¿Quieres consultar un tratamiento, preguntar por VitaDent o agendar una cita?", None
     if intent in OPERACIONES and activo != OPERACIONES[intent]:
         explicita = bool(re.search(r"\b(agend|reserv|citita|reprogram|cambi|cancel|disponib|consult|estado)\w*", texto, re.I))
         if intent == "cancelar_cita" and not re.search(

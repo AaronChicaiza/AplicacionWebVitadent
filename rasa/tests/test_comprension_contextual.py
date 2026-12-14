@@ -98,6 +98,18 @@ class ComprensionTests(unittest.TestCase):
                 self.assertIn("catálogo de VitaDent", respuesta)
                 self.assertNotIn("No pude interpretar", respuesta)
 
+    def test_nombre_solo_de_tratamiento_no_se_trata_como_dato_sin_formulario(self):
+        catalogo = {"tratamientos": [{"nombre": "Extracciones", "area": "Odontología general",
+                                      "proposito": "Retira una pieza cuando no puede conservarse."}]}
+        estado = {"slots": {}}
+        comando, respuesta, _ = decidir("extracciones", estado, interpretacion("informar_dato"), catalogo, None)
+        self.assertIsNone(comando)
+        self.assertIn("Extracciones", respuesta)
+        self.assertIn("Retira una pieza", respuesta)
+        comando, respuesta, _ = decidir("Ana Pérez", estado, interpretacion("informar_dato"), catalogo, None)
+        self.assertIsNone(comando)
+        self.assertIn("¿Quieres", respuesta)
+
     def test_extraccion_responde_cuando_y_no_repite_definicion(self):
         catalogo = {"tratamientos": [{"nombre": "Extracciones", "area": "Odontología general",
                                       "proposito": "Permite retirar una pieza cuando conservarla no es viable."}]}
