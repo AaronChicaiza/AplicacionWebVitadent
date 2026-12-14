@@ -232,7 +232,10 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
             return (f"{nombre}: {detalle} " if detalle else f"{nombre} es un servicio del catálogo de VitaDent. ") + (
                 "La indicación para tu caso requiere valoración profesional. "
                 "¿Qué te gustaría saber de este tratamiento?")
-    if re.fullmatch(r"(?:y |pero )?(?:que es eso|que significa eso|a que te refieres con eso|eso que es)", t):
+    if re.fullmatch(
+        r"(?:y |pero )?(?:(?:que es|que significa|a que te refieres con) (?:eso|esto)|(?:eso|esto) que es|(?:y )?esto)",
+        t,
+    ):
         if catalogo_anterior:
             return ("Es el catálogo de VitaDent: muestra los tratamientos y servicios que ofrece la clínica, "
                     "agrupados por área. No significa que todos sean adecuados para tu caso; eso lo determina "

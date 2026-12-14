@@ -127,12 +127,13 @@ class ComprensionTests(unittest.TestCase):
         historial = [{"rol": "bot", "texto": (
             "Tratamientos disponibles en VitaDent:\nOdontología general: Extracciones.\n"
             "Odontopediatría: Calzas.\n¿Sobre cuál tratamiento desea saber más?")}]
-        for ia in (None, interpretacion("ininteligible"), interpretacion("cancelar_cita")):
-            with self.subTest(ia=ia and ia["intencion"]):
-                comando, respuesta, _ = decidir("¿Qué es eso?", {"slots": {}}, ia, catalogo, None, historial)
-                self.assertIsNone(comando)
-                self.assertIn("catálogo de VitaDent", respuesta)
-                self.assertNotIn("No pude interpretar", respuesta)
+        for pregunta in ("¿Qué es eso?", "¿Qué es esto?", "que es esto", "¿Y esto?", "¿Qué significa esto?"):
+            for ia in (None, interpretacion("ininteligible"), interpretacion("consultar_procedimiento")):
+                with self.subTest(pregunta=pregunta, ia=ia and ia["intencion"]):
+                    comando, respuesta, _ = decidir(pregunta, {"slots": {}}, ia, catalogo, None, historial)
+                    self.assertIsNone(comando)
+                    self.assertIn("catálogo de VitaDent", respuesta)
+                    self.assertNotIn("Tratamientos disponibles", respuesta)
 
     def test_nombre_solo_de_tratamiento_no_se_trata_como_dato_sin_formulario(self):
         catalogo = {"tratamientos": [{"nombre": "Extracciones", "area": "Odontología general",
