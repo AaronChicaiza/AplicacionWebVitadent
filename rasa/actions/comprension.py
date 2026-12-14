@@ -159,8 +159,15 @@ def interpretar(contexto):
     except (requests.RequestException, ValueError, KeyError, IndexError, TypeError,
             jsonschema.ValidationError) as error:
         respuesta = getattr(error, "response", None)
-        logger.warning("comprension_llm unavailable tipo=%s http=%s",
-                       type(error).__name__, respuesta.status_code if respuesta is not None else "-")
+        detalle = {}
+        if respuesta is not None:
+            try:
+                detalle = respuesta.json().get("error", {})
+            except (ValueError, AttributeError, TypeError):
+                pass
+        logger.warning("comprension_llm unavailable tipo=%s http=%s codigo=%s parametro=%s",
+                       type(error).__name__, respuesta.status_code if respuesta is not None else "-",
+                       detalle.get("code", "-"), detalle.get("param", "-"))
         return None
 
 

@@ -84,6 +84,51 @@ class ComprensionTests(unittest.TestCase):
         self.assertIn("maxilares", respuesta)
         self.assertNotIn("Tratamientos disponibles", respuesta)
 
+    def test_eso_tras_catalogo_se_refiere_al_catalogo_aunque_falle_llm(self):
+        catalogo = {"tratamientos": [
+            {"nombre": "Extracciones", "area": "Odontología general"},
+            {"nombre": "Calzas", "area": "Odontopediatría"}]}
+        historial = [{"rol": "bot", "texto": (
+            "Tratamientos disponibles en VitaDent:\nOdontología general: Extracciones.\n"
+            "Odontopediatría: Calzas.\n¿Sobre cuál tratamiento desea saber más?")}]
+        for ia in (None, interpretacion("ininteligible"), interpretacion("cancelar_cita")):
+            with self.subTest(ia=ia and ia["intencion"]):
+                comando, respuesta, _ = decidir("¿Qué es eso?", {"slots": {}}, ia, catalogo, None, historial)
+                self.assertIsNone(comando)
+                self.assertIn("catálogo de VitaDent", respuesta)
+                self.assertNotIn("No pude interpretar", respuesta)
+
+    def test_extraccion_responde_cuando_y_no_repite_definicion(self):
+        catalogo = {"tratamientos": [{"nombre": "Extracciones", "area": "Odontología general",
+                                      "proposito": "Permite retirar una pieza cuando conservarla no es viable."}]}
+        historial = [{"rol": "bot", "texto": "Extracciones: Permite retirar una pieza cuando conservarla no es viable."}]
+        for pregunta in ("o sea cuando se debe hacer eso?", "cuando se realiza la extracción?",
+                         "pero dime cuándo conviene hacerse una extracción?"):
+            with self.subTest(pregunta=pregunta):
+                comando, respuesta, _ = decidir(pregunta, {"slots": {}},
+                                                interpretacion("consultar_procedimiento"), catalogo, None, historial)
+                self.assertIsNone(comando)
+                self.assertIn("cuando no es viable conservar el diente", respuesta)
+                self.assertIn("odontólogo", respuesta)
+
+    def test_como_agendar_pide_autorizacion_y_no_abre_formulario(self):
+        for ia in (None, interpretacion("solicitar_cita")):
+            comando, respuesta, _ = decidir("¿Cómo agendo una cita?", {"slots": {}}, ia, {}, None)
+            self.assertIsNone(comando)
+            self.assertIn("¿Quieres que empecemos?", respuesta)
+
+    def test_caida_llm_no_transfiere_texto_libre_a_rasa_ni_cancela(self):
+        comando, respuesta, _ = decidir("¿Cómo que no?", {"slots": {}}, None, {}, None)
+        self.assertIsNone(comando)
+        self.assertIn("no fue clara", respuesta)
+        comando, respuesta, _ = decidir("¿Me explicas?", {"slots": {}}, None, {}, None)
+        self.assertIsNone(comando)
+        self.assertIn("repetirlo", respuesta)
+        comando, respuesta, _ = decidir("¿Me explicas?", {"slots": {}},
+                                        interpretacion("cancelar_cita"), {}, None)
+        self.assertIsNone(comando)
+        self.assertIn("Solo iniciaré", respuesta)
+
     def test_seguimiento_de_procedimiento_conserva_tema_y_no_inventa_duracion(self):
         catalogo = {"tratamientos": [{"nombre": "Limpieza dental", "area": "Odontología general",
                                      "proposito": "Retira depósitos de los dientes."}]}

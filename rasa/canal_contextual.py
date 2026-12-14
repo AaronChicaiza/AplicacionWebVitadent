@@ -130,6 +130,23 @@ def pregunta_sobre_ayuda_con_cita(texto):
         t))
 
 
+def pregunta_como_agendar(texto):
+    """Preguntar por el proceso no autoriza iniciar el formulario."""
+    t = normalizar(texto).strip(" ¿?¡!.,")
+    return bool(re.fullmatch(
+        r"(?:y )?(?:como|de que manera|que debo hacer para) "
+        r"(?:(?:puedo|hago para|se puede) )?"
+        r"(?:agend\w*|reserv\w*|sac\w*|ped\w*|solicit\w*) "
+        r"(?:una |la )?cita(?: en vitadent)?", t))
+
+
+RESPUESTA_COMO_AGENDAR = (
+    "Para agendar una cita en VitaDent te pediré nombre, identificación, motivo de la consulta, "
+    "especialista si tienes preferencia y fecha y hora. Luego comprobaré la disponibilidad "
+    "antes de registrar la cita. ¿Quieres que empecemos?"
+)
+
+
 RESPUESTA_AYUDA_CITA = (
     "Sí. Mi función principal es ayudarte a agendar una cita: puedo pedirte los datos necesarios "
     "y consultar la disponibilidad de VitaDent. También puedo ayudarte a consultar o reprogramar "
@@ -148,11 +165,34 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     """Preguntas explícitas sobre la clínica tienen respuesta verificada."""
     t = normalizar(texto).strip(" ¿?¡!.,")
     ultimo_bot = next((x.get("texto", "") for x in reversed(historial or []) if x.get("rol") == "bot"), "")
-    tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot else None
+    catalogo_anterior = bool(re.search(r"\b(?:tratamientos disponibles|catalogo vitadent)\b",
+                                      normalizar(ultimo_bot)))
+    especialistas_anteriores = "especialistas de vitadent" in normalizar(ultimo_bot)
+    lista_anterior = catalogo_anterior or especialistas_anteriores
+    tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot and not lista_anterior else None
     if ayuda_general(texto):
         return RESPUESTA_AYUDA_GENERAL
     if pregunta_sobre_ayuda_con_cita(texto):
         return RESPUESTA_AYUDA_CITA
+    if pregunta_como_agendar(texto):
+        return RESPUESTA_COMO_AGENDAR
+    if re.fullmatch(r"(?:y |pero )?(?:que es eso|que significa eso|a que te refieres con eso|eso que es)", t):
+        if catalogo_anterior:
+            return ("Es el catálogo de VitaDent: muestra los tratamientos y servicios que ofrece la clínica, "
+                    "agrupados por área. No significa que todos sean adecuados para tu caso; eso lo determina "
+                    "un odontólogo tras valorarte. ¿Quieres que te explique alguno en particular?")
+        if especialistas_anteriores:
+            return ("Es la lista de especialistas de VitaDent y sus áreas de atención. "
+                    "¿Quieres que te cuente sobre alguno en particular?")
+        if tema_anterior:
+            detalle = tema_anterior.get("proposito")
+            return (f"Me refería a {tema_anterior['nombre']}. " +
+                    (f"{detalle} " if detalle else "Es un servicio del catálogo de VitaDent. ") +
+                    "¿Qué parte te gustaría que aclare?")
+        return "¿A qué te refieres con «eso»? Dime el tratamiento o la frase que quieres que te explique."
+    if re.fullmatch(r"(?:y )?(?:como que no|por que no|que quieres decir con no)", t):
+        return ("Perdón, mi respuesta anterior no fue clara. Puedes seguir preguntándome; "
+                "¿qué parte quieres que aclare?")
     if re.search(r"\b(?:no era (?:una )?queja|era una pregunta|solo (?:te )?preguntaba)\b", t) and re.search(
             r"\b(?:recepcion|reclamo|revisar lo ocurrido|pendiente)\b", normalizar(ultimo_bot)):
         return ("Tienes razón, interpreté tu pregunta como una queja. No hacía falta derivarte. "
@@ -248,6 +288,21 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     if re.fullmatch(r"(?:y )?(?:cuando|en que casos) se indican?(?: eso| esas| esos)?", t) and tema_anterior:
         return (f"La indicación de {tema_anterior['nombre']} depende de la valoración del odontólogo. "
                 "Debe revisar tu caso antes de decidir si corresponde. ¿Quieres que te explique en qué consiste la valoración?")
+    if re.search(r"\b(?:cuando|en que casos)\b.{0,45}\b(?:conviene|debe|hace|realiz\w*|indic\w*|recomiend\w*)\b", t):
+        item = procedimiento_mencionado(texto, catalogo)
+        if not item and re.search(r"\bextracc\w*\b", t):
+            item = next((x for x in catalogo.get("tratamientos", [])
+                         if normalizar(x["nombre"]) == "extracciones"), None)
+        if not item and re.search(r"\b(?:eso|esa|ese)\b", t):
+            item = tema_anterior
+        if item and normalizar(item["nombre"]) == "extracciones":
+            return ("Una extracción se considera cuando no es viable conservar el diente o existe otra "
+                    "indicación clínica. Para saber si te conviene, el odontólogo debe valorar la pieza "
+                    "y las alternativas. ¿Te preocupa algún diente en particular?")
+        if item:
+            return (f"{item['nombre']}: {item.get('proposito') or 'es un servicio de VitaDent'}. "
+                    "El odontólogo decide cuándo corresponde tras valorar tu caso. "
+                    "¿Quieres contarme qué te preocupa para orientarte mejor?")
     if re.fullmatch(r"(?:y )?(?:eso )?(?:esta bien|es adecuado|me conviene)", t):
         if tema_anterior:
             return (f"La conveniencia de {tema_anterior['nombre']} depende de su valoración odontológica. "
@@ -372,6 +427,8 @@ def decidir(texto, estado, ia, catalogo, pendiente, historial=None, contexto_ori
         return None, RESPUESTA_AYUDA_GENERAL, pendiente
     if pregunta_sobre_ayuda_con_cita(texto):
         return None, RESPUESTA_AYUDA_CITA, pendiente
+    if pregunta_como_agendar(texto):
+        return None, RESPUESTA_COMO_AGENDAR, pendiente
     slots = estado.get("slots", {})
     campo = slots.get("requested_slot")
     activo = (estado.get("active_loop") or {}).get("name")
@@ -411,8 +468,8 @@ def decidir(texto, estado, ia, catalogo, pendiente, historial=None, contexto_ori
             return None, informacion, None
     if ia is None:
         if activo or slots.get("esperando_confirmacion"):
-            return None, "No pude interpretar su mensaje. ¿Puede repetirlo para continuar?", pendiente
-        return texto, None, None
+            return None, "No pude entender bien tu mensaje. ¿Puedes repetirlo o decir qué quieres aclarar?", pendiente
+        return None, "No pude entender bien tu mensaje. ¿Puedes repetirlo con otras palabras?", None
     t = normalizar(texto).strip(" ¿?¡!.,")
     if activo and campo and acepta_valoracion(texto):
         return None, "Seguimos con la cita. " + {
@@ -477,6 +534,9 @@ def decidir(texto, estado, ia, catalogo, pendiente, historial=None, contexto_ori
         return None, "¿Desea agendar una cita o consultar información de VitaDent?", None
     if intent in OPERACIONES and activo != OPERACIONES[intent]:
         explicita = bool(re.search(r"\b(agend|reserv|citita|reprogram|cambi|cancel|disponib|consult|estado)\w*", texto, re.I))
+        if intent == "cancelar_cita" and not re.search(
+                r"\b(?:cancel\w*|anul\w*|elimin\w*|no (?:voy a|podre) ir|no asistire)\b", t):
+            return None, "¿Quieres cancelar una cita existente? Solo iniciaré ese trámite si me lo confirmas.", None
         if ia["confianza"] < .7 and not explicita:
             return None, sugerencia or "¿Puede confirmar qué gestión desea realizar?", None
         if activo:
@@ -671,8 +731,9 @@ class ContextualRestInput(RestInput):
                             pipe.expire("vitadent:comprension:discrepancias", 30 * 86400)
                             pipe.execute()
                     await asyncio.to_thread(registrar)
-            except (redis.RedisError, requests.RequestException, ValueError, KeyError, TypeError):
-                logger.warning("comprension_canal no disponible; se conserva el trámite")
+            except (redis.RedisError, requests.RequestException, ValueError, KeyError, TypeError) as error:
+                logger.warning("comprension_canal no disponible tipo=%s; se conserva el trámite",
+                               type(error).__name__)
                 await message.output_channel.send_text_message(sender, "No pude procesar este mensaje. Intente nuevamente en un momento.")
             finally:
                 if adquirido:
