@@ -264,15 +264,15 @@ responses:
   utter_ask_consulta_cita_form_identificacion:
     - text: "Escribe el número de identificación asociado a esa cita."
   utter_ask_reserva_form_nombre:
-    - text: "¿Cuál es tu nombre y apellido?"
+    - text: "Perfecto. Para agendar tu cita necesito unos datos. Empecemos por tu nombre y apellido: ¿cuál es?"
   utter_ask_reserva_form_identificacion:
-    - text: "¿Cuál es tu número de identificación?"
+    - text: "Gracias. Ahora necesito tu número de identificación para registrar la solicitud: ¿cuál es?"
   utter_ask_reserva_form_tratamiento:
-    - text: "¿Qué tratamiento deseas consultar o agendar? Usa el nombre del catálogo de VitaDent."
+    - text: "Muy bien. ¿Cuál es el tratamiento o motivo de consulta que deseas agendar? Puedes decirme el nombre del catálogo de VitaDent."
   utter_ask_reserva_form_especialista:
-    - text: "¿Tienes preferencia de especialista? Escribe el nombre o «cualquiera»."
+    - text: "Gracias. ¿Tienes preferencia por algún especialista? Puedes decirme su nombre o responder «cualquiera»."
   utter_ask_reserva_form_fecha_hora:
-    - text: "Indica fecha y hora preferidas como DD/MM/AAAA HH:MM. Recepción verificará disponibilidad."
+    - text: "Ya casi terminamos. ¿Qué fecha y hora prefieres? Escríbela como DD/MM/AAAA HH:MM y comprobaré la disponibilidad."
   utter_ask_cancelar_form_codigo_cita:
     - text: "Escribe el código de la cita que aparece en el mensaje de confirmación."
   utter_ask_cancelar_form_identificacion:
