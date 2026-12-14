@@ -1,0 +1,18 @@
+version: "3.1"
+# Contrastes para que «hueco» en la agenda no sea un síntoma dental.
+nlu:
+- intent: consultar_disponibilidad
+  examples: |
+    - ¿a qué hora tienen espacio libre el martes?
+    - ¿hay algún hueco en la agenda para esta tarde?
+    - necesito saber si tienen un hueco para una cita el jueves
+    - ¿qué horario libre hay el viernes para atenderme?
+    - ¿tienen algún turno disponible el fin de semana?
+    - si se abre un hueco en la agenda, ¿pueden atenderme?
+- intent: consultar_clinica
+  examples: |
+    - ¿qué es VitaDent y dónde queda?
+    - cuéntame qué es VitaDent y en qué ciudad atiende
+    - ¿qué servicios ofrece la clínica y dónde está?
+    - quiero información sobre VitaDent y su ubicación
+    - ¿quiénes son y dónde puedo encontrarlos?

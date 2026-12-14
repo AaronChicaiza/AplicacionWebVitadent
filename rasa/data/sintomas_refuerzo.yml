@@ -1,0 +1,100 @@
+version: "3.1"
+# Frases derivadas de trainnn.zip: solo comprensión del lenguaje, sin etiquetas clínicas.
+nlu:
+- intent: describir_sintomas
+  examples: |
+    - vea, me palpita un diente toda la noche y no puedo dormir x favor
+    - tengo un dolor de muela que late y no se me quita con nada xfa
+    - vea, desde hace días un diente me da punzadas fuertes q no paran me avisa
+    - tngo un dolor fuerte y constante en un diente, como un pulso quedo pendiente
+    - buenas, me molesta un diente de atrás xfa
+    - ñañito, una muela de atrás está picada desde hace 15 días le agradezco
+    - tengo una mancha negra en una muela desde anoche porfis
+    - hola, mi diente tiene un punto negro que va creciendo porfis
+    - hola, me salió un hueco en una mue y me duele con lo dulce
+    - hola, creo que tengo caries, un diente se ve oscuro, abajo si es posible
+    - hlaa, siento un corrientazo al respirar aire frío de favor
+    - el hlado me da dolor en los dientes unos segundos cuando pueda
+    - buenas, tengo sensibilidad al frío en varios dientes porfa
+    - buenas, tengo los dientes sensibles desde hace 15 días si me ayuda
+    - estimados, mis dientes están sensibles al cepillarme y al agua fría xf
+    - disculpe, las encias me sangran sin tocarlas desde el lunes
+    - estimados, mis encías están muy rojas y sensibles desde ayer de favor
+    - me pasa algo en las encías desde hace una semana
+    - q tal, me sangran las encías cada vez q me cepillo
+    - hola buenas, veo sangre en el cepillo todos los días
+    - tengo mal aliento todo el tiempo aunq me cepille
+    - hlaa, tengo placa y sarro y no me los puedo quitar si es posible
+    - mis dientes tienen una capa amarilla en la base xfa
+    - buenas, me hace falta una limpieza, tengo sarro por favor
+    - vea, la gente me dice que me huele la boca desde pequeño porfis
+    - oiga, me salió un flemón y me duele mucho desde anoche de favor
+    - tengo un grano en la encía que sale y se va con pus
+    - me sle pus de la encia y tengo mal sabor en la boca cuando pueda
+    - buenas noches, amanecí con la cara hinchada de un lado, muy fuerte
+    - vea, se me hinchó la cara de un lado y me duele una muela xf
+    - vea, me duele al abrir la boca por una muela del fondo
+    - vea, siento presión en la última muela y se me inflama xfa
+    - q tal, tengo una muela del juicio salida a medias si es posible
+    - hola, me dijeron q tengo las muelas del juicio incluidas xf
+    - oiga, me duele la mue del fondo y la encía está inflamada xf
+    - doctor, se me cayó una calza y qdó un hueco qdo pendiente
+    - doctor, se me partió un pedazo de diente desde hace 3 días xfa
+    - vea, me queda solo la mitad de un diente desde el lunes me avisa
+    - oiga, se me despostilló un diente al morder algo duro
+    - buenas, se me quebró una muela y me corta la lengua xf
+    - estmados, me cai y se me salio un diente completo si me ayuda
+    - tuve un golpe en la cara y me duelen los dientes gracias
+    - me di un golpe en la boca y un diente se partió xf
+    - hola buenas, mi hijo se cayó y se le salió un diente gracias
+    - buenas tardes, me golpeé la boca con la puerta y un diente qdó flojo xfa
+    - mis dientes de abajo se están moviendo desde ayer
+    - vea, tengo un diente flojo y me sangra la encía, abajo
+    - una muela se me mueve y me duele al morder, atrás x favor
+    - oiga, se me movió un diente solito sin golpe desde ayer gracias
+    - hlaa, se me mueve una muela desde hace unos días gracias
+    - doctor, mi dentadura se me afloja y me lastima la encía
+    - buenas noches, se me qbró un diente de mi puente qdo pendiente
+    - buenas, mi dentadura postiza se mueve al comer
+    - buenas, se me despegó un diente de la prótesis xf
+    - buenas, la prótesis me hace llagas en la encía porfa
+    - mi hijo tiene los dientes de arriba muy salidos plis
+    - hla buenas, mi hijo tiene los dientes chuecos
+    - hola buenas, a mi nina se le ven mal los dientes
+    - que tal, qiero saber si mi hijo necesita ortodoncia, tiene 7 anos x favor
+    - hola, mi niña tiene la mandíbula pequeña y los dientes montados
+    - disculpe, mi cara es asimétrica y la mandíbula se me desvía
+    - holaa, tengo el mentón muy hacia atrás y me cuesta masticar xfa
+    - vea, mi mntón está muy adelantado y los dientes no encajan quedo pendiente
+    - nanito, kiero saber si necesito cirugia de mandibula por mi mordida plis
+    - tengo la mandíbula muy salida y no puedo juntar bien los dientes
+    - holaa, se me traba la mandíbula al bostezar desde anoche xfa
+    - holaa, me chasqa la mandíbula cada vez q como desde ayer porfa
+    - vea, aprieto los dientes y amanezco con la cara cansada
+    - hola buenas, me duele la mandíbula desde hace un mes xf
+    - qué tal, me dele la articulación de la mandíbula al masticar si es posible
+    - oiga, tengo un bultito duro en el paladar q no me duele xf
+    - q tal, tengo una llaga en el labio q lleva semanas
+    - ñañito, me salió una mancha blanca en la lengua q no se va gracias
+    - oiga, una herida en la boca no me cicatriza desde pequeño xf
+    - oiga, me apareció un bulto en la encía que no duele
+    - me extrajeron un diente y no mejoro desde el lunes si es posible
+    - hola, el hueco donde me sacaron la muela me duele horrible
+    - holaa, después de la extracción no deja de dolerme el hueco
+    - doctor, hace dos días me extrajeron una mue y el dlr empeora porfa
+    - buenas noches, me sacaron una muela y me duele desde el lunes por favor
+    - hola, un diente con conducto me duele al morder, arriba xf
+    - vea, me hcieron un conducto y me sigue doliendo, arriba quedo pendiente
+    - buen día, un diente con conducto me molesta desde hace un mes le agradezco
+    - me salió una fístula en la encía de un diente tratado
+    - mi diente con endodoncia sigue molestando meses después xf
+    - hlaa, queda poco del diente y quiero conservarlo xfa
+    - buenas tardes, mi diente está muy destruido y kiero reconstruirlo
+    - oga, tengo un diente que perdió casi toda la corona me avisa
+    - me dijeron q necesito un perno para sostener la corona cuando pueda
+    - hola, un diente quedó con muy poca estructura x favor
+    - buenas, mi hijo tiene manchas café en los dientes gracias
+    - oiga, mi bebé tiene los dientes dañados por el biberón
+    - mi hija no quiere comer porque le duele una muelita xf
+    - hola buenas, mi niña tiene caries en varias muelitas si es posible
+    - mi niño de 5 años tiene un hueco en una muela xfa
