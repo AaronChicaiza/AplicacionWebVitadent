@@ -202,6 +202,14 @@ def respuesta_a_oferta_de_explicacion(texto, catalogo, historial):
         item = procedimiento_mencionado(anterior, catalogo)
         if not item:
             continue
+        if acepta and re.search(r"\b(?:quieres saber|te interesa) para que sirve o cuando se indica", pregunta):
+            return (f"Claro, seguimos con {item['nombre']}. "
+                    "¿Cuál de los dos detalles te interesa: para qué sirve o cuándo se indica?")
+        if acepta and re.search(r"\bquieres saber para que sirve\b", pregunta):
+            return explicar_desde_catalogo(item, "para qué sirve")
+        if acepta and re.search(r"\b(?:algo mas sobre este tratamiento|que mas te gustaria saber)\b", pregunta):
+            return (f"Claro, seguimos con {item['nombre']}. "
+                    "¿Qué detalle te gustaría conocer de ese tratamiento?")
         if not re.search(r"\b(?:quieres|quiere|deseas|desea|gustaria)\b.{0,60}\b(?:explique|explicar|cuente)\b|\b(?:te|le) explico\b", pregunta):
             if acepta and "?" in anterior and re.search(r"\b(?:que mas|que te gustaria|desea preguntar|quedo claro)\b", pregunta):
                 return (f"Claro, seguimos con {item['nombre']}. "
@@ -322,8 +330,21 @@ def informacion_prioritaria(texto, catalogo, campo=None, historial=None):
     catalogo_anterior = bool(re.search(r"\b(?:tratamientos disponibles|catalogo (?:de )?vitadent)\b",
                                       normalizar(ultimo_bot)))
     especialistas_anteriores = "especialistas de vitadent" in normalizar(ultimo_bot)
-    lista_anterior = catalogo_anterior or especialistas_anteriores
+    areas = catalogo.get("areas") or sorted({x.get("area") for x in catalogo.get("tratamientos", []) if x.get("area")})
+    area_anterior = next((area for area in areas if normalizar(ultimo_bot).startswith(
+        f"en vitadent, {normalizar(area)} incluye")), None)
+    lista_anterior = catalogo_anterior or especialistas_anteriores or bool(area_anterior)
     tema_anterior = procedimiento_mencionado(ultimo_bot, catalogo) if ultimo_bot and not lista_anterior else None
+    if area_anterior and re.fullmatch(
+            r"(?:y )?(?:eso|esto|esa area|esta area|el area) (?:para que sirve|que hace|que trata)"
+            r"|(?:y )?(?:para que sirve|que hace|que trata) (?:eso|esto|esa area|esta area)", t):
+        ejemplos = [x for x in catalogo.get("tratamientos", [])
+                    if x.get("area") == area_anterior and x.get("proposito")][:2]
+        detalle = " ".join(f"{x['nombre']}: {x['proposito']}" for x in ejemplos)
+        return (f"Me refería al área de {area_anterior}. Reúne servicios con distintos objetivos en VitaDent. "
+                f"Por ejemplo, {detalle} ¿Sobre cuál te gustaría saber más?") if detalle else (
+                f"Me refería al área de {area_anterior}, que reúne varios servicios de VitaDent. "
+                "¿Sobre cuál quieres que te explique su propósito?")
     if not campo:
         respuesta_oferta = respuesta_a_oferta_de_explicacion(texto, catalogo, historial)
         if respuesta_oferta:

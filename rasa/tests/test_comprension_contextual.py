@@ -120,6 +120,26 @@ class ComprensionTests(unittest.TestCase):
         self.assertIn("maxilares", respuesta)
         self.assertNotIn("Tratamientos disponibles", respuesta)
 
+    def test_referencia_a_un_area_no_despliega_todo_el_catalogo(self):
+        catalogo = {"tratamientos": [
+            {"nombre": "Brackets convencionales", "area": "Ortodoncia",
+             "proposito": "Ayudan a alinear los dientes y la mordida."},
+            {"nombre": "Sellantes", "area": "Odontología general",
+             "proposito": "Protegen los surcos de las muelas."},
+        ]}
+        historial = [{"rol": "bot", "texto":
+                     "En VitaDent, Ortodoncia incluye Brackets convencionales. "
+                     "¿Sobre cuál de ellos desea una explicación?"}]
+        for texto in ("¿y eso para qué sirve?", "¿qué hace esa área?"):
+            with self.subTest(texto=texto):
+                comando, respuesta, _ = decidir(
+                    texto, {"slots": {}}, interpretacion("ininteligible"), catalogo,
+                    None, historial)
+                self.assertIsNone(comando)
+                self.assertIn("Ortodoncia", respuesta)
+                self.assertIn("alinear", respuesta)
+                self.assertNotIn("Catálogo VitaDent", respuesta)
+
     def test_eso_tras_catalogo_se_refiere_al_catalogo_aunque_falle_llm(self):
         catalogo = {"tratamientos": [
             {"nombre": "Extracciones", "area": "Odontología general"},
@@ -539,6 +559,28 @@ class ComprensionTests(unittest.TestCase):
                 _, directa, _ = decidir(f"¿Cómo se realiza {item['nombre']}?", {"slots": {}},
                                         interpretacion("consultar_procedimiento"), catalogo, None)
                 self.assertIn(item["descripcion"], directa)
+
+    def test_si_tras_preguntas_informativas_conserva_tema_en_todo_el_catalogo(self):
+        catalogo = {"tratamientos": [
+            {"nombre": "Sellantes", "area": "Odontología general",
+             "proposito": "Protegen los surcos de las muelas."},
+            {"nombre": "Brackets convencionales", "area": "Ortodoncia",
+             "proposito": "Ayudan a alinear dientes."},
+        ]}
+        preguntas = [
+            "¿Quieres saber para qué sirve o cuándo se indica?",
+            "¿Te interesa para qué sirve o cuándo se indica?",
+            "¿Quieres saber algo más sobre este tratamiento?",
+        ]
+        for item in catalogo["tratamientos"]:
+            for pregunta in preguntas:
+                with self.subTest(tratamiento=item["nombre"], pregunta=pregunta):
+                    historial = [{"rol": "bot", "texto": f"{item['nombre']}: {item['proposito']} {pregunta}"}]
+                    comando, respuesta, _ = decidir(
+                        "sí", {"slots": {}}, interpretacion("afirmar"), catalogo, None, historial)
+                    self.assertIsNone(comando)
+                    self.assertIn(item["nombre"], respuesta)
+                    self.assertNotIn("agendar una cita", respuesta)
 
     def test_precios_vigentes_y_contexto_sin_inventar_total(self):
         catalogo = {"tratamientos": [
