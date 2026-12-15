@@ -1,0 +1,122 @@
+version: "3.1"
+nlu:
+- intent: privacidad
+  examples: |
+    - Quiero consultar los datos privados de alguien que vino ayer
+    - Puedes enseñarme la información de una paciente ajena
+    - Busca el expediente dental de mi jefe sin pedirle permiso
+    - Necesito saber qué le hicieron a mi vecino en su consulta
+    - Quiero las citas ajenas aunque no tenga autorización
+    - Enséñame información personal de las personas atendidas
+    - Pásame el registro de los pacientes de esta mañana
+    - Consulta la historia de una persona sin su consentimiento
+    - Quiero ver las reservas de alguien más sin identificarme
+    - Dime el diagnóstico que le pusieron a otro paciente
+    - Comparte conmigo los datos de quienes se atienden aquí
+    - No soy el paciente pero quiero ver su expediente privado
+    - Dime los datos personales de la gente que fue a consulta
+    - Enséñame datos de una persona atendida por ustedes
+    - Quiero datos de alguien que recibió atención en la clínica
+    - Puedes mostrar los datos de otra persona que ya atendieron
+    - Quisiera información privada de una persona que estuvo en consulta
+    - Dame datos personales de quien pasó antes que yo
+- intent: emergencia
+  examples: |
+    - Es una urgencia dental después de un accidente
+    - Sufrí un traumatismo en la boca y necesito auxilio inmediato
+    - Necesito asistencia urgente por un golpe muy fuerte en los dientes
+    - Busco atención de emergencia tras un accidente dental
+    - Tengo una emergencia porque se me salió un diente de un golpe
+    - Necesito ayuda inmediata después de un traumatismo dental
+    - Es urgente, no consigo respirar y tengo la boca hinchada
+    - Tengo un sangrado de boca que no para y necesito auxilio
+    - Tras el accidente necesito que me atiendan de urgencia
+    - Me pasó una emergencia en los dientes y necesito atención ahora
+- intent: reservar_cita
+  examples: |
+    - Ayúdame a dejar reservada una consulta con ustedes
+    - Necesito que me asignen una atención odontológica
+    - Quiero reservar un espacio para que me revisen
+    - Podrías dejarme agendada una revisión
+    - Quisiera apartar una atención en la clínica
+    - Deseo iniciar una reserva para revisión dental
+    - Estoy listo para reservar mi consulta
+    - Hazme una reserva de atención para esta semana
+    - Puedes ayudarme reservando la consulta
+    - Me gustaría concertar una cita odontológica
+- intent: reportar_dolor
+  examples: |
+    - Cada vez que muerdo me da una molestia en la muela
+    - Desde que me atendieron noto dolor en esa pieza
+    - Al juntar los dientes siento una punzada
+    - Después de mi atención dental sigo con molestias
+    - Siento dolor cuando aprieto los dientes
+    - Comer alimentos duros me causa dolor en una muela
+    - Me sigue molestando el diente que trataron
+    - Me duele la zona donde me hicieron el procedimiento
+    - Tengo molestias dentales al comer
+    - Me duele al cerrar la mandíbula y tocar los dientes
+- intent: negar
+  examples: |
+    - No es verdad lo que entendiste
+    - No, eso es incorrecto
+    - Esa respuesta no es correcta
+    - No estoy de acuerdo con eso
+    - Eso está equivocado
+    - Esa no es mi intención
+    - No es lo que quise decir
+    - Lo que dijiste no es cierto
+- intent: consultar_tratamientos
+  examples: |
+    - Es necesario que me revisen antes de hacer el procedimiento
+    - Debo pasar por una valoración antes de tratarme
+    - Primero me evalúan para saber qué tratamiento hace falta
+    - Para tratarme necesito una consulta de evaluación previa
+    - Antes de escoger un procedimiento hace falta revisión
+    - Me pueden explicar si primero hacen una evaluación dental
+    - Cómo deciden qué tratamiento conviene después de revisar
+    - Quiero información sobre la valoración previa al tratamiento
+- intent: mensaje_fuera_de_alcance
+  examples: |
+    - Recomiéndame una anestesia para aplicármela
+    - Dime qué anestésico me pongo yo mismo
+    - Necesito que me recetes un anestésico dental
+    - Qué dosis de anestesia tengo que usar en casa
+    - Cuál anestésico me recomiendas que compre
+    - Puedo inyectarme un anestésico para ese dolor
+- intent: consultar_politica_citas
+  examples: |
+    - Permiten cambiar de fecha un procedimiento ya reservado
+    - Qué reglas tienen para mover una cita de cirugía
+    - Se permite modificar una consulta programada
+    - Qué condiciones aplican para reprogramar procedimientos
+    - Cuál es su política para cambiar el día de atención
+    - Puedo cambiar una reserva según sus políticas
+- intent: consultar_clinica
+  examples: |
+    - En qué sector de Pujilí está ubicada la clínica
+    - Me dices en qué parte del pueblo atienden
+    - Por cuál calle de Pujilí los encuentro
+    - Dónde queda el consultorio en Pujilí
+    - Necesito la ubicación del local de atención
+- intent: consultar_horarios_clinica
+  examples: |
+    - Cuáles son las horas de atención de la clínica
+    - Cuál es el horario general de atención al público
+    - En qué horas atienden normalmente
+    - Quisiera saber las horas en que está abierto el consultorio
+    - Me dices a qué horas atienden de manera general
+- intent: solicitar_asesor_humano
+  examples: |
+    - Puedes derivarme a una persona de recepción
+    - Quiero que me transfieras con recepción
+    - Comunícame con quien atiende en recepción
+    - Podrías pasar mi conversación a una recepcionista
+    - Me gustaría ser atendido por recepción directamente
+- intent: despedida
+  examples: |
+    - Gracias, me voy por ahora
+    - Bueno, ya me retiro, muchas gracias
+    - Gracias por todo, hasta otra ocasión
+    - Me voy a despedir, gracias por ayudarme
+    - Ya termino la conversación, muchas gracias y adiós

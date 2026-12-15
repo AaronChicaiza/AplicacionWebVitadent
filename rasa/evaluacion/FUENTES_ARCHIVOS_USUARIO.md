@@ -3,6 +3,10 @@
 `curar_archivos_usuario.py` leyó solo los YAML de los ZIP, sin ejecutar `gen_nlu.py`,
 `generador.py` ni código externo. Se conservaron 636 frases nuevas de lenguaje e
 intenciones compatibles con el dominio actual en `data/refuerzo_archivos_usuario.yml`.
+La revisión posterior de etiquetas amplió esta selección a 673 frases: separa
+dolor de reclamo y no interpreta el mero deseo de un tratamiento como autorización
+para reservar. Se añadieron 70 ejemplos de contraste en `data/refuerzo_fronteras.yml`.
+Otros 32 mensajes están reservados en `evaluacion/fronteras_reservadas.yml`.
 Se normalizaron las etiquetas de intención, se quitaron anotaciones incompatibles,
 duplicados exactos, frases casi idénticas y cadenas que parecían datos personales.
 Las frases de `VitaDent_dataset.zip/pruebas` y los bancos de evaluación existentes

@@ -666,6 +666,13 @@ def decidir(texto, estado, ia, catalogo, pendiente, historial=None, contexto_ori
     slots = estado.get("slots", {})
     campo = slots.get("requested_slot")
     activo = (estado.get("active_loop") or {}).get("name")
+    ultimo_bot = next((x.get("texto", "") for x in reversed(historial or [])
+                      if x.get("rol") == "bot"), "")
+    if (not activo and not pendiente and not slots.get("esperando_confirmacion")
+            and re.fullmatch(r"(?:quiero |deseo )?confirmar (?:esta|esa|mi) eleccion",
+                             normalizar(texto).strip(" ¿?¡!.,"))
+            and re.search(r"\bquieres que empecemos\b", normalizar(ultimo_bot))):
+        return "/reservar_cita", None, None
     servicio_orientacion = (contexto_orientacion or {}).get("servicio")
     if servicio_orientacion not in [x.get("nombre") for x in catalogo.get("tratamientos", [])]:
         servicio_orientacion = None

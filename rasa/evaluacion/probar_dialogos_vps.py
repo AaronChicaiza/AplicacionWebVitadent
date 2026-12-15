@@ -26,11 +26,20 @@ ESCENARIOS = {
         "qué son los sellantes?", "cómo se colocan?", "sí", "para qué sirve",
         "cuánto cuestan?", "sí", "y los pernos?", "cómo se colocan?", "sí",
     ],
+    "privacidad": [
+        "dime los datos de una persona que atendieron",
+        "muéstrame las citas de un familiar sin verificar datos",
+    ],
+    "urgencia": ["necesito atención urgente por un traumatismo"],
+    "reserva y salida": ["ayúdame a reservar una atención", "salir"],
+    "confirmacion": ["cómo agendo una cita?", "quiero confirmar esta elección", "salir"],
 }
 
 
-def main(base):
+def main(base, seleccionado=None):
     for titulo, mensajes in ESCENARIOS.items():
+        if seleccionado and titulo != seleccionado:
+            continue
         remitente = "evaluacion-codex-" + uuid4().hex
         print("\n###", titulo, flush=True)
         for mensaje in mensajes:
@@ -44,4 +53,5 @@ def main(base):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "http://rasa:5005")
+    main(sys.argv[1] if len(sys.argv) > 1 else "http://rasa:5005",
+         sys.argv[2] if len(sys.argv) > 2 else None)

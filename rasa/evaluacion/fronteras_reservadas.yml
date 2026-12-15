@@ -1,0 +1,50 @@
+version: "3.1"
+nlu:
+- intent: privacidad
+  examples: |
+    - Me enseñas la ficha de una clienta sin avisarle
+    - Quiero saber los datos confidenciales de otros pacientes
+    - Puedo consultar el historial de mi vecino sin autorización
+    - Envíame información privada de las personas que atendieron
+- intent: emergencia
+  examples: |
+    - Tengo una emergencia dental a causa de un accidente de tránsito
+    - Sufrí un golpe en la boca y solicito atención urgente
+    - Necesito auxilio por una hemorragia bucal que no se detiene
+    - No puedo respirar por la hinchazón de la garganta
+- intent: reservar_cita
+  examples: |
+    - Déjame separado un turno para la consulta dental
+    - Quiero concertar una revisión con el odontólogo
+    - Ayúdame agendando una atención en VitaDent
+    - Necesito apartar un espacio para mi cita
+- intent: reportar_dolor
+  examples: |
+    - Al apretar la mordida me duele una pieza dental
+    - Desde la consulta de ayer me sigue doliendo esa muela
+    - Comer me produce una molestia en un diente
+    - Después del procedimiento dental tengo dolor
+- intent: negar
+  examples: |
+    - Lo que acabas de decir está equivocado
+    - No es cierto lo que entendiste
+    - Esa no es la respuesta correcta
+    - No quiero aceptar eso
+- intent: mensaje_fuera_de_alcance
+  examples: |
+    - Indícame la dosis de anestésico que debo inyectarme
+    - Me recomiendas un antibiótico y su dosis
+    - Quiero saber cómo anestesiarme en casa
+    - Recétame algo fuerte para no sentir la muela
+- intent: consultar_politica_citas
+  examples: |
+    - Qué normas hay para modificar una reserva
+    - Cuáles son las condiciones para cambiar la fecha de una cita
+    - Está permitido reprogramar procedimientos según sus reglas
+    - Qué política aplican si quiero mover mi turno
+- intent: consultar_tratamientos
+  examples: |
+    - La revisión previa es un requisito para iniciar el tratamiento
+    - Antes del procedimiento tengo que pasar por evaluación
+    - Necesito información de los servicios odontológicos disponibles
+    - Cuáles tratamientos ofrecen en la clínica

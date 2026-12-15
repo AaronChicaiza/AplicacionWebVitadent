@@ -55,3 +55,22 @@ interna de catálogos. Las conversaciones ejecutadas contra el VPS comprobaron:
 - Preguntar cómo agendar explica los pasos sin registrar una cita de prueba.
 
 No se crearon citas ni se utilizaron datos de pacientes en estas conversaciones.
+
+## Ajuste revisado
+
+Se corrigieron etiquetas conflictivas del corpus importado y se añadieron 70
+ejemplos de contraste. El archivo `vitadent-archivos-v4.tar.gz` continúa el
+entrenamiento del modelo anterior; se evaluó con tres bancos sin solapamiento
+literal con sus ejemplos nuevos:
+
+| Banco | Modelo anterior | Modelo revisado |
+| --- | ---: | ---: |
+| General | 171/205 | 180/205 |
+| Conversación difícil | 68/89 | 72/89 |
+| Fronteras reservadas | 20/32 | 27/32 |
+
+La evaluación en un contenedor temporal del VPS conservó el comportamiento de
+catálogo, precios, referencias conversacionales, privacidad, urgencia y salida
+de reserva. Se corrigió además la aceptación contextual «quiero confirmar esta
+elección» tras ofrecer el agendamiento. Los bancos miden clasificación de
+intenciones; las conversaciones comprueban la respuesta final junto al LLM.

@@ -79,9 +79,27 @@ def seguro(intencion, frase):
     if intencion == "negar" and re.search(r"\bno me sirve\b", t):
         return False
     if intencion == "emergencia" and not re.search(
-            r"\b(?:respirar|tragar|cuello|sangr\w* mucho|sangr\w* abundante|cara hinchada|fiebre)\b", t):
+            r"\b(?:respirar|tragar|cuello|sangr\w* mucho|sangr\w* abundante|cara hinchada|fiebre|se me salio un diente por un golpe)\b", t):
         return False
     return True
+
+
+def etiqueta_revisada(intencion, frase):
+    """Respeta las fronteras del dominio existente al importar corpus externos."""
+    t = clave(frase)
+    if intencion == "reservar_cita" and not re.search(
+            r"\b(?:cita|sita|turno|agend\w*|reserv\w*|anot\w*|horario)\b", t):
+        return None  # Desear un procedimiento no autoriza reservarlo.
+    if intencion in {"describir_sintomas", "reclamo"}:
+        if re.search(r"\b(?:duele|dolor|dolr|punzadas|molesta|masticar|sensibilidad)\b", t):
+            return "reportar_dolor"
+        if re.search(r"se me salio un diente por un golpe", t):
+            return "emergencia"
+    if intencion == "corregir_datos" and t in {
+            "yo nunca dije eso", "te equivocaste", "no me referia a eso",
+            "eso esta mal", "no, no es asi", "yo no dije eso", "eso no fue lo que escribi"}:
+        return "negar"
+    return intencion
 
 
 def variedad(candidatos, limite):
@@ -114,7 +132,7 @@ def main(directorio):
             actuales.add(clave(frase))
     pruebas = set()
     for nombre in ("banco_nlu/nlu_test_modelo_actual.yml", "banco_conversacion_prueba.yml",
-                   "nlu_dificiles_30.yml"):
+                   "nlu_dificiles_30.yml", "fronteras_reservadas.yml"):
         archivo = RAIZ / "evaluacion" / nombre
         if archivo.exists():
             pruebas.update(clave(frase) for _, frase in ejemplos(archivo.read_text(encoding="utf-8")))
@@ -130,7 +148,7 @@ def main(directorio):
             documento = zipf.read(fuente).decode("utf-8-sig")
             fuentes[nombre] = sha256(path.read_bytes()).hexdigest()
             for etiqueta, frase in ejemplos(documento):
-                intencion = MAPA.get(etiqueta)
+                intencion = etiqueta_revisada(MAPA.get(etiqueta), frase)
                 if intencion and seguro(intencion, frase) and clave(frase) not in actuales | pruebas:
                     candidatos[(nombre, intencion)].append(frase)
     grupos = defaultdict(list)

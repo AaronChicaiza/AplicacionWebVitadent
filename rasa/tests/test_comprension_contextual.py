@@ -511,6 +511,13 @@ class ComprensionTests(unittest.TestCase):
         comando, _, _ = decidir("Sí, quiero", {"slots": {}}, interpretacion("afirmar"), {}, None, historial)
         self.assertEqual(comando, "/reservar_cita")
 
+    def test_confirmar_eleccion_tras_oferta_inicia_reserva(self):
+        historial = [{"rol": "bot", "texto": "Para agendar una cita reviso la disponibilidad. ¿Quieres que empecemos?"}]
+        comando, respuesta, _ = decidir("quiero confirmar esta elección", {"slots": {}},
+                                        interpretacion("consultar_estado_cita"), {}, None, historial)
+        self.assertEqual(comando, "/reservar_cita")
+        self.assertIsNone(respuesta)
+
     def test_si_retorna_a_explicacion_de_pernos_sin_abrir_cita(self):
         catalogo = {"tratamientos": [{"nombre": "Pernos", "area": "Endodoncia",
                                       "descripcion": "Se coloca un soporte intrarradicular tras evaluar el diente.",

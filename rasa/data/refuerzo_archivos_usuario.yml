@@ -594,27 +594,27 @@ nlu:
 
     - eso no es correcto, déjame corregir
 
-    - yo nunca dije eso
-
-    - te equivocaste
-
-    - no me refería a eso
-
-    - eso está mal
-
     - corrijo: pasado mañana por la mañana
-
-    - no, no es así
 
     - no, era con la ortodoncista
 
     - eso esá mal
 
-    - yo no dije eso
-
     - no, la hora es a primera hora
 
-    - eso no fue lo que escribí
+    - no era para ese procedimiento
+
+    - no, quise decir otra cosa
+
+    - el día no es ese
+
+    - me equivoqué, era periodoncia
+
+    - la hora no era esa
+
+    - mejor dicho
+
+    - espera, eso no es lo que quería
 
     - corrijo: el lunes a las 14:00
 
@@ -626,91 +626,95 @@ nlu:
 
     - no era eso, me refería a dentadura postiza
 
+    - no, quise decir el lunes
+
+    - espea, eso no es lo que queía
+
     - no enendiste
 
     - no era pa ese procedimienot'
 - intent: describir_sintomas
   examples: '- estimados, resulta que me incomoda la mordida esta mañana si es posible
 
-    - vea, siento punzadas en una muela desde hace una semana gracias
-
     - buen día, lo que pasa es que tengo una encía hinchada desde hace rato por favorcito
-
-    - disculpe, vea siento punzadas en una muela desde hoy si es posible
-
-    - vea, una consulta siento punzadas en una muela desde hace rato de favor
-
-    - disculpe, ando preocupado porque me duele al masticar desde hace unos días
-
-    - buenas noches, ando preocupado porque me duele con lo dulce esta manana de una
-
-    - buenas noches, lo que pasa es que me duele una muela desde ayer le agradezco
 
     - buen día, vea tengo una encía hinchada desde ayer cuando pueda
 
-    - vea me duele una muela desde hace unos días le agradezco
-
     - una preguntita, vea me incomoda la mordida desde ayer de una
-
-    - buenas noches, una consulta me duele al masticar desde el fin de semana me avisa
-
-    - disculpe, me molesta un diente cada vez que como si es posible
-
-    - oiga me duele al masticar de vez en cuando sera
-
-    - una preguntita, siento punzadas en una muela cada vez que como cuando pueda
 
     - una preguntita, resulta q tengo una muela floja desde hace rato plis
 
-    - buenas noches, una consulta me duele con lo dulce cada vez que como si no es
-    molestia
+    - se me cayó una calza desde el lunes
 
-    - disculpe, ando preocupado porque me molesta la mandíbula desde anoche si me
-    ayuda
+    - hola, oiga tengo una muela floja desde hace unos días xf
 
-    - se me rompió un diente y siento dolor
+    - me salió una llaga desde el lunes cuando pueda
 
-    - siento sensibilidad en los dientes desde ayer
+    - ñañito, ando preocupado porque me salió una llaga desde el fin de semana
 
-    - doctor, me duele la muela hace unas horas
+    - buen día, ando preocupado porq tengo una muela floja desde hace unos días x
+    favor
 
-    - una consulta, tengo sensibilidad en el colmillo con lo frío
+    - vea, resulta que me sangran las encías desde hoy gracias
+
+    - hola, lo que pasa es que tengo una muela floja esta mañana por favorcito
+
+    - disculpe, le cuento que me salió una llaga de vez en cuando me avisa
+
+    - lo que pasa es que se me cayó una calza desde hace dos días de una
+
+    - disculpita, resulta q tengo una encia hinchada desde ayer si me ayuda
+
+    - ñañito, me incomoda la mordida desde hace dos días le agradezco
+
+    - disculpita, ando preocupado porque se me rompió un diente desde hace unos días
+    xfa
+
+    - holaa, le cuento que me salió una llaga desde el fin de semana porfa
 
     - me suena la mandíbula al abrir la boca
 
     - buenas tardes, el diente de adelante me está matando hace dos meses
 
-    - tengo sensibilidad en el paladar con lo frío
-
     - se me movió un diente solito
 
-    - buenas, no puedo dormir por el dolor de la muela del juicio
+    - tengo la boca seca y las encías sensibles
 
-    - buenas tardes, tengo un dolor bastante en el labio hace una semana
+    - me moolesta el labio al mastciar desde ase 15 días
 
-    - disculpe, me molesta el diente de adelante al masticar hace unas horas
+    - me sale sangre al pasar el hilo dental
 
-    - hola, me molesta la lengua al masticar hace dos meses
+    - tengo una mancha negra en un diente
 
-    - me duele el paladar desde ayer
+    - siento el diente flojo después de un golpe
+
+    - me falta una pieza y quiero reponerla
+
+    - tengo mal aliento y sarro
+
+    - la muela del juicio me esstá matando hace dos meses
+
+    - tengo el molar inflamado desde hace 15 días
 
     - quiero que me alineen los dientes
 
     - se me quebró un deinte de mi puente
 
-    - doctor, tengo un dolor fuerte en la muela
-
-    - se me salió un diente por un golpe
-
-    - me duele cuando como dulces
-
-    - no aguanto el dolor de la muela, es constante
-
     - tengo el frenillo muy marcado y me separa los dientes
 
     - se me quebró una muela y quedó filuda
 
-    - se me ve una mancha negra en el diente'
+    - se me ve una mancha negra en el diente
+
+    - me sacaron una pieza hace años y quiero ponerme otra
+
+    - mi cara es asimétrica y me cuesta cerrar la boca
+
+    - mi hijo tiene caries
+
+    - me salió un flemón
+
+    - oiga, la lengua me está matando hace un mes'
 - intent: despedida
   examples: '- chaaito
 
@@ -755,6 +759,8 @@ nlu:
     - tngo la cara hinchada y muxo dolr
 
     - me sangra mucho despés de una extracción
+
+    - se me salió un diente por un golpe
 
     - me cuesa resppirar y tegno la cara hinchada
 
@@ -878,7 +884,7 @@ nlu:
 
     - me recomiendas una película?
 
-    - cuál es la mejor universidad?
+    - cual es la mejor universidad?
 
     - tienes novia?
 
@@ -912,47 +918,37 @@ nlu:
 
     - siento dolor en la mano'
 - intent: negar
-  examples: '- no gracias
+  examples: '- yo nunca dije eso
+
+    - te equivocaste
+
+    - no me refería a eso
+
+    - eso está mal
+
+    - no gracias
 
     - no me sive
+
+    - no, no es así
 
     - no, gacias
 
     - no, ese día no
 
+    - yo no dije eso
+
     - tampoco
 
-    - no grax
-
-    - no es eso
-
-    - no, otra hora
-
-    - no gracias, ya no
-
-    - no, esa no
-
-    - nada de eso
-
-    - no por ahorita
+    - eso no fue lo que escribí
 
     - tmpoco
 
     - no grax, ya no
 
-    - no, nada de eso
-
-    - naada de eso
-
-    - no me srive
-
-    - no, mejor otro
-
     - no tngo
 
-    - no, mejor oto
-
-    - paa ndaa'
+    - no, mejor oto'
 - intent: preguntar_si_es_bot
   examples: '- eres una persona?
 
@@ -988,8 +984,6 @@ nlu:
 
     - quiero poner un reclamo
 
-    - estoy muy molesta con el servicio
-
     - llevo media hora hablando y no me ayudas
 
     - estoy muy molesat con el serviicio
@@ -1006,15 +1000,99 @@ nlu:
 
     - me hicieron esperar mucho
 
+    - no estoy conforme con el trabajo que me hicieron
+
     - me prometieron una cosa y hicieron otra
 
     - quiero que me devuelvan mi dinero
 
     - la atencion fue péssima
 
-    - me duele más que antes del tratamiento
+    - mi tratamiento está tardando demasiado
 
     - estoy muy molsta con el serbicio'
+- intent: reportar_dolor
+  examples: '- vea, siento punzadas en una muela desde hace una semana gracias
+
+    - disculpe, vea siento punzadas en una muela desde hoy si es posible
+
+    - vea, una consulta siento punzadas en una muela desde hace rato de favor
+
+    - disculpe, ando preocupado porque me duele al masticar desde hace unos días
+
+    - buenas noches, ando preocupado porque me duele con lo dulce esta manana de una
+
+    - buenas noches, lo que pasa es que me duele una muela desde ayer le agradezco
+
+    - vea me duele una muela desde hace unos días le agradezco
+
+    - buenas noches, una consulta me duele al masticar desde el fin de semana me avisa
+
+    - disculpe, me molesta un diente cada vez que como si es posible
+
+    - oiga me duele al masticar de vez en cuando sera
+
+    - una preguntita, siento punzadas en una muela cada vez que como cuando pueda
+
+    - buenas noches, una consulta me duele con lo dulce cada vez que como si no es
+    molestia
+
+    - disculpe, ando preocupado porque me molesta la mandíbula desde anoche si me
+    ayuda
+
+    - buen día, oiga me duele con lo dulce desde ayer por favor
+
+    - vea me molesta la encía de atrás desde hace unos días quedo pendiente
+
+    - hola, me duele al masticar desde el lunes plis
+
+    - buen día, una consulta me duele al masticar desde anoche me avisa
+
+    - vea, resulta que me duele una muela desde el lunes gracias
+
+    - se me rompió un diente y siento dolor
+
+    - siento sensibilidad en los dientes desde ayer
+
+    - doctor, me duele la muela hace unas horas
+
+    - una consulta, tengo sensibilidad en el colmillo con lo frío
+
+    - tengo sensibilidad en el paladar con lo frío
+
+    - buenas, no puedo dormir por el dolor de la muela del juicio
+
+    - buenas tardes, tengo un dolor bastante en el labio hace una semana
+
+    - disculpe, me molesta el diente de adelante al masticar hace unas horas
+
+    - hola, me molesta la lengua al masticar hace dos meses
+
+    - hola buenas, no puedo dormir por el dolor de el diente
+
+    - buenas tardes, me molesta el diente de adelante al masticar desde ayer
+
+    - me duele mucho el paladar
+
+    - me duele el paladar desde ayer
+
+    - doctor, tengo un dolor fuerte en la muela
+
+    - me duele cuando como dulces
+
+    - no aguanto el dolor de la muela, es constante
+
+    - disculpe, me duele el paladar hace unas horas
+
+    - doctor, tengo sensibilidad en la lengua con lo frío
+
+    - me duele insoportable el labio
+
+    - buenas tardes, me molesta el paladar al masticar desde hace 15 días
+
+    - me duele la muela del fondo y la encía está hinchada
+
+    - buenaz tardes, tngo un dolor muy fuerte en el molar'
 - intent: reprogramar_cita
   examples: '- una preguntita, me cambia la reserva de regeneraciones óseas a este
     fin de semana si es posible
@@ -1175,18 +1253,17 @@ nlu:
 
     - disculpe, podrían darme una cita para ortopedia funcional
 
-    - necesito reducir la papada
-
     - buenaz, podrían daarme una sita pa el 5 de enero a las 9:30
-
-    - quiero ponerme brackets
 
     - disculpe, quisiera sacar un turno para diseño de la sonrisa a primera hora con
     endodonsia
 
     - hola, quisiera sacar un turno por extracciones para este viernes
 
-    - me gustaría que me revisen
+    - puedo reservar una cita para el sábado en la mañana con Karen Iza
+
+    - buenos días, ayúdame con una cita para cefalometría para el 15 de diciembre
+    después de las 4 con endodoncia
 
     - una consulta, podrían darme una cita para este viernes
 
@@ -1194,12 +1271,12 @@ nlu:
 
     - buenas tardes, me gustaría agendar una consulta para el martes
 
-    - quiero que me traten el nervio
-
     - buenas, puedo reservar una cita para operarme la muela del juicio para el lunes
     que viene a las 11 con la doctora Daysi
 
-    - necesito turno con el dentista a primera hora con ortodonsia'
+    - necesito turno con el dentista a primera hora con ortodonsia
+
+    - oiag, necesitto una sita'
 - intent: saludo
   examples: '- hola doctor
 
