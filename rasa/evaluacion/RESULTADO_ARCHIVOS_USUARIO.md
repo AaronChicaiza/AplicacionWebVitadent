@@ -37,10 +37,10 @@ en frases de urgencia, privacidad y reserva. Por ello tampoco se activa. Ambos
 artefactos se conservan localmente en `models/candidatos/` para revisión. No se
 afirma que los 636 ejemplos nuevos estén aprendidos por el modelo publicado.
 
-El VPS conserva `vitadent-trainnn-v2.tar.gz`, instalado como `vitadent.tar.gz`,
-con SHA-256 `73debcf667fe1c413cde3a1a5ace44476a8217d86927fa8393269c0909474a81`.
-Las mejoras del canal contextual, los ejemplos del prompt y los catálogos de
-PostgreSQL sí están publicados, independientemente del archivo de pesos de Rasa.
+El modelo anterior `vitadent-trainnn-v2.tar.gz` tenía SHA-256
+`73debcf667fe1c413cde3a1a5ace44476a8217d86927fa8393269c0909474a81`.
+Antes del despliegue del ajuste revisado quedó respaldado en el VPS como
+`rasa/models/vitadent-before-archivos.tar.gz`.
 
 ## Conversaciones y código
 
@@ -74,3 +74,5 @@ catálogo, precios, referencias conversacionales, privacidad, urgencia y salida
 de reserva. Se corrigió además la aceptación contextual «quiero confirmar esta
 elección» tras ofrecer el agendamiento. Los bancos miden clasificación de
 intenciones; las conversaciones comprueban la respuesta final junto al LLM.
+El modelo revisado se activó en el VPS con SHA-256
+`39f0d81a7de939ee4dcb64e78c48282a798f22a9e8ab9bad6696f32c347528e7`.
