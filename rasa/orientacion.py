@@ -76,7 +76,8 @@ def servicio_afin(descripcion, catalogo):
     t = normalizar(descripcion)
     if re.search(r"\b(?:muela del juicio|muelas del juicio|cordal|cordales)\b", t):
         preferido = "Muelas del juicio"
-    elif re.search(r"\b(?:sangr\w*|inflamad\w*)\b.{0,25}\bencias?\b|\bencias?\b.{0,25}\b(?:sangr\w*|inflamad\w*)\b", t) or afirmado(t, (r"hinchaz\w*",)):
+    elif (re.search(r"\b(?:sangr\w*|inflamad\w*)\b.{0,25}\bencias?\b|\bencias?\b.{0,25}\b(?:sangr\w*|inflamad\w*)\b", t)
+          or afirmado(t, (r"hinchaz\w*", r"fiebre"))):
         preferido = "Diagnóstico general"
     elif re.search(r"\b(?:duele|duelen|dolor|punzadas|sensibilidad|sensibl\w*)\b", t) and zona_dental(t):
         preferido = "Alivio del dolor"
@@ -89,9 +90,25 @@ def intensidad_reportada(texto):
     t = normalizar(texto).strip()
     match = re.search(r"\b(10|[0-9])\s*(?:/|de)\s*10\b", t)
     if not match:
+        match = re.search(r"\b(?:me\s+)?(?:duele|dolor|intensidad|fuerte|nivel)\b"
+                          r"(?:\s+\w+){0,3}\s+(?:un\s+)?(10|[0-9])\b", t)
+    if not match:
         match = next((x for parte in re.split(r"[,.;!?]", t)
                       if (x := re.fullmatch(r"(?:un |una )?(10|[0-9])(?: nomas)?", parte.strip()))), None)
     return int(match.group(1)) if match else None
+
+
+def confirma_cita_por_sintomas(texto):
+    """Reconoce que acepta agendar después de la orientación de síntomas."""
+    t = normalizar(texto)
+    quiere_cita = bool(re.search(
+        r"\b(?:agend\w*|reserv\w*|solicit\w*|sacar|ayud\w*)\b.{0,65}"
+        r"\b(?:cita|valoracion|turno|mis molestias|mis sintomas|mis s[ií]ntomas)\b|"
+        r"\b(?:cita|valoracion|turno)\b.{0,45}\b(?:quiero|ayud\w*|por favor)\b", t))
+    vincula_sintomas = bool(re.search(
+        r"\b(?:segun|por|en base a|con base en|por lo que|mis molestias|mis sintomas|"
+        r"lo que te conte|lo que le conte)\b", t))
+    return quiere_cita and vincula_sintomas
 
 
 def duracion_reportada(texto):
@@ -117,6 +134,13 @@ def cerrar_orientacion(datos, catalogo):
         oferta = " ¿Quieres que te ayude a solicitar una valoración en VitaDent?"
     return (posible + prioridad + " Un odontólogo debe examinarte para confirmar la causa y decidir la atención." + oferta,
             {"paso": "oferta_cita", "datos": datos[:1800], "servicio": servicio})
+
+
+def cerrar_con_urgencia(datos, catalogo):
+    orientacion_final, estado = cerrar_orientacion(datos, catalogo)
+    advertencia = ("La fiebre o hinchazón facial con una molestia dental requiere valoración odontológica pronta. "
+                   "Contacta a VitaDent cuanto antes; si te cuesta respirar o tragar, acude a emergencias. ")
+    return advertencia + orientacion_final, estado
 
 
 def responder(texto, estado=None, intencion=None, catalogo=None):
@@ -183,8 +207,10 @@ def responder(texto, estado=None, intencion=None, catalogo=None):
                 re.search(r"\b(?:diagnostico|diagnosticar|me duele|dolor|sangr\w*|hinchad\w*|sensibilidad|molestia|me lastim\w*|se me rompio)\b", t)):
             return None, None
         if riesgo(texto) == "urgente":
-            return ("La fiebre o hinchazón facial junto con una molestia dental requiere valoración odontológica urgente. "
-                    "Contacte a VitaDent para una cita pronta; si aparece dificultad para respirar o tragar, acuda a emergencias.", None)
+            if zona_dental(texto):
+                return cerrar_con_urgencia(texto, catalogo)
+            return ("La fiebre o hinchazón facial requiere valoración urgente. Contacte a un profesional de salud; "
+                    "si aparece dificultad para respirar o tragar, acuda a emergencias.", None)
         if t in {"diagnostico", "quiero un diagnostico", "puedes darme un diagnostico"}:
             return "Puedo orientarle con posibles causas, pero necesito conocer sus síntomas. ¿Qué siente y en qué parte de la boca?", {"paso": "descripcion", "datos": ""}
         if not zona_dental(texto):
@@ -201,8 +227,7 @@ def responder(texto, estado=None, intencion=None, catalogo=None):
             return "¿La molestia es en los dientes, encías o mandíbula, o en otra parte del cuerpo?", estado
         return "Gracias, ya sé dónde te molesta. ¿Desde cuándo empezó y qué tan fuerte es del 0 al 10?", {"paso": "evolucion", "datos": datos}
     if riesgo(datos) == "urgente":
-        return ("La fiebre o hinchazón facial junto con una molestia dental requiere valoración odontológica urgente. "
-                "Contacte a VitaDent para una cita pronta; si aparece dificultad para respirar o tragar, acuda a emergencias.", None)
+        return cerrar_con_urgencia(datos, catalogo)
     if estado["paso"] == "descripcion":
         return "Gracias por contármelo. ¿Desde cuándo empezó y qué tan fuerte es del 0 al 10?", {"paso": "evolucion", "datos": datos}
     if estado["paso"] == "evolucion":

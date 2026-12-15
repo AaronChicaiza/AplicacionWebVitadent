@@ -5,7 +5,8 @@ from unittest.mock import Mock, patch
 
 import requests
 from canal_contextual import decidir, ContextualRestInput, acepta_valoracion, tratamiento_exacto, tratamiento_elegido_en_cita, pregunta_sobre_indicacion, cerrar_respuesta_informativa, pregunta_por_turno_libre, mejorar_inicio_reserva, humanizar_prompt_reserva
-from orientacion import responder as responder_orientacion, servicio_afin
+from orientacion import (responder as responder_orientacion, servicio_afin,
+                         confirma_cita_por_sintomas)
 from actions.comprension import interpretar, valor_valido
 
 
@@ -318,6 +319,54 @@ class ComprensionTests(unittest.TestCase):
         self.assertEqual(estado["paso"], "oferta_cita")
         respuesta, estado = responder_orientacion("no gracias", estado)
         self.assertIsNone(estado)
+
+    def test_orientacion_no_repite_intensidad_y_conserva_motivo_ante_fiebre(self):
+        catalogo = {"tratamientos": [{"nombre": "Alivio del dolor"}, {"nombre": "Diagnóstico general"}]}
+        for sintoma, signo, esperado in (
+            ("me duele la muela", "fiebre", "Diagnóstico general"),
+            ("me duele un diente", "no tengo fiebre ni hinchazón", "Alivio del dolor"),
+            ("me sangran las encías", "no tengo fiebre", "Diagnóstico general"),
+        ):
+            with self.subTest(sintoma=sintoma):
+                respuesta, estado = responder_orientacion(sintoma, catalogo=catalogo)
+                self.assertIn("0 al 10", respuesta)
+                respuesta, estado = responder_orientacion("empezó ayer y me duele un 7", estado, catalogo=catalogo)
+                self.assertNotIn("qué tan fuerte", respuesta)
+                self.assertIn("hinchazón", respuesta)
+                respuesta, estado = responder_orientacion(signo, estado, catalogo=catalogo)
+                self.assertEqual(estado["paso"], "oferta_cita")
+                self.assertEqual(estado["servicio"], esperado)
+                self.assertIn(esperado, respuesta)
+                if signo == "fiebre":
+                    self.assertIn("emergencias", respuesta)
+                formulario = {"active_loop": {"name": "reserva_form"},
+                              "slots": {"requested_slot": "tratamiento"}}
+                comando, _, _ = decidir("sí", formulario, interpretacion("afirmar"), catalogo, None,
+                                        contexto_orientacion=estado)
+                self.assertEqual(comando["entities"][0]["value"], esperado)
+
+    def test_pide_agendar_segun_molestias_usa_motivo_sugerido_en_formulario_activo(self):
+        formulario = {"active_loop": {"name": "reserva_form"},
+                      "slots": {"requested_slot": "tratamiento"}}
+        contexto = {"paso": "oferta_cita", "servicio": "Alivio del dolor",
+                    "datos": "me duele una muela desde ayer, intensidad 7"}
+        catalogo = {"tratamientos": [{"nombre": "Alivio del dolor"}]}
+        comando, respuesta, _ = decidir(
+            "pero ya dijiste que me ibas a ayudar a agendar en base a mis molestias",
+            formulario, interpretacion("solicitar_cita"), catalogo, None,
+            contexto_orientacion=contexto)
+        self.assertIsNone(respuesta)
+        self.assertEqual(comando["entities"][0]["value"], "Alivio del dolor")
+
+    def test_confirma_agenda_con_motivo_de_sintomas_en_frases_naturales(self):
+        for frase in (
+            "pero ya dijiste que me ibas a ayudar a agendar en base a mis molestias",
+            "sí, ayúdame a reservar una cita por lo que te conté",
+            "quiero agendar según mis síntomas",
+        ):
+            with self.subTest(frase=frase):
+                self.assertTrue(confirma_cita_por_sintomas(frase))
+        self.assertFalse(confirma_cita_por_sintomas("¿qué tratamientos tienen?"))
 
     def test_dataset_molestias_y_motivo_de_valoracion_del_catalogo(self):
         catalogo = {"tratamientos": [{"nombre": "Diagnóstico general"},

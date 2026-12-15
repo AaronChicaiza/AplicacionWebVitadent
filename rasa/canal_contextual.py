@@ -18,7 +18,8 @@ import requests
 import yaml
 from rasa.core.channels.rest import RestInput
 from actions.comprension import interpretar, INTENCIONES, FORMATOS, valor_valido
-from orientacion import responder as responder_orientacion, sintoma_no_dental, riesgo as riesgo_orientacion
+from orientacion import (responder as responder_orientacion, sintoma_no_dental,
+                          riesgo as riesgo_orientacion, confirma_cita_por_sintomas)
 from redaccion import INTENCIONES_INFORMATIVAS, puede_redactar, redactar
 
 logger = logging.getLogger(__name__)
@@ -695,8 +696,13 @@ def decidir(texto, estado, ia, catalogo, pendiente, historial=None, contexto_ori
     if servicio_orientacion not in [x.get("nombre") for x in catalogo.get("tratamientos", [])]:
         servicio_orientacion = None
     t = normalizar(texto)
+    if (activo == "reserva_form" and campo == "tratamiento" and servicio_orientacion
+            and confirma_cita_por_sintomas(texto)):
+        return dato_validado("tratamiento", servicio_orientacion), None, None
     if (activo == "reserva_form" and servicio_orientacion
-            and re.search(r"\b(?:sobre mi dolor|sobre mi molestia|segun mis sintomas|segun lo que te conte|tratamiento afin|tratamiento a fin|para mi dolor)\b", t)):
+            and (confirma_cita_por_sintomas(texto) or re.search(
+                r"\b(?:sobre mi dolor|sobre mi molestia|segun mis sintomas|segun lo que te conte|"
+                r"tratamiento afin|tratamiento a fin|para mi dolor|en base a mis molestias)\b", t))):
         pregunta = {
             "nombre": "¿Cuál es tu nombre y apellido para continuar con la cita?",
             "identificacion": "¿Cuál es tu número de identificación para continuar?",
@@ -896,7 +902,7 @@ class ContextualRestInput(RestInput):
                 if not activo_actual and evaluacion and evaluacion.get("paso") == "reserva_sugerida":
                     evaluacion = None
                 iniciar_valoracion = bool(not activo_actual and evaluacion and evaluacion.get("paso") == "oferta_cita"
-                                         and acepta_valoracion(texto))
+                                         and (acepta_valoracion(texto) or confirma_cita_por_sintomas(texto)))
                 consulta_indicacion = bool(activo_actual and campo == "tratamiento" and pregunta_sobre_indicacion(texto))
                 tratamiento_elegido = (tratamiento_elegido_en_cita(texto, catalogo) if
                                       (estado.get("active_loop") or {}).get("name") in {"reserva_form", "disponibilidad_form"}
