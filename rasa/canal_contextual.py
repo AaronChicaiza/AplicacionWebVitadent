@@ -610,6 +610,18 @@ def dato_validado(campo, valor, eventos=None):
         {"entity": campo, "value": valor}], "events": eventos or []}
 
 
+def identificacion_candidata(texto):
+    """Extrae un número que el usuario presenta como identificación del formulario."""
+    limpio = texto.strip()
+    if re.fullmatch(r"[0-9 .-]+", limpio):
+        return limpio
+    coincidencia = re.fullmatch(
+        r"(?:(?:mi|la|el)\s+)?(?:(?:n[uú]mero|num)\s+de\s+)?"
+        r"(?:c[eé]dula|identificaci[oó]n|ruc)\s*(?:(?:es|:|n[uú]mero)\s*)?([0-9 .-]+)",
+        limpio, re.I)
+    return coincidencia.group(1).strip() if coincidencia else None
+
+
 def cambio_operacion(intent):
     return {"text": "/" + intent, "intent": intent, "entities": [], "events": [
         {"event": "active_loop", "name": None},
@@ -666,6 +678,12 @@ def decidir(texto, estado, ia, catalogo, pendiente, historial=None, contexto_ori
     slots = estado.get("slots", {})
     campo = slots.get("requested_slot")
     activo = (estado.get("active_loop") or {}).get("name")
+    identificacion = identificacion_candidata(texto) if activo and campo == "identificacion" else None
+    if identificacion is not None:
+        if valor_valido("identificacion", identificacion, catalogo):
+            return dato_validado("identificacion", identificacion), None, None
+        return None, ("Ese número no corresponde a una cédula ecuatoriana válida de 10 dígitos "
+                      "ni a un RUC personal válido de 13 dígitos. Revisa el número y vuelve a escribirlo."), None
     ultimo_bot = next((x.get("texto", "") for x in reversed(historial or [])
                       if x.get("rol") == "bot"), "")
     if (not activo and not pendiente and not slots.get("esperando_confirmacion")
@@ -898,6 +916,9 @@ class ContextualRestInput(RestInput):
                                       "datos": (guardado.get("evaluacion") or {}).get("datos", "")}
                     else:
                         evaluacion = None
+                elif activo_actual and campo == "identificacion" and identificacion_candidata(texto) is not None:
+                    comando, respuesta, pendiente = decidir(
+                        texto, estado, ia, catalogo, guardado.get("pendiente"), historial, evaluacion)
                 elif ayuda_general(texto) or pregunta_sobre_ayuda_con_cita(texto):
                     respuesta = (RESPUESTA_AYUDA_GENERAL if ayuda_general(texto) else RESPUESTA_AYUDA_CITA)
                     comando, pendiente = None, guardado.get("pendiente")

@@ -91,6 +91,32 @@ class ComprensionTests(unittest.TestCase):
         self.assertIsNone(comando)
         self.assertIn("nombre", respuesta)
 
+    def test_identificacion_invalida_no_avanza_aunque_llm_la_apruebe(self):
+        estado = {"active_loop": {"name": "reserva_form"},
+                  "slots": {"requested_slot": "identificacion", "identificacion": None}}
+        ia = interpretacion("informar_dato", campo_esperado={
+            "nombre": "identificacion", "valor_extraido": "1234569870", "valido": True,
+            "motivo_invalido": None}, respuesta_sugerida="Gracias. Ya tengo su identificación.")
+        comando, respuesta, _ = decidir("1234569870", estado, ia, {}, None)
+        self.assertIsNone(comando)
+        self.assertIn("no corresponde a una cédula", respuesta)
+        valido, respuesta, _ = decidir("0100000009", estado, ia, {}, None)
+        self.assertIsNone(respuesta)
+        self.assertEqual(valido["intent"], "informar_nombre")
+        self.assertEqual(valido["entities"], [{"entity": "identificacion", "value": "0100000009"}])
+
+    def test_identificacion_con_prefijo_tambien_se_valida(self):
+        estado = {"active_loop": {"name": "reserva_form"},
+                  "slots": {"requested_slot": "identificacion"}}
+        for texto in ("mi cédula es 1234569870", "mi RUC: 1234569870001", "12345", "0100000000"):
+            with self.subTest(texto=texto):
+                comando, respuesta, _ = decidir(texto, estado, None, {}, None)
+                self.assertIsNone(comando)
+                self.assertIn("no corresponde a una cédula", respuesta)
+        comando, respuesta, _ = decidir("mi cédula es 0100000009", estado, None, {}, None)
+        self.assertIsNone(respuesta)
+        self.assertEqual(comando["entities"][0]["value"], "0100000009")
+
     def test_nombre_de_catalogo_diagnostico_se_reconoce_como_tratamiento(self):
         catalogo = {"tratamientos": [{"nombre": "Diagnóstico general"}]}
         self.assertEqual(tratamiento_exacto("diagnostico general", catalogo), "Diagnóstico general")
